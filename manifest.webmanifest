@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "גלגלת – סרטונים קצרים לבגרות",
+  "short_name": "גלגלת",
+  "description": "סרטונים קצרים עם קריינות, אנימציה ובוחן לכל מקצועות הבגרות, כיתות י׳–י״ב.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#a8231b",
+  "theme_color": "#a8231b",
+  "categories": ["education"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
