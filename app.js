@@ -2,7 +2,7 @@
    Offline cache, install button, update button, narrator voice picker, "new" badges, Android back button, screen awake. */
 (() => {
 'use strict';
-const INFO = {"v":"2026.12.21-2","date":"2026-12-21","clips":95,"notes":["גלגלת עכשיו גם כאפליקציה לאנדרואיד","קריינות בקול העברי של הטלפון"],"apk":1,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","files":["app.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","manifest.webmanifest","native.js"]}; // {v, date, clips, notes[], files[], apk, apkUrl} written by build.sh
+const INFO = {"v":"2026.12.21-3","date":"2026-12-21","clips":95,"notes":["תיקון: הסרטונים לא מדלגים יותר כשהקול של הטלפון לא עובד","האפליקציה בוחרת לבד מנוע קול שמדבר עברית"],"apk":2,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","files":["app.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","manifest.webmanifest","native.js"]}; // {v, date, clips, notes[], files[], apk, apkUrl} written by build.sh
 // inside the Android app (window.GalgeletNative) the page is served from the APK, so updates come from the live site
 const NATIVE = window.GalgeletNative || null;
 const REMOTE = 'https://sobbleme.github.io/galgelet/';
@@ -119,7 +119,9 @@ sheet.addEventListener('change', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
 
 /* ---------- app buttons on the start screen and the topic screen ---------- */
-let updReady = false, checking = false, deferred = null;
+let updReady = false, checking = false, deferred = null, voiceFailed = false;
+addEventListener("galgelet:voicefail", () => { voiceFailed = true; drawBars(); });
+addEventListener("galgelet:voice", () => { if (voiceFailed) { voiceFailed = false; drawBars(); } });
 function bar(where) {
   const el = document.createElement('div');
   el.className = 'ab'; el.dataset.where = where;
@@ -133,7 +135,7 @@ function drawBars() {
     el.innerHTML =
       (inst ? `<button data-a="inst">${ico(IC.get)}התקנה</button>` : '') +
       `<button class="i${updReady ? ' dot' : ''}${checking ? ' busy' : ''}" data-a="upd" aria-label="${updReady ? 'יש עדכון חדש' : 'בדיקת עדכונים'}">${ico(IC.upd)}</button>` +
-      `<button class="i" data-a="set" aria-label="הגדרות">${ico(IC.gear)}</button>`;
+      `<button class="i${voiceFailed ? ' dot' : ''}" data-a="set" aria-label="${voiceFailed ? 'הגדרות: הקול לא עובד' : 'הגדרות'}">${ico(IC.gear)}</button>`;
   });
 }
 bars.forEach(el => el.addEventListener('click', e => {
@@ -200,7 +202,7 @@ function updateSheet(info) {
     <button class="sbtn" data-go>לעדכן עכשיו</button>
     <p class="note">העדכון לוקח כמה שניות. ההתקדמות, ה־XP והשמורים נשארים.</p>` : ''}
     ${apkNewer(info) ? `<h3>גרסה חדשה של האפליקציה עצמה</h3>
-    <p>יש גרסה חדשה של אפליקציית גלגלת. מורידים ומתקינים אותה מעל הקיימת: שום דבר לא נמחק.</p>
+    <p>יש גרסה חדשה של אפליקציית גלגלת עם שיפורים לקול. מורידים ומתקינים. אם הטלפון כותב שהאפליקציה לא הותקנה, מוחקים קודם את גלגלת הישנה ואז מתקינים שוב.</p>
     <button class="sbtn${content ? ' alt' : ''}" data-apk>להורדת האפליקציה החדשה</button>` : ''}`, 'עדכון');
 }
 async function applyUpdate() {
@@ -315,6 +317,7 @@ function voiceName(v, i) {
   if (/network|online|natural|neural/i.test(n)) tags.push('איכות גבוהה · צריך אינטרנט');
   else if (/local/i.test(n) || v.localService) tags.push('עובד גם בלי אינטרנט');
   if (/asaf|avri|david|male/i.test(n)) tags.push('גבר');
+  if (n === 'hebrew-default') return 'קול עברי (ברירת מחדל)';
   return `קול ${i + 1}${tags.length ? ' · ' + tags.join(' · ') : ''}`;
 }
 function tryVoice(name) {
@@ -351,6 +354,7 @@ function settings() {
     </div><button class="sbtn alt" data-vhelp>איך מורידים עוד קולות?</button>`
     : `<p>לא מצאנו בטלפון קול בעברית, ולכן הסרטונים יוצגו עם כתוביות בלבד.</p><button class="sbtn" data-vhelp>איך מוסיפים קול עברי</button>`;
   openSheet(`<h2>הגדרות</h2>
+    ${voiceFailed ? `<p style="background:#ff3b3033;border-radius:12px;padding:10px 12px;opacity:1">🔇 הקול שנבחר לא הצליח לקריין, אז כרגע מוצגות כתוביות בלבד. נסו לבחור קול אחר למטה (״▶ נסו״), או להוריד קול עברי.</p><button class="sbtn" data-vhelp>איך מורידים קול עברי</button>` : ''}
     <h3>קול הקריין</h3>${list}
     <p class="note">הקול של Claude זמין רק בגלגלת שבתוך Claude. באפליקציה מקריין הקול העברי של הטלפון.</p>
     <h3>עדכונים</h3>

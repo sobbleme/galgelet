@@ -672,7 +672,7 @@ const ICON = {
 const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${p}</svg>`;
 
 /* ---------- voice: Claude voice first, then the browser's Hebrew voice, else subtitles only ---------- */
-let tts = null, ttsOff = false, voice = null;
+let tts = null, ttsOff = false, voice = null, webBroken = false, webFails = 0;
 const synth = window.speechSynthesis || null;
 // one narrator only: the male Claude voice; in a plain browser, prefer a male Hebrew voice (Asaf, Avri)
 function pickVoice() { if (!synth) return; const he = synth.getVoices().filter(v => /^(he|iw)/i.test(v.lang)), want = store.get('voiceName', ''); voice = (want && he.find(v => v.name === want)) || he.find(v => /asaf|avri|david|male/i.test(v.name)) || he[0] || null; drawSnd(); }
@@ -690,23 +690,40 @@ try {
     drawSnd();
   }).catch(() => {});
 } catch (e) {}
-function engine() { return muted ? 'timer' : (tts && !ttsOff) ? 'tts' : voice ? 'web' : 'timer'; }
+function engine() { return muted ? 'timer' : (tts && !ttsOff) ? 'tts' : (voice && !webBroken) ? 'web' : 'timer'; }
 function drawSnd() {
   const on = engine() !== 'timer';
   sndBtn.innerHTML = svg(on ? ICON.on : ICON.off);
   sndBtn.setAttribute('aria-label', on ? 'השתקה' : 'הפעלת קול');
   spdBtn.textContent = '×' + rate;
 }
+// The phone's voice can fail (no Hebrew voice, engine errors) or "finish" instantly without speaking.
+// Then the line still gets its normal reading time, so a clip never races ahead; after 2 failures in a row
+// the player switches to captions only, until a voice is picked again.
 function speakWeb(text, onEnd) {
-  if (!synth || !voice) return false;
+  if (!synth || !voice || webBroken) return false;
   try {
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(text), t0 = Date.now(), need = Math.max(2800, String(text).length * 75 / rate);
+    let fin = false;
+    const done = bad => {
+      if (fin) return; fin = true;
+      const took = Date.now() - t0;
+      if (!bad && (took >= need * 0.25 || String(text).length < 25)) { webFails = 0; onEnd(); return; }
+      if (++webFails >= 2 && !webBroken) {
+        webBroken = true; drawSnd(); musicStop();
+        toast('הקול של הטלפון לא מצליח לקריין, אז מציגים כתוביות. אפשר לתקן בהגדרות ⚙');
+        dispatchEvent(new Event('galgelet:voicefail'));
+      }
+      setTimeout(onEnd, Math.max(0, need - took));
+    };
     u.voice = voice; u.lang = voice.lang; u.rate = rate;
-    u.onend = onEnd; u.onerror = onEnd;
+    u.onend = () => done(false);
+    u.onerror = e => { if (e && (e.error === 'interrupted' || e.error === 'canceled')) { fin = true; return; } done(true); };
     synth.speak(u); return true;
   } catch (e) { return false; }
 }
+addEventListener('galgelet:voice', () => { webBroken = false; webFails = 0; drawSnd(); });
 
 /* ---------- screens ---------- */
 function show(v) {
@@ -1011,7 +1028,7 @@ $('#back').addEventListener('click', () => { drawBrowse(); show('browse'); });
 sndBtn.addEventListener('click', () => {
   if (!tts && !voice) { toast('אין כאן קול. הכתוביות מוצגות תמיד.'); return; }
   muted = !muted; store.set('muted', muted); if (muted) musicStop();
-  if (!muted) ttsOff = false;
+  if (!muted) { ttsOff = false; webBroken = false; webFails = 0; }
   drawSnd();
   if (cur && vid && !cur.classList.contains('quizzing')) { stop(); startFrom(si); }
 });

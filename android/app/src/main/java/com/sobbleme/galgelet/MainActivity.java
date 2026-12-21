@@ -101,20 +101,68 @@ public class MainActivity extends Activity {
             }
         });
 
-        tts = new TextToSpeech(this, status -> {
-            if (status != TextToSpeech.SUCCESS) return;
+        initTts(null);
+
+        if (state != null) web.restoreState(state);
+        if (web.getUrl() == null) web.loadUrl(HOME);
+    }
+
+    /* ---------- voice: an engine that really speaks Hebrew ---------- */
+
+    static final String GOOGLE_TTS = "com.google.android.tts";
+    volatile String engineName = "";
+
+    /**
+     * Starts text-to-speech. Many Samsung phones default to Samsung's own engine, which has no Hebrew:
+     * then the app switches to Google's engine (installed on almost every Android phone) by itself.
+     */
+    void initTts(String engine) {
+        TextToSpeech.OnInitListener onInit = status -> {
+            if (status != TextToSpeech.SUCCESS) {
+                if (engine == null) ui.post(() -> initTts(GOOGLE_TTS));
+                return;
+            }
+            if (engine == null && !speaksHebrew() && hasEngine(GOOGLE_TTS) && !GOOGLE_TTS.equals(tts.getDefaultEngine())) {
+                TextToSpeech old = tts;
+                ui.post(() -> { try { old.shutdown(); } catch (Exception ignored) { } initTts(GOOGLE_TTS); });
+                return;
+            }
+            engineName = engine != null ? engine : String.valueOf(tts.getDefaultEngine());
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) { ttsEvent(id, "start"); }
                 @Override public void onDone(String id) { ttsEvent(id, "end"); }
                 @Override public void onError(String id) { ttsEvent(id, "error"); }
+                @Override public void onError(String id, int code) { ttsEvent(id, "error"); }
                 @Override public void onStop(String id, boolean interrupted) { }
             });
             ttsReady = true;
             js("window.__ttsReady && window.__ttsReady()");
-        });
+        };
+        tts = engine == null ? new TextToSpeech(this, onInit) : new TextToSpeech(this, onInit, engine);
+    }
 
-        if (state != null) web.restoreState(state);
-        if (web.getUrl() == null) web.loadUrl(HOME);
+    boolean hasEngine(String pkg) {
+        try {
+            for (TextToSpeech.EngineInfo e : tts.getEngines()) if (pkg.equals(e.name)) return true;
+        } catch (Exception ignored) { }
+        return false;
+    }
+
+    /** True when the current engine can speak Hebrew right now (voice data present). */
+    boolean speaksHebrew() {
+        try {
+            if (tts.isLanguageAvailable(new Locale("he", "IL")) >= TextToSpeech.LANG_AVAILABLE) return true;
+            return tts.isLanguageAvailable(new Locale("iw", "IL")) >= TextToSpeech.LANG_AVAILABLE;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Points the engine at Hebrew; false if it cannot speak it. */
+    boolean useHebrew(Voice v) {
+        if (v != null && tts.setVoice(v) == TextToSpeech.SUCCESS) return true;
+        if (tts.setLanguage(new Locale("he", "IL")) >= TextToSpeech.LANG_AVAILABLE) return true;
+        return tts.setLanguage(new Locale("iw", "IL")) >= TextToSpeech.LANG_AVAILABLE;
     }
 
     /* ---------- serving the site from the APK or from the downloaded update ---------- */
@@ -291,7 +339,8 @@ public class MainActivity extends Activity {
     class Bridge {
         @JavascriptInterface
         public String info() {
-            return "{\"versionCode\":" + BuildConfig.VERSION_CODE + ",\"versionName\":\"" + BuildConfig.VERSION_NAME + "\"}";
+            return "{\"versionCode\":" + BuildConfig.VERSION_CODE + ",\"versionName\":\"" + BuildConfig.VERSION_NAME
+                    + "\",\"engine\":\"" + engineName.replaceAll("[^A-Za-z0-9._]", "") + "\",\"hebrew\":" + (ttsReady && speaksHebrew()) + "}";
         }
 
         @JavascriptInterface
@@ -315,15 +364,21 @@ public class MainActivity extends Activity {
                     o.put("local", !v.isNetworkConnectionRequired());
                     a.put(o);
                 }
+                // some engines speak Hebrew without listing named voices: offer their default Hebrew voice
+                if (a.length() == 0 && speaksHebrew()) {
+                    JSONObject o = new JSONObject();
+                    o.put("name", "hebrew-default");
+                    o.put("lang", "he-IL");
+                    o.put("local", true);
+                    a.put(o);
+                }
             } catch (Exception ignored) { }
             return a.toString();
         }
 
         @JavascriptInterface
         public void speak(String text, String voice, float rate, String id) {
-            if (!ttsReady) { ttsEvent(id, "error"); return; }
-            Voice v = findVoice(voice);
-            if (v != null) tts.setVoice(v); else tts.setLanguage(new Locale("he", "IL"));
+            if (!ttsReady || !useHebrew(findVoice(voice))) { ttsEvent(id, "error"); return; }
             tts.setSpeechRate(rate > 0.3f && rate < 3f ? rate : 1f);
             if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) ttsEvent(id, "error");
         }
