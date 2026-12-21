@@ -2,7 +2,7 @@
    Offline cache, install button, update button, narrator voice picker, "new" badges, Android back button, screen awake. */
 (() => {
 'use strict';
-const INFO = {"v":"2026.12.21-3","date":"2026-12-21","clips":95,"notes":["תיקון: הסרטונים לא מדלגים יותר כשהקול של הטלפון לא עובד","האפליקציה בוחרת לבד מנוע קול שמדבר עברית"],"apk":2,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","files":["app.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","manifest.webmanifest","native.js"]}; // {v, date, clips, notes[], files[], apk, apkUrl} written by build.sh
+const INFO = {"v":"2026.12.21-4","date":"2026-12-21","clips":95,"notes":["מוזיקת רקע רגועה: לו־פיי, גשם ופסנתר או אווירה שקטה (לוחצים על ♪ להחלפה, או בהגדרות ⚙)","צלילים קטנים במעברים, בחידון ובלייקים","כפתור העדכון: מהיר יותר, מנסה שוב לבד, והנקודה האדומה לא נתקעת"],"apk":2,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","files":["app.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","manifest.webmanifest","native.js"]}; // {v, date, clips, notes[], files[], apk, apkUrl} written by build.sh
 // inside the Android app (window.GalgeletNative) the page is served from the APK, so updates come from the live site
 const NATIVE = window.GalgeletNative || null;
 const REMOTE = 'https://sobbleme.github.io/galgelet/';
@@ -111,6 +111,8 @@ sheet.addEventListener('click', e => {
   else if (b.hasAttribute('data-ttsdl')) NATIVE && NATIVE.installVoice();
 });
 sheet.addEventListener('change', e => {
+  const m = e.target.closest('input[name=music]'); if (m) { SND && SND.setStyle(m.value); return; }
+  const fx = e.target.closest('input[name=sfx]'); if (fx) { SND && SND.setEffects(fx.checked); return; }
   const r = e.target.closest('input[name=voice]'); if (!r) return;
   ls.set('voiceName', r.value);
   dispatchEvent(new Event('galgelet:voice'));
@@ -119,6 +121,7 @@ sheet.addEventListener('change', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
 
 /* ---------- app buttons on the start screen and the topic screen ---------- */
+const SND = window.GalgeletSound;
 let updReady = false, checking = false, deferred = null, voiceFailed = false;
 addEventListener("galgelet:voicefail", () => { voiceFailed = true; drawBars(); });
 addEventListener("galgelet:voice", () => { if (voiceFailed) { voiceFailed = false; drawBars(); } });
@@ -182,7 +185,10 @@ async function checkUpdate(manual) {
     if (!r.ok) throw new Error(r.status);
     const info = await r.json();
     ls.set('checked', Date.now());
-    if (newerV(info.v, INFO.v) || apkNewer(info)) { markReady(info); if (manual) updateSheet(info); }
+    // new clips: red dot until updated. A new app build only: the dot once, then it waits quietly in this sheet
+    const fresh = newerV(info.v, INFO.v), apk = apkNewer(info);
+    if (fresh || (apk && +ls.get('apkSeen', 0) < +info.apk)) { markReady(info); if (manual) updateSheet(info); }
+    else if (manual && apk) updateSheet(info);
     else if (manual) say(`יש לכם את הגרסה הכי חדשה ✓ (${INFO.clips} סרטונים)`, 3200);
   } catch (e) {
     if (manual) say('לא הצלחנו לבדוק עדכונים. נסו שוב עוד רגע.', 3200);
@@ -194,6 +200,8 @@ function updateSheet(info) {
   if (!info) { checkUpdate(true); return; }
   lastInfo = info;
   const add = info.clips - INFO.clips, content = newerV(info.v, INFO.v);
+  if (apkNewer(info)) ls.set('apkSeen', +info.apk);
+  if (!content && updReady) { updReady = false; drawBars(); }
   const notes = (info.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
   openSheet(`<h2>יש עדכון! 🎉</h2>
     ${content ? `<div class="stat"><span>גרסה ${esc(info.v)}</span><span>${+info.clips} סרטונים</span>${add > 0 ? `<span>‎+${add} חדשים</span>` : ''}</div>
@@ -202,7 +210,7 @@ function updateSheet(info) {
     <button class="sbtn" data-go>לעדכן עכשיו</button>
     <p class="note">העדכון לוקח כמה שניות. ההתקדמות, ה־XP והשמורים נשארים.</p>` : ''}
     ${apkNewer(info) ? `<h3>גרסה חדשה של האפליקציה עצמה</h3>
-    <p>יש גרסה חדשה של אפליקציית גלגלת עם שיפורים לקול. מורידים ומתקינים. אם הטלפון כותב שהאפליקציה לא הותקנה, מוחקים קודם את גלגלת הישנה ואז מתקינים שוב.</p>
+    <p>${content ? 'זה לא חובה: הסרטונים מתעדכנים בכפתור למעלה. ' : 'הסרטונים כבר מעודכנים ✓ '}יש גם גרסה חדשה של האפליקציה עצמה. אם מתקינים אותה והטלפון כותב ״האפליקציה לא הותקנה״, מוחקים קודם את גלגלת הישנה ואז מתקינים.</p>
     <button class="sbtn${content ? ' alt' : ''}" data-apk>להורדת האפליקציה החדשה</button>` : ''}`, 'עדכון');
 }
 async function applyUpdate() {
@@ -220,7 +228,13 @@ async function applyUpdate() {
     };
     const info = lastInfo;
     if (!info || !Array.isArray(info.files) || !info.files.length) { fail(); return; }
-    NATIVE.update(REMOTE, JSON.stringify(info.files), info.v);
+    // the app needs only the page, the code and the clips (icons and manifest are for the website)
+    const files = info.files.filter(f => !/^icons\/|manifest/.test(f));
+    let tries = 0;
+    const run = () => { tries++; NATIVE.update(REMOTE, JSON.stringify(files), info.v); };
+    // a dropped connection gets 2 automatic retries before asking the user
+    window.__nativeUpdateFailed = () => { if (tries < 3) { if (s) s.textContent = 'החיבור נקטע, מנסה שוב…'; setTimeout(run, 1500 * tries); } else fail(); };
+    run();
     return;
   }
   wantReload = true;
@@ -355,6 +369,9 @@ function settings() {
     : `<p>לא מצאנו בטלפון קול בעברית, ולכן הסרטונים יוצגו עם כתוביות בלבד.</p><button class="sbtn" data-vhelp>איך מוסיפים קול עברי</button>`;
   openSheet(`<h2>הגדרות</h2>
     ${voiceFailed ? `<p style="background:#ff3b3033;border-radius:12px;padding:10px 12px;opacity:1">🔇 הקול שנבחר לא הצליח לקריין, אז כרגע מוצגות כתוביות בלבד. נסו לבחור קול אחר למטה (״▶ נסו״), או להוריד קול עברי.</p><button class="sbtn" data-vhelp>איך מורידים קול עברי</button>` : ''}
+    ${SND ? `<h3>מוזיקה וצלילים</h3>
+    <div class="vl">${SND.order.map(k => `<label><input type="radio" name="music" value="${k}"${k === SND.style ? ' checked' : ''}><span>${SND.names[k]}</span></label>`).join('')}
+      <label><input type="checkbox" name="sfx"${SND.effects ? ' checked' : ''}><span>צלילים קטנים (מעברים, חידון, לייקים)</span></label></div>` : ''}
     <h3>קול הקריין</h3>${list}
     <p class="note">הקול של Claude זמין רק בגלגלת שבתוך Claude. באפליקציה מקריין הקול העברי של הטלפון.</p>
     <h3>עדכונים</h3>

@@ -1,6 +1,6 @@
 /* גלגלת — service worker: keeps every clip on the phone for offline use, and installs updates when the app asks.
    build.sh writes the version and the file list. */
-const V = '2026.12.21-3';
+const V = '2026.12.21-4';
 const FILES = ["app.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","manifest.webmanifest","native.js"];
 const CACHE = 'galgelet-' + V, FONTS = 'galgelet-fonts';
 

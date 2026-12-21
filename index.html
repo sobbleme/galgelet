@@ -711,7 +711,7 @@ function speakWeb(text, onEnd) {
       const took = Date.now() - t0;
       if (!bad && (took >= need * 0.25 || String(text).length < 25)) { webFails = 0; onEnd(); return; }
       if (++webFails >= 2 && !webBroken) {
-        webBroken = true; drawSnd(); musicStop();
+        webBroken = true; drawSnd(); musicLevelFix();
         toast('הקול של הטלפון לא מצליח לקריין, אז מציגים כתוביות. אפשר לתקן בהגדרות ⚙');
         dispatchEvent(new Event('galgelet:voicefail'));
       }
@@ -820,33 +820,118 @@ function sceneHTML(sc) {
 /* ---------- player ---------- */
 let cur = null, vid = null, si = 0, tok = 0, timer = 0;
 const est = sc => Math.max(2800, sc.say.length * 75 / rate);
-/* background music: a soft lo-fi pad far under the voice, only while narration plays */
-let musicOn = store.get('music', true), AC = null, mus = null;
+/* ---------- sound: chill background music + soft effects, all made live with WebAudio (no files, works offline) ----------
+   music styles: lofi (beat + warm keys + vinyl crackle) · rain (rain + soft pad) · calm (pad + bells) · off
+   It stays far under the narration, and a little louder when there is no voice (captions only). */
+const MUSIC = {lofi: 'לו־פיי רגוע', rain: 'גשם ופסנתר', calm: 'אווירה שקטה', off: 'בלי מוזיקה'};
+const MUSIC_ORDER = ['lofi', 'rain', 'calm', 'off'];
+let musicStyle = store.get('musicStyle', store.get('music', true) === false ? 'off' : 'lofi');
+if (!MUSIC[musicStyle]) musicStyle = 'lofi';
+let musicOn = musicStyle !== 'off', sfxOn = store.get('sfx', true), AC = null, mus = null, NOISE = null;
+const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+function ac() {
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+  if (AC.state === 'suspended') AC.resume().catch(() => {});
+  if (!NOISE) {
+    NOISE = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  return AC;
+}
+function noise(dest, t, dur, type, freq, q, peak, att = .005) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * 1.5); s.stop(t + dur + .05);
+  return {f, g};
+}
+function tone(dest, f, t, peak, att, dur, type = 'sine', end = 0) {
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (end) o.frequency.exponentialRampToValueAtTime(end, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .05);
+}
+// a warm electric-piano note: sine + soft octave, slow fade
+function keys(dest, m, t, dur, peak) {
+  tone(dest, hz(m), t, peak, .015, dur, 'sine');
+  tone(dest, hz(m + 12), t, peak * .18, .01, dur * .5, 'triangle');
+  tone(dest, hz(m) * 1.003, t, peak * .35, .02, dur, 'sine');
+}
+// a looping crackle / rain bed
+function bed(dest, kind) {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = NOISE; s.loop = true;
+  if (kind === 'rain') { f.type = 'lowpass'; f.frequency.value = 2300; g.gain.value = .22; }
+  else { f.type = 'highpass'; f.frequency.value = 3500; g.gain.value = .012; }
+  s.connect(f); f.connect(g); g.connect(dest); s.start();
+  return () => { try { s.stop(); } catch (e) {} };
+}
+const STYLES = {
+  lofi: {bpm: 76, chords: [[50, 53, 57, 60, 64], [55, 59, 62, 65, 69], [48, 52, 55, 59, 62], [45, 48, 52, 55, 59]],
+    step(o, n, t, s16) {
+      const bar = Math.floor(n / 16) % 4, i = n % 16, ch = this.chords[bar];
+      if (i === 0) ch.forEach((m, k) => keys(o, m, t + k * .012, s16 * 15, .05));
+      if (i === 10) [ch[1], ch[3], ch[4]].forEach((m, k) => keys(o, m + 12, t + k * .02, s16 * 5, .022));
+      if (i === 0 || i === 10) tone(o, hz(ch[0] - 12), t, .22, .01, s16 * 5, 'sine');
+      if (i === 0 || i === 7 || i === 10) { tone(o, 110, t, .55, .002, .32, 'sine', 42); }
+      if (i === 4 || i === 12) { noise(o, t, .2, 'bandpass', 1900, .8, .16); tone(o, 190, t, .08, .002, .09, 'triangle', 120); }
+      if (i % 2 === 0) noise(o, t + (i % 4 === 2 ? s16 * .18 : 0), .045, 'highpass', 7500, .7, i % 4 ? .035 : .055);
+      if (Math.random() < .035) noise(o, t, .02, 'highpass', 2500, 1, .05);
+    },
+    bed: 'crackle'},
+  rain: {bpm: 60, chords: [[52, 55, 59, 62], [48, 52, 55, 59], [53, 57, 60, 64], [50, 53, 57, 60]],
+    step(o, n, t, s16) {
+      const bar = Math.floor(n / 16) % 4, i = n % 16, ch = this.chords[bar];
+      if (i === 0) ch.forEach((m, k) => keys(o, m, t + k * .05, s16 * 16, .035));
+      if (i % 4 === 2 && Math.random() < .7) keys(o, ch[(Math.random() * ch.length) | 0] + 12, t, s16 * 6, .02);
+      if (Math.random() < .25) noise(o, t + Math.random() * s16, .03, 'bandpass', 2500 + Math.random() * 3000, 4, .03);
+    },
+    bed: 'rain'},
+  calm: {bpm: 60, chords: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]],
+    step(o, n, t, s16) {
+      const bar = Math.floor(n / 16) % 4, i = n % 16, ch = this.chords[bar];
+      if (i === 0) ch.forEach((m, k) => tone(o, hz(k ? m : m - 12), t, k ? .06 : .1, .9, s16 * 16, k ? 'triangle' : 'sine'));
+      if (i % 4 === 0) tone(o, hz(ch[(i / 4 * 2 + 1) % 4] + 24), t, .045, .005, 1.6, 'sine');
+    },
+    bed: null}
+};
+function musicLevel() { return engine() === 'timer' ? .32 : .16; }
 function musicStart() {
-  if (!musicOn || mus || view !== 'feed') return;
+  if (!musicOn || mus || view !== 'feed' || muted) return;
   try {
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === 'suspended') AC.resume();
+    ac();
+    const S = STYLES[musicStyle] || STYLES.lofi, s16 = 60 / S.bpm / 4;
     const out = AC.createGain(), lp = AC.createBiquadFilter();
-    out.gain.setValueAtTime(0, AC.currentTime); out.gain.linearRampToValueAtTime(.05, AC.currentTime + 2);
-    lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(out); out.connect(AC.destination);
-    const chords = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]];
-    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-    let step = 0;
-    const tone = (f, t, peak, att, dur, type) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g); g.connect(lp); o.start(t); o.stop(t + dur + .05); };
-    const play = () => {
-      const t = AC.currentTime + .05, ch = chords[step++ % 4];
-      ch.forEach((m, i) => tone(hz(i ? m : m - 12), t, i ? .05 : .09, .6, 3.9, i ? 'triangle' : 'sine'));
-      [0, 1, 2, 3].forEach(k => tone(hz(ch[(k * 2 + 1) % 4] + 12), t + k, .03, .02, .8, 'sine'));
-    };
-    play();
-    mus = {out, iv: setInterval(play, 4000)};
+    lp.type = 'lowpass'; lp.frequency.value = musicStyle === 'lofi' ? 2400 : 3200;
+    out.gain.setValueAtTime(0, AC.currentTime); out.gain.linearRampToValueAtTime(musicLevel(), AC.currentTime + 2.5);
+    lp.connect(out); out.connect(AC.destination);
+    const stopBed = S.bed ? bed(lp, S.bed) : null;
+    let n = 0, next = AC.currentTime + .1;
+    const tick = () => { while (next < AC.currentTime + .35) { S.step(lp, n++, next, s16); next += s16; } };
+    tick();
+    mus = {out, iv: setInterval(tick, 90), stopBed};
   } catch (e) {}
 }
 function musicStop() {
   if (!mus) return;
-  const {out, iv} = mus; mus = null; clearInterval(iv);
-  try { out.gain.cancelScheduledValues(AC.currentTime); out.gain.setTargetAtTime(0, AC.currentTime, .3); setTimeout(() => out.disconnect(), 1500); } catch (e) {}
+  const {out, iv, stopBed} = mus; mus = null; clearInterval(iv);
+  try { out.gain.cancelScheduledValues(AC.currentTime); out.gain.setTargetAtTime(0, AC.currentTime, .3); setTimeout(() => { stopBed && stopBed(); out.disconnect(); }, 1500); } catch (e) {}
+}
+function musicLevelFix() { if (mus) try { mus.out.gain.setTargetAtTime(musicLevel(), AC.currentTime, .5); } catch (e) {} }
+// soft effects: whoosh between scenes, pop for big text, ding / buzz in the quiz, sparkle for XP, pop for a like
+function sfx(kind) {
+  if (!sfxOn || muted) return;
+  try {
+    ac();
+    const t = AC.currentTime + .01, g = AC.createGain(); g.gain.value = .5; g.connect(AC.destination);
+    if (kind === 'whoosh') { const n = noise(g, t, .38, 'bandpass', 500, 1.2, .14, .16); n.f.frequency.exponentialRampToValueAtTime(3200, t + .32); }
+    else if (kind === 'pop') tone(g, 900, t, .12, .003, .09, 'sine', 380);
+    else if (kind === 'like') { tone(g, 620, t, .14, .003, .1, 'sine', 1100); tone(g, 1240, t + .05, .06, .003, .12, 'sine'); }
+    else if (kind === 'ok') { tone(g, hz(79), t, .14, .004, .5, 'sine'); tone(g, hz(84), t + .11, .14, .004, .7, 'sine'); tone(g, hz(91), t + .11, .04, .004, .5, 'sine'); }
+    else if (kind === 'no') { tone(g, 220, t, .1, .01, .28, 'triangle', 150); tone(g, 233, t, .06, .01, .28, 'triangle', 155); }
+    else if (kind === 'xp') [76, 79, 83, 88].forEach((m, k) => tone(g, hz(m + 12), t + .3 + k * .06, .05, .003, .35, 'sine'));
+    setTimeout(() => g.disconnect(), 1500);
+  } catch (e) {}
 }
 function stop() {
   tok++; clearTimeout(timer);
@@ -882,6 +967,7 @@ function capRun(cap, text, ms) {
 }
 function drawScene() {
   const sc = vid.s[si], st = cur.querySelector('.stage'), cap = cur.querySelector('.cap');
+  sfx(si ? 'whoosh' : 'pop');
   st.innerHTML = sceneHTML(sc);
   capRun(cap, sc.say, est(sc));
   cur.querySelectorAll('.bars b').forEach((b, i) => {
@@ -897,7 +983,7 @@ function startFrom(i) {
   si = i;
   cur.classList.remove('paused', 'quizzing');
   drawScene();
-  if (engine() !== 'timer') musicStart(); else musicStop();
+  if (!muted) { musicStart(); musicLevelFix(); } else musicStop();
   if (engine() === 'tts') {
     const lines = vid.s.slice(i).map((s, j) => ({text: s.say, voice: VOICE, language: 'he', id: vid.id + '|' + (i + j)}));
     tts.speak(lines, {language: 'he', voice: VOICE, rate}).then(() => { if (t === tok) quiz(); }).catch(err => {
@@ -953,6 +1039,7 @@ function answer(card, btn) {
   card.dataset.locked = 1;
   const v = byId[card.dataset.id], Q = qs(v), n = +card.dataset.qi, q = Q[n], i = +btn.dataset.i, ok = i === q.c;
   card.querySelectorAll('.opt').forEach(o => { const j = +o.dataset.i; o.classList.toggle('right', j === q.c); o.classList.toggle('wrong', j === i && !ok); });
+  sfx(ok ? 'ok' : 'no');
   if (ok) card.dataset.score = +card.dataset.score + 1;
   const last = n === Q.length - 1;
   card.querySelector('.fb').textContent = (ok ? 'נכון!' : 'לא בדיוק.') + (last ? ` · ${card.dataset.score} מתוך ${Q.length}` : '');
@@ -968,6 +1055,7 @@ function togglePause() {
   cur.querySelectorAll('.stage svg').forEach(s => { try { cur.classList.contains('paused') ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {} });
   if (cur.classList.contains('paused')) {
     cur.classList.remove('paused');
+    musicStart();
     if (ttsOn && tts.active()) tts.resume().catch(() => startFrom(si)); else startFrom(si);
   } else {
     cur.classList.add('paused'); musicStop();
@@ -975,7 +1063,7 @@ function togglePause() {
     else { tok++; clearTimeout(timer); if (synth) synth.cancel(); }
   }
 }
-function addXp(n, why) { xp += n; store.set('xp', xp); drawXp(); toast(`‎+${n} XP · ${why}`); }
+function addXp(n, why) { sfx('xp'); xp += n; store.set('xp', xp); drawXp(); toast(`‎+${n} XP · ${why}`); }
 function drawXp() { xpEl.textContent = `${xp} XP`; }
 let toastT = 0;
 function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2000); }
@@ -983,6 +1071,7 @@ function setLike(card, on) {
   const id = card.dataset.id, b = card.querySelector('.like');
   on ? liked.add(id) : liked.delete(id);
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); store.set('liked', [...liked]);
+  if (on) sfx('like');
 }
 function burst(x, y) {
   const r = $('#app').getBoundingClientRect();
@@ -1034,10 +1123,28 @@ sndBtn.addEventListener('click', () => {
 });
 const musBtn = $('#mus');
 musBtn.classList.toggle('off', !musicOn);
+function setMusic(st) {
+  musicStyle = st; musicOn = st !== 'off'; store.set('musicStyle', st); store.set('music', musicOn); musBtn.classList.toggle('off', !musicOn);
+  musicStop();
+  if (musicOn && cur && vid && !muted && !cur.classList.contains('paused')) setTimeout(musicStart, 350);
+  dispatchEvent(new Event('galgelet:music'));
+}
+function setSfx(on) { sfxOn = on; store.set('sfx', on); if (on) sfx('pop'); }
+// for the app's settings sheet: pick a style (plays a 4-second taste outside the feed) and toggle effects
+let pvT = 0;
+window.GalgeletSound = {
+  names: MUSIC, order: MUSIC_ORDER, get style() { return musicStyle; }, get effects() { return sfxOn; }, setEffects: setSfx,
+  setStyle(st) {
+    setMusic(st); clearTimeout(pvT);
+    if (view === 'feed' || !musicOn) return;
+    const v0 = view; view = 'feed'; musicStart(); view = v0;
+    pvT = setTimeout(() => { if (view !== 'feed') musicStop(); }, 4500);
+  }
+};
+// the ♪ button cycles: lo-fi → rain → calm → off
 musBtn.addEventListener('click', () => {
-  musicOn = !musicOn; store.set('music', musicOn); musBtn.classList.toggle('off', !musicOn);
-  if (musicOn && cur && vid && engine() !== 'timer' && !cur.classList.contains('paused')) musicStart(); else musicStop();
-  toast(musicOn ? 'מוזיקת רקע פועלת' : 'מוזיקת רקע כבויה');
+  const st = MUSIC_ORDER[(MUSIC_ORDER.indexOf(musicStyle) + 1) % MUSIC_ORDER.length];
+  setMusic(st); toast('♪ ' + MUSIC[st]);
 });
 spdBtn.addEventListener('click', () => {
   rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; store.set('rate', rate);
