@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הורדת גלגלת לאנדרואיד</title>
+<meta name="theme-color" content="#a8231b">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--y:#ffd60a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#fff;font:17px/1.5 'Rubik',system-ui,Arial,sans-serif;
+  background:repeating-conic-gradient(from 0deg at 50% 22%,#b72c22 0 11.25deg,#a8231b 0 22.5deg)}
+main{max-width:460px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 40px}
+.icon{display:block;width:128px;height:128px;margin:10px auto 8px;border-radius:30px;box-shadow:0 10px 0 #0000004d;transform:rotate(-4deg)}
+h1{margin:6px 0 0;text-align:center;font-size:clamp(54px,17vw,80px);line-height:1;font-weight:900;text-shadow:3px 3px 0 #111,-3px 3px 0 #111,3px -3px 0 #111,-3px -3px 0 #111,0 6px 0 #111}
+.tag{text-align:center;margin:10px 0 22px;font-weight:600;opacity:.95}
+.dl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:68px;border:3px solid #111;border-radius:20px;background:var(--y);color:#111;font-size:22px;font-weight:900;text-decoration:none;box-shadow:0 6px 0 #111}
+.dl:active{transform:translateY(4px);box-shadow:0 2px 0 #111}
+.dl svg{width:28px;height:28px}
+.meta{text-align:center;font-size:13px;opacity:.8;margin:10px 0 0}
+.card{background:#141210;border-radius:22px;padding:18px 18px 8px;margin-top:22px;border:3px solid #111}
+.card h2{margin:0 0 6px;font-size:21px;font-weight:900;color:var(--y)}
+ol{padding-inline-start:24px;margin:6px 0 10px}
+li{margin:8px 0}
+b{color:var(--y)}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0}
+.feat div{background:#0000003d;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
+.feat span{display:block;font-size:22px}
+.web{display:block;text-align:center;margin:22px 0 0;color:#fff;opacity:.85;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icons/icon-512.png" alt="">
+  <h1>גלגלת</h1>
+  <p class="tag">סרטונים קצרים לבגרות, עם קריינות, אנימציה ובוחן. עכשיו כאפליקציה לאנדרואיד.</p>
+
+  <a class="dl" href="https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk" download>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+    להורדת האפליקציה
+  </a>
+  <p class="meta" id="meta">לאנדרואיד 7 ומעלה · כולל את כל הסרטונים</p>
+
+  <div class="feat">
+    <div><span>🗣️</span>קריינות בעברית בקול של הטלפון</div>
+    <div><span>✈️</span>עובדת גם בלי אינטרנט</div>
+    <div><span>⟳</span>סרטונים חדשים בלחיצה, בלי להוריד שוב</div>
+    <div><span>🧠</span>בוחן אחרי כל סרטון</div>
+  </div>
+
+  <div class="card">
+    <h2>איך מתקינים בסמסונג</h2>
+    <ol>
+      <li>לוחצים על <b>להורדת האפליקציה</b>.</li>
+      <li>כשההורדה מסתיימת, לוחצים על <b>פתח</b> (או פותחים את galgelet.apk מההתראות).</li>
+      <li>אם מופיע שהטלפון לא מתקין אפליקציות ממקור לא ידוע: לוחצים <b>הגדרות</b>, מדליקים <b>אפשר ממקור זה</b> וחוזרים אחורה.</li>
+      <li>לוחצים <b>התקן</b>. אם Play Protect שואל, בוחרים <b>פרטים נוספים</b> ואז <b>התקן בכל זאת</b>.</li>
+      <li>פותחים את גלגלת מהמסך הראשי. זהו!</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>עדכונים</h2>
+    <ol>
+      <li>מורידים פעם אחת בלבד.</li>
+      <li>כשיש סרטונים חדשים, על כפתור <b>⟳</b> באפליקציה מופיעה נקודה אדומה. לחיצה אחת והם אצלכם.</li>
+    </ol>
+  </div>
+
+  <a class="web" href="./">או לפתוח את גלגלת בדפדפן ←</a>
+</main>
+<script>
+fetch('version.json', {cache: 'no-store'}).then(r => r.json()).then(i => {
+  document.getElementById('meta').textContent = `לאנדרואיד 7 ומעלה · ${i.clips} סרטונים · גרסה ${i.v}`;
+}).catch(() => {});
+</script>
+</body>
+</html>

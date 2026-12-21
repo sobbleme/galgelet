@@ -2,16 +2,24 @@
    Offline cache, install button, update button, narrator voice picker, "new" badges, Android back button, screen awake. */
 (() => {
 'use strict';
-const INFO = {"v":"2026.12.21-1","date":"2026-12-21","clips":95,"notes":["לשון: 24 סרטונים חדשים, כולל סדרת כתיבת טיעון","ספרות: המחרוזת, מותו של פקיד, לפני החוק, השבוי, צינורות, רומיאו ויוליה","מוזיקת רקע וסדרות בהמשכים"]}; // {v, date, clips, notes[]} written by build.sh
+const INFO = {"v":"2026.12.21-2","date":"2026-12-21","clips":95,"notes":["גלגלת עכשיו גם כאפליקציה לאנדרואיד","קריינות בקול העברי של הטלפון"],"apk":1,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","files":["app.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","manifest.webmanifest","native.js"]}; // {v, date, clips, notes[], files[], apk, apkUrl} written by build.sh
+// inside the Android app (window.GalgeletNative) the page is served from the APK, so updates come from the live site
+const NATIVE = window.GalgeletNative || null;
+const REMOTE = 'https://sobbleme.github.io/galgelet/';
+const APK_URL = INFO.apkUrl || 'https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk';
+let NI = {versionCode: 0, versionName: ''};
+try { if (NATIVE) NI = JSON.parse(NATIVE.info()); } catch (e) {}
 const $ = s => document.querySelector(s);
 const ls = {
   get(k, d) { try { const v = localStorage.getItem('galgelet:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('galgelet:' + k, JSON.stringify(v)); } catch (e) {} }
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const standalone = () => !!NATIVE || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const samsung = /SamsungBrowser/i.test(navigator.userAgent);
 const CLIPS = (window.GALGELET || []).flat().filter(v => v && v.id);
+// versions like 2026.12.21-3, compared number by number
+const newerV = (a, b) => { const x = String(a).split(/\D+/).map(Number), y = String(b).split(/\D+/).map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; } return false; };
 const fmtDate = d => { const [y, m, dd] = String(d).split('-'); return dd && m && y ? `${+dd}.${+m}.${y}` : d; };
 
 /* ---------- look ---------- */
@@ -99,6 +107,8 @@ sheet.addEventListener('click', e => {
   else if (b.hasAttribute('data-inst')) install();
   else if (b.hasAttribute('data-vhelp')) voiceHelp();
   else if (b.hasAttribute('data-try')) tryVoice(b.dataset.try);
+  else if (b.hasAttribute('data-apk')) { if (NATIVE) NATIVE.openUrl(APK_URL); else location.href = APK_URL; }
+  else if (b.hasAttribute('data-ttsdl')) NATIVE && NATIVE.installVoice();
 });
 sheet.addEventListener('change', e => {
   const r = e.target.closest('input[name=voice]'); if (!r) return;
@@ -136,7 +146,7 @@ drawBars();
 
 /* ---------- service worker: offline + updates ---------- */
 let reg = null, wantReload = false, lastInfo = null;
-if ('serviceWorker' in navigator) {
+if (!NATIVE && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').then(r => {
     reg = r;
     if (r.waiting && navigator.serviceWorker.controller) markReady(null);
@@ -166,32 +176,51 @@ async function checkUpdate(manual) {
   if (!navigator.onLine) { if (manual) say('אין חיבור לאינטרנט. כל מה שכבר יש באפליקציה עובד גם בלי.', 3600); return; }
   checking = true; drawBars();
   try {
-    const r = await fetch('version.json?t=' + Date.now(), {cache: 'no-store'});
+    const r = await fetch((NATIVE ? REMOTE : '') + 'version.json?t=' + Date.now(), {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
     const info = await r.json();
     ls.set('checked', Date.now());
-    if (info.v !== INFO.v) { markReady(info); if (manual) updateSheet(info); }
+    if (newerV(info.v, INFO.v) || apkNewer(info)) { markReady(info); if (manual) updateSheet(info); }
     else if (manual) say(`יש לכם את הגרסה הכי חדשה ✓ (${INFO.clips} סרטונים)`, 3200);
   } catch (e) {
     if (manual) say('לא הצלחנו לבדוק עדכונים. נסו שוב עוד רגע.', 3200);
   } finally { checking = false; drawBars(); }
 }
+// a new Android app build (Java side) needs a fresh APK; new clips do not
+const apkNewer = info => !!NATIVE && +info.apk > +NI.versionCode;
 function updateSheet(info) {
   if (!info) { checkUpdate(true); return; }
-  const add = info.clips - INFO.clips;
+  lastInfo = info;
+  const add = info.clips - INFO.clips, content = newerV(info.v, INFO.v);
   const notes = (info.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
   openSheet(`<h2>יש עדכון! 🎉</h2>
-    <div class="stat"><span>גרסה ${esc(info.v)}</span><span>${+info.clips} סרטונים</span>${add > 0 ? `<span>‎+${add} חדשים</span>` : ''}</div>
+    ${content ? `<div class="stat"><span>גרסה ${esc(info.v)}</span><span>${+info.clips} סרטונים</span>${add > 0 ? `<span>‎+${add} חדשים</span>` : ''}</div>
     ${notes ? `<h3>מה חדש</h3><ul>${notes}</ul>` : ''}
     <div class="bar" hidden><i></i></div><p class="st" aria-live="polite"></p>
     <button class="sbtn" data-go>לעדכן עכשיו</button>
-    <p class="note">העדכון לוקח כמה שניות. ההתקדמות, ה־XP והשמורים נשארים.</p>`, 'עדכון');
+    <p class="note">העדכון לוקח כמה שניות. ההתקדמות, ה־XP והשמורים נשארים.</p>` : ''}
+    ${apkNewer(info) ? `<h3>גרסה חדשה של האפליקציה עצמה</h3>
+    <p>יש גרסה חדשה של אפליקציית גלגלת. מורידים ומתקינים אותה מעל הקיימת: שום דבר לא נמחק.</p>
+    <button class="sbtn${content ? ' alt' : ''}" data-apk>להורדת האפליקציה החדשה</button>` : ''}`, 'עדכון');
 }
 async function applyUpdate() {
   const go = pan.querySelector('[data-go]'), s = pan.querySelector('.st'), b = pan.querySelector('.bar');
   if (!go) return;
   if (!navigator.onLine) { s.textContent = 'אין חיבור לאינטרנט. התחברו ונסו שוב.'; return; }
   go.disabled = true; go.textContent = 'מוריד את העדכון…'; if (b) b.hidden = false;
+  if (NATIVE) {
+    // the Android app downloads the new files itself, swaps them in and reloads
+    const fail = () => { go.disabled = false; go.textContent = 'לנסות שוב'; if (s) s.textContent = 'ההורדה נכשלה. בדקו שיש אינטרנט ונסו שוב.'; };
+    window.__nativeUpdateFailed = fail;
+    window.__nativeProgress = (n, of) => {
+      const i = pan.querySelector('.bar i'); if (i) i.style.width = Math.round(n / of * 100) + '%';
+      if (s) s.textContent = n < of ? `מוריד… ${n} מתוך ${of} קבצים` : 'מתקין…';
+    };
+    const info = lastInfo;
+    if (!info || !Array.isArray(info.files) || !info.files.length) { fail(); return; }
+    NATIVE.update(REMOTE, JSON.stringify(info.files), info.v);
+    return;
+  }
   wantReload = true;
   try {
     if (!reg) { location.reload(); return; }
@@ -268,9 +297,14 @@ async function install() {
     <li>לוחצים על ⋮ בפינה העליונה.</li>
     <li>בוחרים ״הוספה למסך הבית״ ואז ״התקנה״ (או ״התקנת האפליקציה״).</li></ol>
     <p class="note">ב־Chrome גלגלת מותקנת כאפליקציה מלאה: יש לה אייקון במסך הבית ובמגירת האפליקציות.</p>`;
+  const apk = /Android/i.test(navigator.userAgent) ? `<h3>הכי מומלץ: האפליקציה לאנדרואיד</h3>
+    <p>אפליקציה אמיתית עם קריינות בקול של הטלפון, שעובדת גם בלי אינטרנט ומתעדכנת בכפתור ⟳.</p>
+    <button class="sbtn" data-apk>📥 להורדת גלגלת לאנדרואיד</button>
+    <p class="note">אחרי ההורדה פותחים את הקובץ ומאשרים התקנה. אם הטלפון שואל, מאשרים התקנה ״ממקור זה״.</p>
+    <h3>או: להוסיף את האתר למסך הבית</h3>` : '';
   openSheet(`<h2>מתקינים את גלגלת 📲</h2>
     <p>ככה היא תופיע במסך הבית כמו כל אפליקציה, תיפתח במסך מלא, תעבוד גם בלי אינטרנט ותתעדכן בלחיצה אחת.</p>
-    ${samsung ? sam + chr : chr + sam}`, 'התקנה');
+    ${apk}${samsung ? sam + chr : chr + sam}`, 'התקנה');
 }
 
 /* ---------- narrator voice (the phone's Hebrew text-to-speech) ---------- */
@@ -297,6 +331,7 @@ function tryVoice(name) {
 function voiceHelp() {
   openSheet(`<h2>מוסיפים קול עברי 🗣️</h2>
     <p>גלגלת מקריינת עם הקול העברי של הטלפון. אם לא שומעים קריינות, צריך להוריד אותו פעם אחת:</p>
+    ${NATIVE ? `<button class="sbtn" data-ttsdl>לפתוח את הורדת הקולות בטלפון</button><p class="note">שם בוחרים עברית ומורידים. אם זה לא נפתח, אפשר גם ידנית:</p>` : ''}
     <ol>
       <li>פותחים את <b>הגדרות</b> בטלפון.</li>
       <li>נכנסים ל<b>ניהול כללי</b> ואז ל<b>פלט המרת טקסט לדיבור</b>.</li>
@@ -319,7 +354,7 @@ function settings() {
     <h3>קול הקריין</h3>${list}
     <p class="note">הקול של Claude זמין רק בגלגלת שבתוך Claude. באפליקציה מקריין הקול העברי של הטלפון.</p>
     <h3>עדכונים</h3>
-    <div class="stat"><span>גרסה ${esc(INFO.v)}</span><span>${INFO.clips} סרטונים</span><span>עודכן ב־${esc(fmtDate(INFO.date))}</span></div>
+    <div class="stat"><span>סרטונים: גרסה ${esc(INFO.v)}</span><span>${INFO.clips} סרטונים</span><span>עודכן ב־${esc(fmtDate(INFO.date))}</span>${NATIVE ? `<span>אפליקציה ${esc(NI.versionName)}</span>` : ''}</div>
     <button class="sbtn" data-upd>⟳ בדיקת עדכונים</button>
     ${standalone() ? '' : `<h3>התקנה</h3><button class="sbtn alt" data-inst>להתקין כאפליקציה</button>`}
     <h3>במצב לא מקוון</h3>
@@ -339,6 +374,7 @@ const inFeed = () => $('#start').hidden && $('#browse').hidden;
 let feedEntry = false, wl = null;
 const meta = document.querySelector('meta[name=theme-color]');
 async function wake(on) {
+  if (NATIVE) { try { NATIVE.keepAwake(!!on); } catch (e) {} return; }
   try {
     if (on && !wl && 'wakeLock' in navigator && document.visibilityState === 'visible') {
       wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null; });
@@ -349,7 +385,9 @@ function sync() {
   const f = inFeed();
   if (f && !feedEntry) { history.pushState({feed: 1}, ''); feedEntry = true; }
   else if (!f && feedEntry) { feedEntry = false; if (history.state && history.state.feed) { ignorePop++; history.back(); } }
-  if (meta) meta.content = !$('#start').hidden ? '#a8231b' : !$('#browse').hidden ? '#141210' : '#000000';
+  const col = !$('#start').hidden ? '#a8231b' : !$('#browse').hidden ? '#141210' : '#000000';
+  if (meta) meta.content = col;
+  if (NATIVE) try { NATIVE.setBarColor(col); } catch (e) {}
   wake(f);
 }
 new MutationObserver(sync).observe($('#start'), {attributes: true, attributeFilter: ['hidden']});
