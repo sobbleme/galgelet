@@ -1,9 +1,10 @@
 /* גלגלת — learning tools, on top of the player (window.Galgelet). Loaded on the website, inside Claude and in the app.
-   - 📝 Summary checker: write what you learned, get back what you got right, what you forgot, and likely mistakes.
+   - 📝 Summary: write what you learned, and see which topics of the clips you mentioned and which you did not.
+     (It does not check whether what you wrote is true, and the texts on the screen say so.)
    - 🔁 Mistakes review: every quiz question you got wrong comes back after 1, 3, 7 and 14 days, with its scene.
    - 🔥 Daily goal + streak (and, in the Android app, a daily reminder and a home-screen widget).
    - 🔍 Search · ⭐ Saved moments · 📅 Bagrut countdown and daily plan · 🧮 Formula cards · ✍️ Bagrut-style practice · 💾 Backup.
-   Everything works offline: the checker compares your words with the clips' own content (no AI service needed).
+   Everything works offline: the summary tool compares your words with the clips' own content (no AI service needed).
    Inside Claude, an extra "deep check" asks Claude itself (the page's `sample` capability). */
 (() => {
 'use strict';
@@ -67,7 +68,7 @@ css.textContent = `
 .lp .big{font-size:56px;font-weight:900;line-height:1;color:var(--y)}
 .lp .res{display:grid;gap:8px;margin-top:8px}
 .lp .res div{border-radius:14px;padding:10px 12px;background:#ffffff12;font-size:15px;line-height:1.45}
-.lp .res .ok{border-inline-start:6px solid #1f9d55}.lp .res .miss{border-inline-start:6px solid #ff9f1a}.lp .res .bad{border-inline-start:6px solid #ff3b30;background:#ff3b301f}
+.lp .res .ok{border-inline-start:6px solid #1f9d55}.lp .res .miss{border-inline-start:6px solid #ff9f1a}.lp .res .bad{border-inline-start:6px solid #ff3b30;background:#ff3b301f}.lp .res .nb{background:#ffd60a26;border:2px solid #ffd60a80}
 .lp .res b{font-weight:800}
 .lp .opt{display:block;width:100%;border:2px solid #ffffff59;background:#ffffff14;color:#fff;border-radius:14px;padding:12px 14px;text-align:start;font-size:17px;font-weight:600;min-height:52px;margin-top:8px}
 .lp .opt.right{background:#1f9d55;border-color:#1f9d55}.lp .opt.wrong{background:#c0392b;border-color:#c0392b}
@@ -109,12 +110,6 @@ const STOP = new Set(('של את על עם זה זאת זו הוא היא הם �
 const FIN = {'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ'};
 const norm = t => String(t || '').replace(/[\u0591-\u05C7]/g, '').replace(/[ךםןףץ]/g, c => FIN[c]).toLowerCase();
 const sfxNorm = w => w.length > 4 && /(ימ|ות)$/.test(w) ? w.slice(0, -2) : w.length > 3 && /ה$/.test(w) ? w.slice(0, -1) : w;
-// a word and its forms without Hebrew prefixes (ו ה ב ל מ ש כ): "והמהפכה" ~ "מהפכה"
-function forms(w) {
-  const out = [sfxNorm(w)];
-  for (let i = 1; i <= 3 && w.length - i >= 3 && 'והבלמשכ'.includes(w[i - 1]); i++) out.push(sfxNorm(w.slice(i)));
-  return out;
-}
 const words = t => norm(t).split(/[^\u05d0-\u05eaa-z0-9]+/).filter(w => w.length >= 2 && !STOP.has(w));
 const yearsIn = t => (String(t).match(/\b(1[0-9]{3}|20[0-9]{2})\b/g) || []).map(Number);
 let IDF = null;
@@ -125,50 +120,114 @@ function idf() {
   IDF = {N, get: w => Math.log((N + 1) / ((df.get(w) || 0) + 1)) + .2};
   return IDF;
 }
-// key terms of a text: its rarest words first (names, years, terms)
-function keyTerms(text, max = 6) {
-  const I = idf(), seen = new Set(), out = [];
-  words(text).forEach(w => { const k = sfxNorm(w); if (k.length < 2 || seen.has(k) || /^\d$/.test(k)) return; seen.add(k); out.push({w: k, f: forms(w), s: I.get(k) + (/^\d{3,4}$/.test(k) ? 1.5 : 0)}); });
-  return out.sort((a, b) => b.s - a.s).slice(0, max);
-}
-function bag(text) { const b = new Set(); words(text).forEach(w => forms(w).forEach(f => b.add(f))); return b; }
-const has = (b, term) => term.f.some(f => b.has(f));
 const sentences = t => String(t).split(/[.!?\n]+|,\s*(?=ו)/).map(x => x.trim()).filter(x => x.length > 3);
 
-/* the central ideas of a clip: one per quiz question (the quizzes test the clip's central events), with the scene that teaches it */
+/* --- finding the topics a summary mentions ---
+   This only says WHICH topics of the clips appear in the text. It does not know whether what was written about them is
+   true (a summary and its exact opposite use the same words), and the texts on the screen promise no more than that.
+   Students write in their own words, so words are compared by their core: without prefixes, endings and the letters ו/י
+   that come and go ("התנגדו" ~ "התנגדות", "פיצוי" ~ "פיצויים"), plus a short list of words that say the same thing. */
+const SUFX = ['יהמ', 'יהנ', 'יות', 'תיו', 'ימ', 'ינ', 'ות', 'ית', 'יו', 'יה', 'נו', 'תי', 'תמ', 'המ', 'ה', 'ו', 'ת', 'י', 'נ'];
+const SAME = ['כספ כספימ פיצוי פיצויימ שילומימ מימונ תשלומ', 'בעד תמכ תמכה תומכימ תמיכה צידד', 'נגד התנגד התנגדו התנגדות מתנגד', 'הסכמ חוזה אמנה', 'נרצח רצח רצחו השמדה השמידו מוות מתו נהרגו',
+  'עני עניימ אביונ עושקימ', 'מוסר מוסרי צדק', 'פולחנ קורבנות קורבנ טקסימ', 'כלכלי כלכלה כלכלית אבטלה מובטלימ', 'חיובי פלוס', 'שלילי מינוס', 'עירוי אינפוזיה', 'נמס מומס תמיסה התמוסס', 'משכנע שכנוע לשכנע',
+  'טענה עמדה', 'נימוק נימוקימ סיבה', 'מהירות מהר', 'כפל מכפלה כפול', 'חיבור סכומ ועוד', 'חיסור הפרש פחות', 'גזרה גזירה נגזרת', 'לחימה נלחמו קרב קרבות להילחמ', 'גירוש גורשו גירשו', 'מולדת ארצ', 'מפלגה מפלגות', 'בחירות הצביעו קולות',
+  'דמוקרטיה דמוקרטי', 'משל נמשל', 'פרשנות פרשנויות לפרש', 'סגור סגורימ חומות חומה', 'רעב רעבימ מזונ', 'תרבות תיאטרונ חינוכ', 'סיומ סופ', 'פתיחה התחלה', 'אנרגיה אנרגיות', 'חלבונ חלבונימ', 'גנימ גנ', 'דיקטטור דיקטטורה', 'נסגר רצסיבי', 'נגיפ נגיפימ וירוס וירוסימ', 'שולט שלט דומיננטי'];
+const core = w => { // the word without endings, and without the ו/י inside it
+  const out = new Set([w]);
+  SUFX.forEach(x => { if (w.length - x.length >= 3 && w.endsWith(x)) out.add(w.slice(0, -x.length)); });
+  [...out].forEach(x => { const k = x[0] + x.slice(1, -1).replace(/[וי]/g, '') + x.slice(-1); if (k.length >= 3) out.add(k); });
+  return out;
+};
+const stemMemo = new Map();
+function stems(w) {
+  if (stemMemo.has(w)) return stemMemo.get(w);
+  const out = new Set();
+  if (/^[א-ת]/.test(w)) {
+    const bases = [w];
+    for (let i = 1; i <= 3 && w.length - i >= 3 && 'והבלמשכ'.includes(w[i - 1]); i++) bases.push(w.slice(i));
+    bases.forEach(b => { core(b).forEach(x => out.add(x)); const v = /^(הת|מת|ית|נת|תת|ת|י|נ)(?=[א-ת]{3})/.exec(b); if (v) core(b.slice(v[0].length)).forEach(x => x.length >= 3 && out.add(x)); });
+  } else out.add(w);
+  stemMemo.set(w, out);
+  return out;
+}
+let SAMEOF = null;
+function groupsOf(w) { // which "says the same thing" lists the word belongs to
+  if (!SAMEOF) { SAMEOF = new Map(); SAME.forEach((g, i) => g.split(' ').forEach(x => { [x, x[0] + x.slice(1, -1).replace(/[וי]/g, '') + x.slice(-1)].forEach(k => k.length >= 3 && SAMEOF.set(k, '~' + i)); })); }
+  const out = new Set(); [w, ...(function* () { for (let i = 1; i <= 3 && w.length - i >= 3 && 'והבלמשכ'.includes(w[i - 1]); i++) yield w.slice(i); })()].forEach(x => { const g = SAMEOF.get(x); if (g) out.add(g); });
+  return out;
+}
+const stemBag = text => { const b = new Set(); words(text).forEach(w => { stems(w).forEach(x => b.add(x)); groupsOf(w).forEach(x => b.add(x)); }); return b; };
+const sameWord = (b, t) => { for (const x of t.st) if (b.has(x)) return true; for (const x of t.gr) if (b.has(x)) return true; return false; };
+// words of the explanations that say nothing about the topic itself
+const PLAIN = new Set('הוביל הובילה הדגיש מסביר מסבירימ הסביר מדובר נאמר טוענ טענו שונה שונימ דוגמה למשל בגרות לבגרות בבגרות ובבגרות חשוב שואלימ ששואלימ כששואלימ שאלה שאלת ושאלה זוכרימ לזכור שימו לב פירוש פירושו מספר מספרימ גדול גדולה קטנ חדש חדשה ראשונ ראשונה ראשי מרכזי אנשימ שנימ שנה ימימ עכשיו בשביל הראשונ הראשונה קורה קרה רוצה הופכ הופכת נקרא נקראת סוג סוגימ חלק נותנ נותנת עושה עושימ יכול יכולה יכולימ חייב סתמ בדיוק באמת'.split(' '));
+let DF = null;
+function clipDf() { // in how many clips each word core appears
+  if (DF) return DF;
+  const m = new Map();
+  VIDEOS.forEach(v => { const s = new Set(); v.s.forEach(sc => words([sc.say, sc.big, sc.k].join(' ')).forEach(w => stems(w).forEach(x => s.add(x)))); s.forEach(x => m.set(x, (m.get(x) || 0) + 1)); });
+  return DF = m;
+}
+const sceneText = sc => [sc.k, sc.big, sc.a, sc.b, (sc.items || []).join(' '), sc.say].filter(x => x != null).join(' ');
+const isRecap = sc => /^(ל|ב)?בגרות|^לסיכום|^בחלק הבא|^בדיחה/.test(sc.k || '');
+/* the topics of a clip: its headed scenes. main = the ones its quiz questions are about (at least three): only these are asked
+   for when a summary covers several clips */
 function sceneFor(v, text) {
-  const b = bag(text); let best = 0, bi = 0;
-  v.s.forEach((sc, i) => { const t = keyTerms([sc.say, sc.big, sc.k].join(' '), 14); const sc2 = t.filter(x => has(b, x)).reduce((a, x) => a + x.s, 0); if (sc2 > best) { best = sc2; bi = i; } });
+  const b = stemBag(text); let best = -1, bi = 0;
+  v.s.forEach((sc, i) => {
+    const seen = new Set(); let g = 0;
+    words(sceneText(sc)).forEach(w => { const k = sfxNorm(w); if (seen.has(k) || PLAIN.has(w)) return; seen.add(k); if (sameWord(b, {st: stems(w), gr: []})) g += idf().get(k); });
+    if (!sc.k && i === 0) g *= .6; if (isRecap(sc)) g *= .55; if (sc.t === 'play') g *= .5;
+    if (g > best) { best = g; bi = i; }
+  });
   return bi;
 }
+const ideaMemo = new Map();
 function ideasOf(v) {
-  return qs(v).map((q, n) => {
-    const ans = q.a[q.c], ref = ans + ' ' + (q.why || ''), si = sceneFor(v, q.q + ' ' + ref), sc = v.s[si];
-    return {v, n, q, si, ans, why: q.why || ans, terms: keyTerms(ref + ' ' + (sc.big || '') + ' ' + (sc.k || ''), 6)};
+  if (ideaMemo.has(v.id)) return ideaMemo.get(v.id);
+  const Q = qs(v), by = new Map();
+  Q.forEach((q, n) => { const si = sceneFor(v, q.q + ' ' + q.a[q.c] + ' ' + (q.why || '')); if (!by.has(si)) by.set(si, []); by.get(si).push(n); });
+  const main = new Set(by.keys());
+  v.s.forEach((sc, i) => { if (!by.has(i) && i && (sc.k || sc.big) && !isRecap(sc) && sc.t !== 'play') { by.set(i, []); if (main.size < 3) main.add(i); } });
+  const N = clipDf(), M = VIDEOS.length, bags = v.s.map(sc => stemBag(sceneText(sc)));
+  const out = [...by].sort((a, b) => a[0] - b[0]).map(([si, ns]) => {
+    const sc = v.s[si], T = new Map();
+    const add = (text, k, head = false) => words(text).forEach(w => {
+      if (PLAIN.has(w) || /^\d{1,2}$/.test(w)) return;
+      const st = stems(w), gr = groupsOf(w), key = [...T.keys()].find(x => [...st].some(y => y.length > 2 && T.get(x).st.has(y)) || [...gr].some(y => T.get(x).gr.has(y))) || w; // forms of one word count once
+      const inClip = bags.filter(b => sameWord(b, {st, gr: []})).length, df = Math.min(...[...st].map(x => N.get(x) || M));
+      // rare in the whole site = tells more; in most scenes of this clip = does not tell its topics apart
+      const s = k * Math.min(4, Math.log((M + 1) / (df + .5))) * (inClip >= v.s.length * .6 ? .3 : inClip >= 3 ? .7 : 1);
+      const o = T.get(key); if (o) { o.s = Math.max(o.s, s); st.forEach(x => o.st.add(x)); gr.forEach(x => o.gr.add(x)); if (head) o.head = true; } else T.set(key, {w, st: new Set(st), gr, s, head});
+    });
+    add(sc.k || '', 1.25, true); add(sc.big ?? '', 1.25);
+    ns.forEach(n => { add(Q[n].a[Q[n].c], 1.25); add(Q[n].q, .9); add(Q[n].why || '', 1); });
+    add(sceneText(sc), .85);
+    const k = isRecap(sc) ? '' : String(sc.k ?? ''), big = String(sc.big ?? ''), label = k && big && big.length > 2 ? `${k} · ${big}` : k || big || (ns.length ? Q[ns[0]].q : v.title);
+    return {v, si, qs: ns, main: main.has(si), label, said: ns.map(n => Q[n].why || Q[n].a[Q[n].c]).join(' ') || sc.say, terms: [...T.values()].filter(t => t.s > .3)};
   });
+  ideaMemo.set(v.id, out);
+  return out;
 }
-function covered(idea, b) {
-  const hit = idea.terms.filter(t => has(b, t)), tot = idea.terms.reduce((a, t) => a + t.s, 0) || 1, got = hit.reduce((a, t) => a + t.s, 0);
-  return {hit, ok: (hit.length >= 2 && got / tot >= .3) || got / tot >= .5 || (hit.length >= 1 && idea.terms.length <= 2)};
+/* is the topic mentioned? enough of its telling words, close together (two neighbouring sentences) */
+const NEED = 11.5;
+function covered(idea, bags) {
+  let best = {hit: [], got: 0};
+  bags.forEach(b => { const hit = idea.terms.filter(t => sameWord(b, t)), got = hit.reduce((a, t) => a + t.s, 0); if (got > best.got) best = {hit, got}; });
+  const strong = best.hit.filter(t => t.s >= 2).length, head = idea.terms.filter(t => t.head);
+  return {hit: best.hit, got: best.got, ok: (strong >= 2 && best.got >= NEED) || (head.length && head.every(t => best.hit.includes(t)) && (head.length > 1 || (head[0].s >= 3 && best.got >= 8)))}; // ... or its whole headline
 }
 function checkSummary(ids, text) {
-  const clips = ids.map(id => byId[id]).filter(Boolean), b = bag(text), ss = sentences(text);
-  const ideas = clips.flatMap(ideasOf).map(i => ({...i, ...covered(i, b)}));
+  const clips = ids.map(id => byId[id]).filter(Boolean), ss = sentences(text);
+  const near = ss.map((x, i) => stemBag(x + ' ' + (ss[i + 1] || '')));
+  const ideas = clips.flatMap(ideasOf).filter(i => i.main || clips.length === 1).map(i => ({...i, ...covered(i, near)}));
   const warn = [];
-  // a year that is not in these clips, written next to words of a scene that has another year
+  // the one thing that is checked literally: a year that is not in these clips, written next to words of a scene that has another year
   const known = new Set(clips.flatMap(v => yearsIn(v.s.map(s => s.say + ' ' + (s.big || '') + ' ' + (s.from || '')).join(' ') + ' ' + qs(v).map(q => q.q + q.a.join(' ') + q.why).join(' '))));
   ss.forEach(s => yearsIn(s).filter(y => !known.has(y)).forEach(y => {
-    const sb = bag(s); let best = null, bs = 0;
-    clips.forEach(v => v.s.forEach(sc => { const ys = yearsIn(sc.say + ' ' + (sc.big || '')); if (!ys.length) return; const sc2 = keyTerms(sc.say + ' ' + (sc.big || '') + ' ' + (sc.k || ''), 10).filter(t => has(sb, t) && !/^\d+$/.test(t.w)).reduce((a, t) => a + t.s, 0); if (sc2 > bs) { bs = sc2; best = {v, sc, ys}; } }));
-    if (best && bs > 2.5) warn.push({t: 'year', wrote: y, right: best.ys.reduce((a, x) => Math.abs(x - y) < Math.abs(a - y) ? x : a), where: best.sc.k || best.sc.big || best.v.title});
+    const sb = stemBag(s); let best = null, bs = 0;
+    clips.forEach(v => v.s.forEach(sc => { const ys = yearsIn(sc.say + ' ' + (sc.big || '')); if (!ys.length) return; const seen = new Set(); let g = 0; words(sceneText(sc)).forEach(w => { const k = sfxNorm(w); if (seen.has(k) || PLAIN.has(w) || /^\d+$/.test(w)) return; seen.add(k); if (sameWord(sb, {st: stems(w), gr: []})) g += idf().get(k); }); if (g > bs) { bs = g; best = {v, sc, ys}; } }));
+    if (best && bs > 4) warn.push({wrote: y, right: best.ys.reduce((a, x) => Math.abs(x - y) < Math.abs(a - y) ? x : a), where: best.sc.k || best.sc.big || best.v.title});
   }));
-  // a sentence that matches a wrong quiz answer better than the right one
-  clips.forEach(v => qs(v).forEach(q => q.a.forEach((w, i) => {
-    if (i === q.c) return;
-    const right = bag(q.a[q.c] + ' ' + q.q), wt = keyTerms(w, 8).filter(t => !has(right, t)); if (wt.length < 2) return;
-    const ct = keyTerms(q.a[q.c], 8).filter(t => !has(bag(w), t));
-    ss.forEach(s => { const sb = bag(s), hw = wt.filter(t => has(sb, t)).length / wt.length, hc = ct.length ? ct.filter(t => has(sb, t)).length / ct.length : 0; if (hw >= .67 && hc < .34 && !warn.some(x => x.wrote === w)) warn.push({t: 'claim', wrote: w, right: q.a[q.c], why: q.why}); });
-  })));
   const ok = ideas.filter(i => i.ok).length;
   return {ideas, warn, ok, total: ideas.length, score: ideas.length ? Math.round(ok / ideas.length * 100) : 0, words: words(text).length};
 }
@@ -254,10 +313,10 @@ try { window.claude?.use?.('sample').then(s => { sample = s || null; }).catch(()
 function summaryPick() {
   const t = store.get('days', {})[ymd()] || [], vs = VIDEOS.filter(v => v.g.includes(G.grade)), topics = [...new Set(vs.map(v => v.sub + '|' + v.topic))];
   const done = G.done;
-  panel('📝 סיכום ובדיקה', `<p>כותבים במילים שלכם מה למדתם, וגלגלת בודקת: מה נכון, מה שכחתם, ומה כדאי לבדוק שוב. ככה זוכרים הכי טוב.</p>
+  panel('📝 סיכום במילים שלי', `<p>כותבים במילים שלכם מה למדתם, וגלגלת מראה אילו נושאים מהסרטונים הזכרתם ואילו לא. ככה זוכרים הכי טוב.</p><p class="note">גלגלת לא בודקת אם מה שכתבתם נכון, רק אם הנושא הוזכר.</p>
     ${t.length ? `<button class="btn" data-today>מה שראיתי היום (${t.length} ${t.length === 1 ? 'סרטון' : 'סרטונים'})</button>` : ''}
     <h3>או לבחור נושא</h3>${topics.map(k => { const [s, tp] = k.split('|'), n = vs.filter(v => v.sub === s && v.topic === tp), w = n.filter(v => done.has(v.id)).length; return `<button class="row" style="--c:${SUB[s].c}" data-topic="${esc(k)}"><i></i><span style="flex:1"><b>${esc(tp)}</b><small>${esc(SUB[s].n)} · ${n.length} סרטונים${w ? ` · ${w} נצפו` : ''}</small></span></button>`; }).join('')}
-    ${store.get('sums', []).length ? `<h3>הסיכומים שלי</h3>${store.get('sums', []).slice().reverse().map((x, i) => `<button class="row" data-old="${store.get('sums', []).length - 1 - i}"><span style="flex:1"><b>${esc(x.label)}</b><small>${esc(x.d)} · ${x.score}%</small></span></button>`).join('')}` : ''}`);
+    ${store.get('sums', []).length ? `<h3>הסיכומים שלי</h3>${store.get('sums', []).slice().reverse().map((x, i) => `<button class="row" data-old="${store.get('sums', []).length - 1 - i}"><span style="flex:1"><b>${esc(x.label)}</b><small>${esc(x.d)} · ${x.score}% מהנושאים</small></span></button>`).join('')}` : ''}`);
   lpB.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-today')) summary(t, 'מה שראיתי היום');
@@ -272,7 +331,7 @@ function summary(ids, label, text = '') {
   panel('📝 סיכום: ' + label, `<div class="chips">${ids.map(id => `<span>${esc(byId[id].title)}</span>`).join('')}</div>
     <p class="note">כתבו 3–8 משפטים: מה קרה / מה הרעיון, למה זה חשוב, מושגים, שמות ושנים. לא להעתיק — לנסח לבד.</p>
     <textarea id="sumT" dir="rtl" placeholder="למשל: הלאומיות התחילה כש...">${esc(text)}</textarea><div class="wc"></div>
-    <button class="btn" id="sumGo">בדיקה ✓</button>
+    <button class="btn" id="sumGo">אילו נושאים הזכרתי?</button>
     ${sample ? '<button class="btn alt" id="sumAI">🤖 בדיקה מעמיקה עם Claude</button>' : ''}
     <div id="sumR"></div>`);
   const ta = $('#sumT'), wc = lpB.querySelector('.wc');
@@ -286,19 +345,21 @@ function summary(ids, label, text = '') {
 }
 function showCheck(ids, label, text) {
   const out = $('#sumR');
-  if (text.trim().split(/\s+/).filter(Boolean).length < 8) { out.innerHTML = '<div class="res"><div class="miss">כתבו קצת יותר — לפחות 2–3 משפטים, ואז בודקים.</div></div>'; return; }
+  if (text.trim().split(/\s+/).filter(Boolean).length < 8) { out.innerHTML = '<div class="res"><div class="miss">כתבו קצת יותר: לפחות 2–3 משפטים, ואז נראה אילו נושאים יש בהם.</div></div>'; return; }
   const R = checkSummary(ids, text);
   const key = 'sum:' + ids.slice().sort().join(','), best = store.get(key, 0);
   if (R.ok > best) { G.addXp((R.ok - best) * 4, 'סיכום'); store.set(key, R.ok); }
   const sums = store.get('sums', []).filter(x => x.label !== label || x.d !== ymd());
   sums.push({d: ymd(), label, ids, text, score: R.score}); store.set('sums', sums.slice(-30));
   const miss = R.ideas.filter(i => !i.ok), good = R.ideas.filter(i => i.ok);
-  const tip = R.score >= 85 ? 'סיכום מצוין! 🏆 עכשיו נסו לענות על שאלות החזרה כדי לקבע.' : R.score >= 50 ? 'טוב מאוד. הוסיפו את מה ששכחתם, ובדקו שוב.' : 'כדאי לצפות שוב בקטעים המסומנים ואז לכתוב שוב. זה עובד!';
-  out.innerHTML = `<h3>התוצאה</h3><div class="big">${R.score}%</div><p>כיסיתם ${R.ok} מתוך ${R.total} רעיונות מרכזיים. ${esc(tip)}</p>
-    ${R.warn.length ? `<h3>⚠️ כדאי לבדוק</h3><div class="res">${R.warn.map(w => w.t === 'year' ? `<div class="bad">כתבתם <b class="ltr">${w.wrote}</b>, אבל בסרטון (${bdi(w.where)}) השנה היא <b class="ltr">${w.right}</b>.</div>` : `<div class="bad">נראה שכתבתם ש<b>${bdi(w.wrote)}</b>. בסרטון: <b>${bdi(w.right)}</b>.${w.why ? ' ' + bdi(w.why) : ''}</div>`).join('')}</div>` : ''}
-    ${miss.length ? `<h3>✗ מה שכחתם</h3><div class="res">${miss.map(i => `<div class="miss"><b>${bdi(i.v.title)}:</b> ${bdi(i.why)}<button class="btn alt" style="min-height:40px;font-size:14px;margin-top:6px" data-watch="${esc(i.v.id)}|${i.si}">▶ לצפות שוב בקטע</button></div>`).join('')}</div>` : ''}
-    ${good.length ? `<h3>✓ מה כתבתם נכון</h3><div class="res">${good.map(i => `<div class="ok">${bdi(i.ans)}</div>`).join('')}</div>` : ''}
-    <p class="note">הבדיקה משווה את המילים שלכם לתוכן הסרטונים, בלי אינטרנט. היא לא מושלמת: אם ניסחתם נכון במילים אחרות, יכול להיות שהיא לא זיהתה.</p>`;
+  const tip = R.score >= 85 ? 'הזכרתם כמעט הכול. עכשיו עברו על הרשימה וודאו שגם הפרטים שכתבתם מתאימים לסרטון.' : R.score >= 50 ? 'יש כאן בסיס טוב. אפשר להוסיף את הנושאים שלא מצאנו ולנסות שוב.' : 'הרבה נושאים עוד לא הוזכרו. צפו שוב בקטעים המסומנים, ואז כתבו שוב. זה עובד!';
+  const many = ids.length > 1, name = i => (many ? `${bdi(i.v.title)} · ` : '') + bdi(i.label);
+  out.innerHTML = `<h3>נושאים שמצאנו בסיכום</h3><div class="big ltr">${R.ok}/${R.total}</div><p>${esc(tip)}</p>
+    <div class="res"><div class="nb"><b>שימו לב: זו לא בדיקה של עובדות.</b> גלגלת מזהה רק אם נושא הוזכר, גם אם כתבתם עליו בדיוק ההפך ממה שנאמר בסרטון.</div></div>
+    ${R.warn.length ? `<h3>שנים שלא מופיעות בסרטון</h3><div class="res">${R.warn.map(w => `<div class="bad">כתבתם <b class="ltr">${w.wrote}</b>. השנה הזאת לא מופיעה בסרטון. בקטע ״${bdi(w.where)}״ מופיעה השנה <b class="ltr">${w.right}</b>.</div>`).join('')}</div>` : ''}
+    ${good.length ? `<h3>✓ נושאים שהזכרתם</h3><p class="note">השוו בעצמכם: ככה זה נאמר בסרטון. כתבתם אותו דבר?</p><div class="res">${good.map(i => `<div class="ok"><b>${name(i)}</b><br>${bdi(i.said)}</div>`).join('')}</div>` : ''}
+    ${miss.length ? `<h3>נושאים שלא מצאנו</h3><div class="res">${miss.map(i => `<div class="miss"><b>${name(i)}</b><button class="btn alt" style="min-height:40px;font-size:14px;margin-top:6px" data-watch="${esc(i.v.id)}|${i.si}">▶ לצפות שוב בקטע</button></div>`).join('')}</div>` : ''}
+    <p class="note">הזיהוי הוא לפי מילים, בלי אינטרנט, והוא לא מושלם: אם כתבתם על נושא במילים אחרות לגמרי, ייתכן שלא זיהינו אותו.</p>`;
   out.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 async function deepCheck(ids, text, btn) {
@@ -308,10 +369,10 @@ async function deepCheck(ids, text, btn) {
   try {
     const r = await sample.json(`אתה מורה לבגרות. תלמיד צפה בסרטונים הבאים וכתב סיכום. בדוק את הסיכום מול התוכן בלבד.\nהחזר JSON בלבד: {"score": מספר 0-100, "correct": [עד 5 דברים שכתב נכון, בקצרה], "mistakes": [{"wrote": "מה כתב", "fix": "מה נכון"}], "missing": [עד 5 רעיונות מרכזיים שחסרים], "tip": "טיפ אחד קצר"}. הכול בעברית, בגובה העיניים.\n\nתוכן הסרטונים:\n${content}\n\nהסיכום של התלמיד:\n${text}`, {modelTier: 'default'});
     const L = a => Array.isArray(a) ? a : [];
-    out.innerHTML = `<h3>🤖 הבדיקה של Claude</h3><div class="big">${Math.max(0, Math.min(100, +r.score || 0))}%</div>
-      ${L(r.mistakes).length ? `<h3>⚠️ טעויות</h3><div class="res">${L(r.mistakes).map(m => `<div class="bad">כתבתם: ${esc(m.wrote || '')}<br><b>נכון:</b> ${esc(m.fix || '')}</div>`).join('')}</div>` : ''}
-      ${L(r.missing).length ? `<h3>✗ חסר</h3><div class="res">${L(r.missing).map(m => `<div class="miss">${esc(m)}</div>`).join('')}</div>` : ''}
-      ${L(r.correct).length ? `<h3>✓ נכון</h3><div class="res">${L(r.correct).map(m => `<div class="ok">${esc(m)}</div>`).join('')}</div>` : ''}
+    out.innerHTML = `<h3>🤖 הבדיקה של Claude</h3><p class="note">זו בדיקה של בינה מלאכותית, וגם היא יכולה לטעות. לא בטוחים? בדקו בסרטון או שאלו את המורה.</p><div class="big">${Math.max(0, Math.min(100, +r.score || 0))}%</div>
+      ${L(r.mistakes).length ? `<h3>⚠️ לפי Claude, כדאי לתקן</h3><div class="res">${L(r.mistakes).map(m => `<div class="bad">כתבתם: ${esc(m.wrote || '')}<br><b>הצעה:</b> ${esc(m.fix || '')}</div>`).join('')}</div>` : ''}
+      ${L(r.missing).length ? `<h3>לפי Claude, חסר</h3><div class="res">${L(r.missing).map(m => `<div class="miss">${esc(m)}</div>`).join('')}</div>` : ''}
+      ${L(r.correct).length ? `<h3>✓ מתאים לסרטון, לפי Claude</h3><div class="res">${L(r.correct).map(m => `<div class="ok">${esc(m)}</div>`).join('')}</div>` : ''}
       ${r.tip ? `<p>💡 ${esc(r.tip)}</p>` : ''}`;
   } catch (e) {
     out.innerHTML = `<div class="res"><div class="miss">${e && e.code === 'rate_limited' ? 'Claude עמוס כרגע. נסו שוב עוד דקה.' : 'הבדיקה של Claude לא זמינה כרגע. הבדיקה הרגילה עובדת תמיד.'}</div></div>`;
@@ -570,7 +631,7 @@ function drawTools() {
     `<button data-t="fire"><em>🔥</em><b>${s ? `רצף ${s} ${s === 1 ? 'יום' : 'ימים'}` : 'יעד יומי'}</b><small>היום ${Math.min(c, g)} מתוך ${g}</small><span class="pb"><i style="width:${Math.min(100, c / g * 100)}%"></i></span></button>` +
     (v ? `<button data-t="day" class="hot"><em>🎬</em><b>הסרטון של היום</b><small>${esc(v.title)}</small></button>` : '') +
     `<button data-t="rev"${d ? ' class="hot"' : ''}><em>🔁</em><b>חזרה על טעויות</b><small>${d ? `${d} שאלות מחכות` : a ? `${a} בתור · אין להיום` : 'טעויות מהבוחן חוזרות לכאן'}</small>${d ? `<span class="cnt">${d}</span>` : ''}</button>` +
-    `<button data-t="sum"><em>📝</em><b>סיכום ובדיקה</b><small>כותבים, וגלגלת בודקת</small></button>` +
+    `<button data-t="sum"><em>📝</em><b>סיכום במילים שלי</b><small>ורואים אילו נושאים הזכרתם</small></button>` +
     `<button data-t="plan"${ex ? ' data-go="1"' : ''}><em>📅</em><b>${ex ? `${esc(SUB[ex.s].n)} בעוד ${ex.left} ימים` : 'תוכנית לבגרות'}</b><small>${ex ? `היום: ${planIds(ex).ids.length} סרטונים ▶` : 'מכניסים תאריך, מקבלים תוכנית'}</small></button>` +
     `<button data-t="saved"><em>⭐</em><b>שמורים</b><small>${sv ? `${sv} סרטונים` : 'הרגעים ששמרתם'}</small></button>` +
     `<button data-t="form"><em>🧮</em><b>כרטיסיות נוסחאות</b><small>מתמטיקה 5 יח״ל</small></button>` +
@@ -593,18 +654,24 @@ window.GalgeletLearn = {
   async selfTest() {
     const errors = [], warnings = [], info = {};
     const v = VIDEOS.find(x => qs(x).length === 3 && x.s.some(s => yearsIn(s.say).length)) || VIDEOS[0];
-    const good = qs(v).map(q => q.a[q.c] + '. ' + (q.why || '')).join(' ');
+    const told = x => x.s.map(sc => sc.say).join(' '), good = told(v);
     const R1 = checkSummary([v.id], good), R2 = checkSummary([v.id], 'אני אוהב פיצה עם גבינה צהובה ושוקולד מריר בערב, וגם לשחק כדורגל עם חברים בפארק');
     info.summary = {clip: v.id, good: R1.score, unrelated: R2.score};
-    if (R1.score < 66) errors.push(`summary checker: a summary made of the clip's own answers scored only ${R1.score}% (${v.id})`);
-    if (R2.score > 0) errors.push(`summary checker: an unrelated text scored ${R2.score}%`);
+    if (R1.score < 80) errors.push(`summary: the clip's own narration covers only ${R1.score}% of its topics (${v.id})`);
+    if (R2.score > 0) errors.push(`summary: an unrelated text covers ${R2.score}% of the topics`);
+    // a full summary in a student's own words finds most topics, one sentence finds few
+    if (byId.reparations) {
+      const full = checkSummary(['reparations'], 'בשנת 1952 ישראל חתמה עם מערב גרמניה על הסכם השילומים. בן גוריון תמך בהסכם כי המדינה הייתה במצב כלכלי קשה וצריך היה כסף לקלוט עולים. מנחם בגין התנגד וטען שזה כסף דמים. בסוף הכנסת אישרה, והכסף שימש לבניית תשתיות כמו אוניות, רכבות וחשמל.').score, one = checkSummary(['reparations'], 'ראיתי סרטון על הסכם השילומים עם גרמניה. מנחם בגין התנגד להסכם ואמר שזה כסף דמים.').score;
+      info.ownWords = {full, one};
+      if (full < 75 || one > 50) errors.push(`summary: own-words test out of range (full ${full}%, one sentence ${one}%)`);
+    }
     const sc = v.s.find(s => yearsIn(s.say).length), y = yearsIn(sc.say)[0];
     const bad = checkSummary([v.id], good + ' ' + sc.say.replace(String(y), String(y + 7)));
-    info.yearCheck = bad.warn.some(w => w.t === 'year');
-    if (!info.yearCheck) warnings.push(`summary checker did not flag a wrong year (${y + 7} instead of ${y}) in ${v.id}`);
-    let low = 0; VIDEOS.forEach(x => { if (qs(x).length && checkSummary([x.id], qs(x).map(q => q.a[q.c] + '. ' + (q.why || '')).join(' ')).score < 66) low++; });
+    info.yearCheck = bad.warn.length > 0;
+    if (!info.yearCheck) warnings.push(`summary: did not notice a wrong year (${y + 7} instead of ${y}) in ${v.id}`);
+    let low = 0; VIDEOS.forEach(x => { if (checkSummary([x.id], told(x)).score < 80) low++; });
     info.lowSelfScore = low;
-    if (low > VIDEOS.length * .1) warnings.push(`summary checker: ${low} clips score under 66% even with their own answers`);
+    if (low > VIDEOS.length * .1) warnings.push(`summary: ${low} clips find under 80% of their topics even in their own narration`);
     if (!search(v.title.split(' ')[0] + ' ' + (v.title.split(' ')[1] || '')).some(x => x.id === v.id)) errors.push(`search did not find "${v.title}"`);
     if (FORMULAS.length < 40) errors.push('formula cards missing');
     info.practice = PRACTICE.length;

@@ -1541,7 +1541,7 @@ function cardHTML(v) {
 function render() {
   stop(); cur = null;
   feed.innerHTML = curList.map(cardHTML).join('') +
-    `<section class="card end"><h2>סיימתם את הנושא הזה</h2><p>הדרך הכי טובה לזכור: לסכם במילים שלכם. גלגלת בודקת מה צדקתם ומה שכחתם.</p><button class="sum">📝 לכתוב סיכום ולבדוק אותו</button><button class="topics">לבחירת נושא</button><button class="again">מההתחלה</button></section>`;
+    `<section class="card end"><h2>סיימתם את הנושא הזה</h2><p>הדרך הכי טובה לזכור: לסכם במילים שלכם. גלגלת תראה אילו נושאים מהסרטונים הזכרתם ואילו לא.</p><button class="sum">📝 לכתוב סיכום במילים שלי</button><button class="topics">לבחירת נושא</button><button class="again">מההתחלה</button></section>`;
   feed.scrollTop = 0;
   feed.querySelectorAll('.card').forEach(c => io.observe(c));
 }
