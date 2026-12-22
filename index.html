@@ -235,7 +235,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .play svg{width:100%;height:auto;max-height:28vh;display:block;direction:ltr}
 .play .eq{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:clamp(16px,4.6vw,21px);color:var(--y);margin:2px 0;text-shadow:1px 1px 0 #111}
 .play .note{text-align:center;font-weight:700;font-size:14px;min-height:1.4em}
-.play label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-top:2px}
+.play label{display:flex;direction:ltr;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-top:2px}
 .play label i{font-style:normal;min-width:1.6em;direction:ltr;text-align:center}
 .play label b{min-width:3.6em;direction:ltr;text-align:center;font-variant-numeric:tabular-nums;background:#0006;border-radius:8px;padding:1px 4px}
 .play input[type=range]{flex:1;accent-color:var(--y);height:30px;touch-action:none}
@@ -467,7 +467,9 @@ const ACT = {
 const heFirst = s => { const m = String(s).match(/[A-Za-z\u0370-\u03FF\u0590-\u05FF]/); return !!m && /[\u0590-\u05FF]/.test(m[0]); };
 const rtl = s => heFirst(s) ? ' direction="rtl"' : '';
 // in Hebrew-first text, keep each math/Latin run in its own left-to-right island
-const runs = (s, wrap, wrapR) => { s = String(s); return heFirst(s) ? s.replace(/[^\u0590-\u05FF]+/g, m => { const r = m.match(/^([\s,:!?.\u00b7]*)([\s\S]*?)([\s,:!?.\u00b7]*)$/); return /[A-Za-z0-9\u0370-\u03FF]/.test(r[2]) ? r[1] + wrap(r[2]) + r[3] : m; }) : s.replace(/[\u0590-\u05FF]+(?:[\s\u05BE]+[\u0590-\u05FF]+)*/g, wrapR); };
+// arrows stay outside the islands and point the way the line is read (⇐ in Hebrew lines, ⇒ in math lines)
+const ARR = /([\u21D0\u21D2\u2190\u2192])/, toR = {'\u2192': '\u2190', '\u21D2': '\u21D0'}, toL = {'\u2190': '\u2192', '\u21D0': '\u21D2'};
+const runs = (s, wrap, wrapR) => { s = String(s); return heFirst(s) ? s.replace(/[^\u0590-\u05FF]+/g, m => m.split(ARR).map(p => { if (ARR.test(p)) return toR[p] || p; const r = p.match(/^([\s,:!?.\u00b7]*)([\s\S]*?)([\s,:!?.\u00b7]*)$/); return /[A-Za-z0-9\u0370-\u03FF]/.test(r[2]) ? r[1] + wrap(r[2]) + r[3] : p; }).join('')) : s.replace(/[\u21D0\u2190]/g, c => toL[c]).replace(/[\u0590-\u05FF]+(?:[\s\u05BE]+[\u0590-\u05FF]+)*/g, wrapR); };
 const iso = s => runs(s, x => '\u2066' + x + '\u2069', x => '\u2067' + x + '\u2069');
 const bdi = s => { const t = esc(iso(s)).replace(/\u2066/g, '<bdi dir="ltr">').replace(/\u2067/g, '<bdi dir="rtl">').replace(/\u2069/g, '</bdi>'); return heFirst(s) ? t : `<bdi dir="ltr">${t}</bdi>`; };
 const rot = (v, d, begin = '0s') => !v ? '' : String(v).includes(';') ? `<animateTransform attributeName="transform" type="rotate" values="${v}" dur="${d}s" begin="${begin}" repeatCount="indefinite"/>` : '';
@@ -686,10 +688,10 @@ const PLAY = {
     eq: v => `y = ${fx(v.A)}·sin(${fx(v.B)}x)`,
     draw(v) { return grid() + `<path d="M0 ${PY(v.A)}H320M0 ${PY(-v.A)}H320" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5"/>` + curve(x => v.A * Math.sin(v.B * x)); },
     note: v => `משרעת ${fx(v.A)} · מחזור 2π/${fx(v.B)} ≈ ${fx(2 * Math.PI / v.B)}`},
-  deriv: {s: [['x₀', -3, 3, .25, -2]],
-    eq: v => { const x = v['x₀'], m = .75 * x * x - 2; return `f′(${fx(x)}) = ${fx(m)}`; },
-    draw(v) { const f = x => .25 * x ** 3 - 2 * x, x0 = v['x₀'], m = .75 * x0 * x0 - 2, y0 = f(x0), c = Math.abs(m) < .15 ? '#ffd60a' : m > 0 ? '#2ecc71' : '#ff5a5f'; return grid() + curve(f, -8, 8, 'cv2') + `<path d="M${PX(x0 - 3)} ${PY(y0 - 3 * m)}L${PX(x0 + 3)} ${PY(y0 + 3 * m)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>` + dot(PX(x0), PY(y0), c, 7); },
-    note(v) { const m = .75 * v['x₀'] ** 2 - 2; return Math.abs(m) < .15 ? 'שיפוע אפס: נקודת קיצון!' : m > 0 ? 'שיפוע חיובי: הפונקציה עולה' : 'שיפוע שלילי: הפונקציה יורדת'; }},
+  deriv: {s: [['x₀', -3, 3, .25, -3]],
+    eq: v => { const x = v['x₀'], m = .75 * x * x - 3; return `f′(${fx(x)}) = ${fx(m)}`; },
+    draw(v) { const f = x => .25 * x ** 3 - 3 * x, x0 = v['x₀'], m = .75 * x0 * x0 - 3, y0 = f(x0), c = Math.abs(m) < .15 ? '#ffd60a' : m > 0 ? '#2ecc71' : '#ff5a5f'; return grid() + curve(f, -8, 8, 'cv2') + `<path d="M${PX(x0 - 3)} ${PY(y0 - 3 * m)}L${PX(x0 + 3)} ${PY(y0 + 3 * m)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>` + dot(PX(x0), PY(y0), c, 7); },
+    note(v) { const m = .75 * v['x₀'] ** 2 - 3; return Math.abs(m) < .15 ? 'שיפוע אפס: נקודת קיצון!' : m > 0 ? 'שיפוע חיובי: הפונקציה עולה' : 'שיפוע שלילי: הפונקציה יורדת'; }},
   unit: {s: [['θ', 0, 360, 15, 30]],
     eq: v => { const r = v['θ'] * Math.PI / 180; return `sin ${v['θ']}° = ${fx(Math.sin(r))} · cos ${v['θ']}° = ${fx(Math.cos(r))}`; },
     draw(v) { const r = v['θ'] * Math.PI / 180, R = 80, cx = 160, cy = 100, x = cx + R * Math.cos(r), y = cy - R * Math.sin(r); return `<path d="M60 100H260M160 10V190" class="ax"/><circle cx="160" cy="100" r="${R}" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#fff" stroke-width="3"/><path d="M${cx} ${cy}H${x.toFixed(1)}" stroke="#ffd60a" stroke-width="6" stroke-linecap="round"/><path d="M${x.toFixed(1)} ${cy}V${y.toFixed(1)}" stroke="#2ecc71" stroke-width="6" stroke-linecap="round"/>` + dot(x, y, '#fff', 7) + `<text x="300" y="30" class="tx" style="font-size:13px;fill:#ffd60a;text-anchor:end">צהוב = cos</text><text x="300" y="48" class="tx" style="font-size:13px;fill:#2ecc71;text-anchor:end">ירוק = sin</text>`; },
