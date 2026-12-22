@@ -5,6 +5,9 @@
     <!-- the daily reminder (asked only when it is switched on) and putting it back after a restart -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- updates: wait for Wi-Fi before keeping all recordings, and install a newer build of this app from inside it -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- lets the app find the phone's text-to-speech engine on Android 11+ -->
     <queries>
@@ -42,6 +45,10 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".InstallReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".ClipWidget"

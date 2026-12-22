@@ -25,27 +25,11 @@ import android.webkit.WebViewClient;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * גלגלת: the whole app is one full-screen WebView.
@@ -55,6 +39,8 @@ import java.util.regex.Pattern;
  *   exposed to the page as window.GalgeletNative.
  * - 2.0: updates download only the files whose fingerprint changed (update2), a daily reminder
  *   (Reminders + ReminderReceiver) and a home-screen widget with the clip of the day (ClipWidget).
+ * - 2.1: updates download in the background, resume, verify every file and switch in when it suits the page (Site);
+ *   recordings are fetched when first played (and kept); a new APK installs from inside the app (ApkUpdate).
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -63,10 +49,11 @@ public class MainActivity extends Activity {
     WebView web;
     TextToSpeech tts;
     volatile boolean ttsReady = false;
-    volatile boolean useDownloaded = false;
-    volatile boolean updating = false;
-    File siteDir;
+    Site site;
     volatile String pendingClip = "";
+    // debug builds only (the emulator test): a local test server instead of the website, set by intent extras
+    static volatile String testRemote = "", testApk = "";
+    static volatile boolean noAuto = false;
     final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
@@ -74,8 +61,17 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(0xFFA8231B);
         getWindow().setNavigationBarColor(0xFF000000);
-        siteDir = new File(getFilesDir(), "site");
-        chooseSource();
+        current = this;
+        site = new Site(this, this::js);
+        if (BuildConfig.DEBUG) {
+            WebView.setWebContentsDebuggingEnabled(true);
+            Intent it = getIntent();
+            String r = it == null ? null : it.getStringExtra("remote");
+            if (r != null && r.matches("http://(127\\.0\\.0\\.1|localhost):\\d+/")) { testRemote = r; site.remote = r; }
+            String a = it == null ? null : it.getStringExtra("apk");
+            if (a != null && ApkUpdate.urlOk(a)) testApk = a;
+            noAuto = it != null && it.getBooleanExtra("noauto", false);
+        }
         pendingClip = clipOf(getIntent());
 
         web = new WebView(this);
@@ -97,7 +93,7 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
                 if (!HOST.equals(u.getHost())) return null;
-                return serve(u.getPath());
+                return site.serve(u.getPath());
             }
 
             @Override
@@ -105,6 +101,17 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (HOST.equals(u.getHost())) return false;
                 openExternal(u.toString());
+                return true;
+            }
+
+            // the page's engine was stopped (Android freeing memory, or it crashed): open the screen again
+            // instead of letting the whole app close
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                android.util.Log.w("galgelet", "page engine gone (crashed: " + (d != null && d.didCrash()) + "), reopening");
+                try { ((android.view.ViewGroup) v.getParent()).removeView(v); } catch (Exception ignored) { }
+                try { v.destroy(); } catch (Exception ignored) { }
+                if (v == web) { web = null; ui.post(MainActivity.this::recreate); }
                 return true;
             }
         });
@@ -173,253 +180,9 @@ public class MainActivity extends Activity {
         return tts.setLanguage(new Locale("iw", "IL")) >= TextToSpeech.LANG_AVAILABLE;
     }
 
-    /* ---------- serving the site from the APK or from the downloaded update ---------- */
+    /* ---------- the site files and their updates live in Site; the app itself updates through ApkUpdate ---------- */
 
-    WebResourceResponse serve(String path) {
-        if (path == null || path.equals("/") || path.isEmpty()) path = "/index.html";
-        String rel = path.substring(1);
-        if (rel.contains("..")) return missing();
-        try {
-            InputStream in = null;
-            if (useDownloaded) {
-                File f = new File(siteDir, rel);
-                if (f.isFile()) in = new FileInputStream(f);
-            }
-            if (in == null) in = getAssets().open("site/" + rel);
-            WebResourceResponse res = new WebResourceResponse(mime(rel), "utf-8", in);
-            Map<String, String> h = new HashMap<>();
-            h.put("Cache-Control", "no-cache");
-            res.setResponseHeaders(h);
-            return res;
-        } catch (IOException e) {
-            return missing();
-        }
-    }
-
-    static WebResourceResponse missing() {
-        WebResourceResponse r = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
-        r.setStatusCodeAndReasonPhrase(404, "Not Found");
-        return r;
-    }
-
-    static String mime(String p) {
-        String n = p.toLowerCase(Locale.ROOT);
-        if (n.endsWith(".html")) return "text/html";
-        if (n.endsWith(".js")) return "text/javascript";
-        if (n.endsWith(".json")) return "application/json";
-        if (n.endsWith(".webmanifest")) return "application/manifest+json";
-        if (n.endsWith(".png")) return "image/png";
-        if (n.endsWith(".svg")) return "image/svg+xml";
-        if (n.endsWith(".css")) return "text/css";
-        if (n.endsWith(".mp3")) return "audio/mpeg";
-        if (n.endsWith(".ogg") || n.endsWith(".opus")) return "audio/ogg";
-        if (n.endsWith(".woff2")) return "font/woff2";
-        return "application/octet-stream";
-    }
-
-    /** Use the downloaded clips only when they are newer than the ones inside this APK. */
-    void chooseSource() {
-        String bundled = null;
-        try (InputStream in = getAssets().open("site/version.json")) { bundled = versionOf(readAll(in)); } catch (IOException ignored) { }
-        String down = null;
-        File vf = new File(getFilesDir(), "site.version");
-        if (vf.isFile()) try (InputStream in = new FileInputStream(vf)) { down = readAll(in).trim(); } catch (IOException ignored) { }
-        useDownloaded = down != null && siteDir.isDirectory() && compare(down, bundled) > 0;
-        // a 2.0 update keeps only the files that differ from this APK's copy: if the APK changed since, start fresh
-        if (useDownloaded) {
-            try (InputStream in = new FileInputStream(new File(siteDir, "version.json"))) {
-                String base = new JSONObject(readAll(in)).optString("base", "");
-                if (!base.isEmpty() && !base.equals(bundled)) useDownloaded = false;
-            } catch (Exception ignored) { }
-        }
-    }
-
-    static String versionOf(String json) {
-        Matcher m = Pattern.compile("\"v\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
-        return m.find() ? m.group(1) : null;
-    }
-
-    /** Compares versions like 2026.12.21-3 number by number. */
-    static int compare(String a, String b) {
-        if (b == null) return a == null ? 0 : 1;
-        if (a == null) return -1;
-        String[] x = a.split("\\D+"), y = b.split("\\D+");
-        for (int i = 0; i < Math.max(x.length, y.length); i++) {
-            long p = i < x.length && !x[i].isEmpty() ? Long.parseLong(x[i]) : 0;
-            long q = i < y.length && !y[i].isEmpty() ? Long.parseLong(y[i]) : 0;
-            if (p != q) return p > q ? 1 : -1;
-        }
-        return 0;
-    }
-
-    static String readAll(InputStream in) throws IOException {
-        ByteArrayOutputStream o = new ByteArrayOutputStream();
-        byte[] b = new byte[16384];
-        int n;
-        while ((n = in.read(b)) > 0) o.write(b, 0, n);
-        return o.toString("UTF-8");
-    }
-
-    static void deleteAll(File f) {
-        if (f == null || !f.exists()) return;
-        File[] kids = f.listFiles();
-        if (kids != null) for (File k : kids) deleteAll(k);
-        f.delete();
-    }
-
-    /** Downloads every file of a new version into files/site_tmp, then swaps it in and reloads. */
-    void download(String base, String filesJson, String version) {
-        if (updating) return;
-        updating = true;
-        new Thread(() -> {
-            File tmp = new File(getFilesDir(), "site_tmp");
-            try {
-                if (!base.startsWith("https://")) throw new IOException("bad base");
-                deleteAll(tmp);
-                JSONArray files = new JSONArray(filesJson);
-                int n = files.length();
-                if (n == 0) throw new IOException("empty");
-                String q = "?v=" + URLEncoder.encode(version, "UTF-8");
-                for (int i = 0; i < n; i++) {
-                    String rel = files.getString(i);
-                    if (rel.contains("..") || rel.startsWith("/")) throw new IOException("bad path");
-                    File out = new File(tmp, rel);
-                    File dir = out.getParentFile();
-                    if (dir != null) dir.mkdirs();
-                    HttpURLConnection c = (HttpURLConnection) new URL(base + rel + q).openConnection();
-                    c.setUseCaches(false);
-                    c.setConnectTimeout(20000);
-                    c.setReadTimeout(30000);
-                    if (c.getResponseCode() != 200) throw new IOException(rel + " " + c.getResponseCode());
-                    try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out)) {
-                        byte[] b = new byte[16384];
-                        int k;
-                        while ((k = in.read(b)) > 0) os.write(b, 0, k);
-                    } finally { c.disconnect(); }
-                    js("window.__nativeProgress && window.__nativeProgress(" + (i + 1) + "," + n + ")");
-                }
-                // version.json travels with the files so the next launch can compare versions
-                try (OutputStream os = new FileOutputStream(new File(tmp, "version.json"))) {
-                    os.write(("{\"v\":\"" + version.replace("\"", "") + "\"}").getBytes(StandardCharsets.UTF_8));
-                }
-                File old = new File(getFilesDir(), "site_old");
-                deleteAll(old);
-                if (siteDir.exists() && !siteDir.renameTo(old)) throw new IOException("swap");
-                if (!tmp.renameTo(siteDir)) { old.renameTo(siteDir); throw new IOException("swap"); }
-                try (OutputStream os = new FileOutputStream(new File(getFilesDir(), "site.version"))) {
-                    os.write(version.getBytes(StandardCharsets.UTF_8));
-                }
-                deleteAll(old);
-                useDownloaded = true;
-                ui.post(() -> web.reload());
-            } catch (Exception e) {
-                deleteAll(tmp);
-                js("window.__nativeUpdateFailed && window.__nativeUpdateFailed()");
-            } finally {
-                updating = false;
-            }
-        }).start();
-    }
-
-    static void copyFile(File from, File to) throws IOException {
-        File dir = to.getParentFile();
-        if (dir != null) dir.mkdirs();
-        try (InputStream in = new FileInputStream(from); OutputStream os = new FileOutputStream(to)) {
-            byte[] b = new byte[65536];
-            int k;
-            while ((k = in.read(b)) > 0) os.write(b, 0, k);
-        }
-    }
-
-    static void fetchTo(String url, File out) throws IOException {
-        File dir = out.getParentFile();
-        if (dir != null) dir.mkdirs();
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setUseCaches(false);
-        c.setConnectTimeout(20000);
-        c.setReadTimeout(30000);
-        try {
-            if (c.getResponseCode() != 200) throw new IOException(url + " " + c.getResponseCode());
-            try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out)) {
-                byte[] b = new byte[65536];
-                int k;
-                while ((k = in.read(b)) > 0) os.write(b, 0, k);
-            }
-        } finally { c.disconnect(); }
-    }
-
-    /**
-     * 2.0 update: list = [[file, fingerprint], ...]. A file identical to the APK's copy is not stored at all
-     * (serve() falls back to the APK), one identical to the current download is copied, only the rest is downloaded.
-     */
-    void download2(String base, String listJson, String version) {
-        if (updating) return;
-        updating = true;
-        new Thread(() -> {
-            File tmp = new File(getFilesDir(), "site_tmp");
-            try {
-                if (!base.startsWith("https://")) throw new IOException("bad base");
-                deleteAll(tmp);
-                tmp.mkdirs();
-                JSONArray list = new JSONArray(listJson);
-                if (list.length() == 0) throw new IOException("empty");
-                String bundled = "";
-                JSONObject inApk = new JSONObject(), inSite = new JSONObject();
-                try (InputStream in = getAssets().open("site/version.json")) {
-                    JSONObject j = new JSONObject(readAll(in));
-                    bundled = j.optString("v", "");
-                    JSONObject s = j.optJSONObject("sums");
-                    if (s != null) inApk = s;
-                } catch (Exception ignored) { }
-                if (useDownloaded) try (InputStream in = new FileInputStream(new File(siteDir, "version.json"))) {
-                    JSONObject s = new JSONObject(readAll(in)).optJSONObject("sums");
-                    if (s != null) inSite = s;
-                } catch (Exception ignored) { }
-                JSONObject sums = new JSONObject();
-                List<String> get = new ArrayList<>();
-                for (int i = 0; i < list.length(); i++) {
-                    JSONArray it = list.getJSONArray(i);
-                    String rel = it.getString(0), h = it.getString(1);
-                    if (rel.contains("..") || rel.startsWith("/") || rel.equals("version.json")) throw new IOException("bad path");
-                    sums.put(rel, h);
-                    if (h.equals(inApk.optString(rel, null))) continue;
-                    File have = new File(siteDir, rel);
-                    if (useDownloaded && have.isFile() && h.equals(inSite.optString(rel, null))) { copyFile(have, new File(tmp, rel)); continue; }
-                    get.add(rel);
-                }
-                String q = "?v=" + URLEncoder.encode(version, "UTF-8");
-                int n = get.size();
-                for (int i = 0; i < n; i++) {
-                    fetchTo(base + get.get(i) + q, new File(tmp, get.get(i)));
-                    js("window.__nativeProgress && window.__nativeProgress(" + (i + 1) + "," + n + ")");
-                }
-                if (n == 0) js("window.__nativeProgress && window.__nativeProgress(1,1)");
-                JSONObject vj = new JSONObject();
-                vj.put("v", version);
-                vj.put("base", bundled);
-                vj.put("sums", sums);
-                try (OutputStream os = new FileOutputStream(new File(tmp, "version.json"))) {
-                    os.write(vj.toString().getBytes(StandardCharsets.UTF_8));
-                }
-                File old = new File(getFilesDir(), "site_old");
-                deleteAll(old);
-                if (siteDir.exists() && !siteDir.renameTo(old)) throw new IOException("swap");
-                if (!tmp.renameTo(siteDir)) { old.renameTo(siteDir); throw new IOException("swap"); }
-                try (OutputStream os = new FileOutputStream(new File(getFilesDir(), "site.version"))) {
-                    os.write(version.getBytes(StandardCharsets.UTF_8));
-                }
-                deleteAll(old);
-                useDownloaded = true;
-                ui.post(() -> web.reload());
-            } catch (Exception e) {
-                deleteAll(tmp);
-                js("window.__nativeUpdateFailed && window.__nativeUpdateFailed()");
-            } finally {
-                updating = false;
-            }
-        }).start();
-    }
-
+    static volatile MainActivity current;
     static String clipOf(Intent i) {
         String c = i == null ? null : i.getStringExtra("clip");
         return c != null && c.matches("[A-Za-z0-9_-]{1,60}") ? c : "";
@@ -462,7 +225,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String info() {
             return "{\"versionCode\":" + BuildConfig.VERSION_CODE + ",\"versionName\":\"" + BuildConfig.VERSION_NAME
-                    + "\",\"engine\":\"" + engineName.replaceAll("[^A-Za-z0-9._]", "") + "\",\"hebrew\":" + (ttsReady && speaksHebrew()) + "}";
+                    + "\",\"engine\":\"" + engineName.replaceAll("[^A-Za-z0-9._]", "") + "\",\"hebrew\":" + (ttsReady && speaksHebrew())
+                    + ",\"debug\":" + BuildConfig.DEBUG + ",\"site\":\"" + site.activeV.replaceAll("[^0-9A-Za-z.\\-]", "")
+                    + "\",\"staged\":\"" + site.staged().replaceAll("[^0-9A-Za-z.\\-]", "") + "\",\"metered\":" + site.metered()
+                    + (BuildConfig.DEBUG ? ",\"testRemote\":\"" + testRemote + "\",\"testApk\":\"" + testApk + "\",\"noAuto\":" + noAuto : "") + "}";
         }
 
         @JavascriptInterface
@@ -535,14 +301,58 @@ public class MainActivity extends Activity {
             ui.post(() -> { try { getWindow().setStatusBarColor(Color.parseColor(hex)); } catch (Exception ignored) { } });
         }
 
+        /** app 1.x pages: every file by name, no fingerprints */
         @JavascriptInterface
         public void update(String base, String filesJson, String version) {
-            download(base, filesJson, version);
+            try {
+                JSONArray f = new JSONArray(filesJson), l = new JSONArray();
+                for (int i = 0; i < f.length(); i++) l.put(new JSONArray().put(f.getString(i)).put(""));
+                site.update(base, l.toString(), "", version, true);
+            } catch (Exception e) { js("window.__nativeUpdateFailed && window.__nativeUpdateFailed('list')"); }
+        }
+
+        /** app 2.0 pages: [[file, fingerprint]], installed at once */
+        @JavascriptInterface
+        public void update2(String base, String listJson, String version) {
+            site.update(base, listJson, "", version, true);
+        }
+
+        /**
+         * 2.1: the files [[file, fingerprint]] and the recordings' fingerprints {voice/x.mp3: fp}. now = switch in and reload
+         * when done; else the update waits (window.__nativeStaged) until applyUpdate() or the next launch.
+         */
+        @JavascriptInterface
+        public void update3(String base, String listJson, String vsumsJson, String version, boolean now) {
+            site.update(base, listJson, vsumsJson, version, now);
         }
 
         @JavascriptInterface
-        public void update2(String base, String listJson, String version) {
-            download2(base, listJson, version);
+        public boolean applyUpdate() {
+            if (!site.applyNow()) return false;
+            ui.post(() -> { if (web != null) web.reload(); });
+            return true;
+        }
+
+        @JavascriptInterface
+        public String voiceStatus() {
+            return site.voiceStatus();
+        }
+
+        /** Keeps all recordings on the phone. any = also on mobile data. */
+        @JavascriptInterface
+        public void prefetchVoices(boolean any) {
+            site.prefetchVoices(any);
+        }
+
+        /** Downloads a newer APK of this app and asks Android to install it over this one. */
+        @JavascriptInterface
+        public void installApk(String url) {
+            ApkUpdate.start(MainActivity.this, url);
+        }
+
+        @JavascriptInterface
+        public boolean canInstall() {
+            return ApkUpdate.allowed(MainActivity.this);
         }
 
         /** Daily reminder at h:m (only if today's goal is not met yet). */
@@ -605,7 +415,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        current = this;
+        if (web != null) { web.onResume(); js("window.__nativeResume && window.__nativeResume()"); }
     }
 
     @Override
@@ -616,6 +427,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (current == this) current = null;
         if (tts != null) tts.shutdown();
         if (web != null) web.destroy();
         super.onDestroy();

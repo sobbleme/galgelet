@@ -13,7 +13,8 @@ android {
         applicationId 'com.sobbleme.galgelet'
         minSdk 24
         targetSdk 34
-        versionCode apk['versionCode'] as int
+        // the emulator test builds a "newer" copy of the app to check in-app updates: -PtestVersionCode=99
+        versionCode((project.findProperty('testVersionCode') ?: apk['versionCode']) as int)
         versionName apk['versionName']
     }
 

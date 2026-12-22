@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """גלגלת — the check to run after every update (only the Python standard library + Chrome or Edge).
 
-    python appsrc/tools/check.py          # checks the site as it is (index.html + data/ + audio/)
+    python appsrc/tools/check.py          # checks the site as it is (index.html + data/ + voice/ + audio/music/)
     python appsrc/tools/check.py app      # checks a built copy (after appsrc/build.sh), incl. version.json
 
 1. Files: every <script>/<link> in index.html exists; every file in version.json exists;
-   every recording listed in data/audio.js exists and is a real MP3; nothing is empty.
+   every recording listed in data/audio.js exists (voice/) and is a real MP3; every music track exists and is a
+   real Ogg file; nothing is empty.
 2. The app itself: serves the folder on 127.0.0.1, opens index.html?selftest=1 in a headless
    Chrome/Edge and reads the page's own self-test (see selfTest() in index.html):
    every clip and scene draws, every picture/character/prop name exists, quiz answers are valid,
@@ -52,7 +53,7 @@ def static_checks(d, errors, warnings):
     if os.path.exists(vj):
         try:
             v = json.load(open(vj, encoding='utf-8'))
-            for name in list(v.get('files', [])) + list((v.get('sums') or {}).keys()):
+            for name in list(v.get('files', [])) + list((v.get('sums') or {}).keys()) + list((v.get('vsums') or {}).keys()):
                 if not os.path.exists(os.path.join(d, name)):
                     errors.append(f'version.json lists {name}, which does not exist')
             if not v.get('v'):
@@ -72,14 +73,30 @@ def static_checks(d, errors, warnings):
             if len(a.get('q', [])) != 6:
                 warnings.append(f'audio for {cid}: {len(a.get("q", []))} quiz parts (6 expected)')
         for n in names:
-            p = os.path.join(d, 'audio', n)
+            p = os.path.join(d, 'voice', n)
             if not os.path.exists(p):
-                errors.append(f'audio/{n} is missing')
+                errors.append(f'voice/{n} is missing')
                 continue
             with open(p, 'rb') as fh:
                 head = fh.read(3)
             if os.path.getsize(p) < 1000 or not (head == b'ID3' or head[:1] == b'\xff'):
-                errors.append(f'audio/{n} is not a valid MP3')
+                errors.append(f'voice/{n} is not a valid MP3')
+    mj = os.path.join(d, 'audio', 'music', 'music.json')
+    if os.path.exists(mj):
+        try:
+            for name in json.load(open(mj, encoding='utf-8')):
+                p = os.path.join(d, 'audio', 'music', name + '.ogg')
+                if not os.path.exists(p):
+                    errors.append(f'audio/music/{name}.ogg is missing')
+                    continue
+                with open(p, 'rb') as fh:
+                    head = fh.read(4)
+                if os.path.getsize(p) < 100000 or head != b'OggS':
+                    errors.append(f'audio/music/{name}.ogg is not a valid Ogg file')
+        except Exception as e:
+            errors.append(f'audio/music/music.json is not valid: {e}')
+    else:
+        warnings.append('no background music (audio/music/music.json)')
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -95,7 +112,7 @@ def run_selftest(d, browser, errors):
     with socket.socket() as s:
         s.bind(('127.0.0.1', 0))
         port = s.getsockname()[1]
-    Quiet.extensions_map.update({'.js': 'text/javascript', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json'})
+    Quiet.extensions_map.update({'.js': 'text/javascript', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.webmanifest': 'application/manifest+json'})
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', port), functools.partial(Quiet, directory=d))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     prof = tempfile.mkdtemp(prefix='galgelet-check-')

@@ -2,11 +2,9 @@
    Offline cache, install button, update button, narrator voice picker, "new" badges, Android back button, screen awake. */
 (() => {
 'use strict';
-const INFO = {"v":"2026.12.22-2","date":"2026-12-22","clips":137,"notes":["42 סרטונים חדשים לי״א ולי״ב: מתמטיקה 5 יח״ל עם גרפים שמזיזים, פיזיקה, כימיה, ביולוגיה, היסטוריה, תנ״ך ומדעי המחשב · כתיבת סיכום אחרי צפייה, עם בדיקה מה נכון ומה נשכח · חזרה חכמה על טעויות · תוכנית לבגרות · דפי נוסחאות · תרגול בגרות עם פתרון מלא · רצף יומי, תזכורת ווידג׳ט · חיפוש ומהירות · קריינות מוקלטת שמתווספת בהדרגה"],"apk":3,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","audio":28,"files":["app.js","data/audio.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","data/practice.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","learn.js","manifest.webmanifest","native.js"],"sums":{"audio/_no.mp3":"ee80ae9ec53a","audio/_ok.mp3":"1ed313cb0876","audio/aliyah1.mp3":"18d3986388c3","audio/aliyah1.q.mp3":"4580ad47ae1b","audio/aliyah2.mp3":"4364678f7959","audio/aliyah2.q.mp3":"f7c4cdd113c2","audio/balfour.mp3":"e54524198b64","audio/balfour.q.mp3":"8e527347d5b0","audio/creation.mp3":"011f8cf4dd08","audio/creation.q.mp3":"7395aa027866","audio/dreyfus.mp3":"bc9b1552f968","audio/dreyfus.q.mp3":"bf7823977e9c","audio/herzl.mp3":"f63027f14d00","audio/herzl.q.mp3":"4756f16cb752","audio/independence.mp3":"1f1d8d39e668","audio/independence.q.mp3":"4dcf8f0d1550","audio/mandate.mp3":"0c16008f1277","audio/mandate.q.mp3":"88f38f23b200","audio/nationalism.mp3":"1bb78e1e60ff","audio/nationalism.q.mp3":"8c62f51acef1","audio/necklace1.mp3":"0670fe5b4e71","audio/necklace1.q.mp3":"085bf905802f","audio/presperfect.mp3":"7063f2938b72","audio/presperfect.q.mp3":"f8a9efdd4b75","audio/sarajevo.mp3":"4dc8f09ebe85","audio/sarajevo.q.mp3":"0035cfe13a37","audio/uganda.mp3":"0e6841d8113c","audio/uganda.q.mp3":"1111fffeaa15","data/audio.js":"8d157378d4d5","data/g10.js":"415a07e2a4ce","data/g11.js":"1fa78aff3588","data/g12.js":"28f5dbc26799","data/lashon.js":"93f257634954","data/lit.js":"b6a843dcd03c","data/practice.js":"7521d5d5a660","icons/icon-180.png":"5e5cb73eda6c","icons/icon-192.png":"054f365801e7","icons/icon-512.png":"fa66e4fb363a","icons/maskable-192.png":"ced29ed6cd69","icons/maskable-512.png":"075dc55e6469","index.html":"e9f9cd80fd6b","learn.js":"7e415b4aeba6","manifest.webmanifest":"b510eb6a7905","native.js":"31e07a826096","app.js":"2026.12.22-2"}}; // {v, date, clips, notes[], files[], sums{}, audio, apk, apkUrl} written by build.sh
+const INFO = {"v":"2026.12.22-3","date":"2026-12-22","clips":137,"notes":["אנימציה חדשה בסגנון טיקטוק: דמויות על כל המסך, תקריבים וחיתוכים בקצב המשפטים","קול קריין טבעי ל־39 סרטונים, והשאר בדרך","מוזיקת רקע אמיתית: לו־פיי, קצבי, פסנתר וגשם","כפתור העדכון ממשיך לבד גם אחרי ניתוק, ומתעדכן ברקע","הקול החדש עובד מגרסה 2.1 של האפליקציה"],"apk":4,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","audio":80,"files":["app.js","data/audio.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","data/practice.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","learn.js","manifest.webmanifest","native.js"],"sums":{"audio/music/lofi.ogg":"cd63589538d4","audio/music/music.json":"24ab600b6d92","audio/music/piano.ogg":"c0127238aeef","audio/music/rain.ogg":"21493a06a274","audio/music/upbeat.ogg":"974518c4ada7","data/audio.js":"1d765a790648","data/g10.js":"415a07e2a4ce","data/g11.js":"1fa78aff3588","data/g12.js":"28f5dbc26799","data/lashon.js":"93f257634954","data/lit.js":"b6a843dcd03c","data/practice.js":"7521d5d5a660","icons/icon-180.png":"5e5cb73eda6c","icons/icon-192.png":"054f365801e7","icons/icon-512.png":"fa66e4fb363a","icons/maskable-192.png":"ced29ed6cd69","icons/maskable-512.png":"075dc55e6469","index.html":"043a14887c03","learn.js":"7e415b4aeba6","manifest.webmanifest":"b510eb6a7905","native.js":"31e07a826096","app.js":"2026.12.22-3"},"vsums":{"voice/_no.mp3":"cd86c9c0d541","voice/_ok.mp3":"7bc91261e622","voice/acircle.mp3":"dae04fdcff9d","voice/acircle.q.mp3":"52fbc6a53421","voice/akeda.mp3":"01e16ae8c567","voice/akeda.q.mp3":"22fbc6db57f3","voice/aline.mp3":"b37354b6bd66","voice/aline.q.mp3":"12052ef7298a","voice/aliyah1.mp3":"3553edf7abaf","voice/aliyah1.q.mp3":"c1e8444c8cc9","voice/aliyah2.mp3":"1402d3835c99","voice/aliyah2.q.mp3":"d068e67092d7","voice/arith.mp3":"0feffbdb009c","voice/arith.q.mp3":"843f980d81ce","voice/balfour.mp3":"899a9d790935","voice/balfour.q.mp3":"17c9593e90eb","voice/bialik.mp3":"cfe49fa2971b","voice/bialik.q.mp3":"ed9d4f0724f7","voice/circang.mp3":"c6081ec9f44e","voice/circang.q.mp3":"63f56d1838ae","voice/conditionals.mp3":"f58f3ea52a8d","voice/conditionals.q.mp3":"fcabee8ae778","voice/congr.mp3":"b2c33ab48dc2","voice/congr.q.mp3":"9b2062c7b553","voice/cosines.mp3":"ec9fb985412c","voice/cosines.q.mp3":"e6c5e19365e3","voice/creation.mp3":"f40c2aae7c9d","voice/creation.q.mp3":"e60303d9522a","voice/david.mp3":"6da4ca1c99df","voice/david.q.mp3":"68c04dda014d","voice/decalogue.mp3":"d350e6ad6ce9","voice/decalogue.q.mp3":"23747ffc6616","voice/dreyfus.mp3":"f8db672e12ce","voice/dreyfus.q.mp3":"93ca38d2887f","voice/exodus.mp3":"ed4b9ef2a610","voice/exodus.q.mp3":"6ea471d65f40","voice/geomseq.mp3":"c8efb79d0f4b","voice/geomseq.q.mp3":"74714b8d0a4b","voice/herzl.mp3":"a2bbc702d178","voice/herzl.q.mp3":"2f091665e95d","voice/independence.mp3":"c0e83c89cc70","voice/independence.q.mp3":"67b9c5f31e89","voice/ineq.mp3":"6d98897aebb7","voice/ineq.q.mp3":"8380adbfbb31","voice/irony.mp3":"3a3ee1a08e02","voice/irony.q.mp3":"f914a0be73e2","voice/joseph.mp3":"4ebaa0218e14","voice/joseph.q.mp3":"5d3c152e13e3","voice/kefel.mp3":"c4ac8b0f0add","voice/kefel.q.mp3":"7b0b3414d845","voice/mandate.mp3":"ab7b15fd2cce","voice/mandate.q.mp3":"7e41a1e7443b","voice/metaphor.mp3":"bfb85205d07f","voice/metaphor.q.mp3":"921090b9c595","voice/midseg.mp3":"f44cad7e6e19","voice/midseg.q.mp3":"69960503eedd","voice/narrator.mp3":"34b0d114ea78","voice/narrator.q.mp3":"a36850dd21a6","voice/nationalism.mp3":"bee952614350","voice/nationalism.q.mp3":"ba595a9ad8c8","voice/param.mp3":"bb2a3068f467","voice/param.q.mp3":"17c4fe28ee7e","voice/passive.mp3":"9708c7b74a01","voice/passive.q.mp3":"a94f529980ca","voice/presperfect.mp3":"6d4abf9b23e9","voice/presperfect.q.mp3":"8f59177ed3ea","voice/quads.mp3":"781987d308cf","voice/quads.q.mp3":"6e1b6117400e","voice/righttri.mp3":"106651d2a2b5","voice/righttri.q.mp3":"5b8107f6ffca","voice/sarajevo.mp3":"6881023b71d4","voice/sarajevo.q.mp3":"1a8717442c0f","voice/saul.mp3":"0131f48e10e7","voice/saul.q.mp3":"a8ded9d44478","voice/similar.mp3":"fdc684bba9da","voice/similar.q.mp3":"64c4078ad55e","voice/sines.mp3":"baac769e0cd1","voice/sines.q.mp3":"a4f7078cec84","voice/uganda.mp3":"77673fb9da40","voice/uganda.q.mp3":"1b284f2db6fc"}}; // {v, date, clips, notes[], files[], sums{}, audio, apk, apkUrl} written by build.sh
 // inside the Android app (window.GalgeletNative) the page is served from the APK, so updates come from the live site
 const NATIVE = window.GalgeletNative || null;
-const REMOTE = 'https://sobbleme.github.io/galgelet/';
-const APK_URL = INFO.apkUrl || 'https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk';
 let NI = {versionCode: 0, versionName: ''};
 try { if (NATIVE) NI = JSON.parse(NATIVE.info()); } catch (e) {}
 const $ = s => document.querySelector(s);
@@ -14,6 +12,12 @@ const ls = {
   get(k, d) { try { const v = localStorage.getItem('galgelet:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('galgelet:' + k, JSON.stringify(v)); } catch (e) {} }
 };
+// a debug build of the app (the emulator test) can point at a local test server
+const REMOTE = (NI.debug && /^http:\/\/(127\.0\.0\.1|localhost):\d+\/$/.test(NI.testRemote || '') && NI.testRemote) || 'https://sobbleme.github.io/galgelet/';
+const APK_URL = (NI.debug && NI.testApk) || INFO.apkUrl || 'https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk';
+// app 2.1+: background updates that resume and verify every file, recordings on demand, in-app APK install
+const V3 = !!NATIVE && typeof NATIVE.update3 === 'function';
+const APK_IN_APP = !!NATIVE && typeof NATIVE.installApk === 'function';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const standalone = () => !!NATIVE || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const samsung = /SamsungBrowser/i.test(navigator.userAgent);
@@ -107,7 +111,8 @@ sheet.addEventListener('click', e => {
   else if (b.hasAttribute('data-inst')) install();
   else if (b.hasAttribute('data-vhelp')) voiceHelp();
   else if (b.hasAttribute('data-try')) tryVoice(b.dataset.try);
-  else if (b.hasAttribute('data-apk')) { if (NATIVE) NATIVE.openUrl(APK_URL); else location.href = APK_URL; }
+  else if (b.hasAttribute('data-apk')) apkUpdate();
+  else if (b.hasAttribute('data-vget')) { NATIVE && NATIVE.prefetchVoices && NATIVE.prefetchVoices(true); b.disabled = true; b.textContent = 'שומר את הקריינות…'; }
   else if (b.hasAttribute('data-ttsdl')) NATIVE && NATIVE.installVoice();
 });
 sheet.addEventListener('change', e => {
@@ -171,12 +176,12 @@ if (!NATIVE && 'serviceWorker' in navigator) {
     }
   });
 }
-function markReady(info) {
-  if (info) lastInfo = info;
-  if (!updReady) { updReady = true; drawBars(); }
-  const v = lastInfo?.v || 'next';
-  if (ls.get('toldV', '') !== v) { ls.set('toldV', v); say('יש עדכון חדש לגלגלת! לחצו על ⟳ כדי לקבל אותו', 4200); }
-}
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+// the files the app needs (icons and the manifest are for the website), with fingerprints
+const skip = f => /^icons\/|manifest|^sw\.js$|^download\.html$/.test(f);
+const listOf = info => Object.keys(info.sums || {}).filter(f => !skip(f)).map(f => [f, String(info.sums[f])]);
+let bg = null;            // a background download in progress: {v}
+let stagedV = NI.staged || '', applyOnStage = false;
 async function checkUpdate(manual) {
   if (checking) return;
   if (!navigator.onLine) { if (manual) say('אין חיבור לאינטרנט. כל מה שכבר יש באפליקציה עובד גם בלי.', 3600); return; }
@@ -186,9 +191,10 @@ async function checkUpdate(manual) {
     if (!r.ok) throw new Error(r.status);
     const info = await r.json();
     ls.set('checked', Date.now());
-    // new clips: red dot until updated. A new app build only: the dot once, then it waits quietly in this sheet
+    lastInfo = info;
     const fresh = newerV(info.v, INFO.v), apk = apkNewer(info);
-    if (fresh || (apk && +ls.get('apkSeen', 0) < +info.apk)) { markReady(info); if (manual) updateSheet(info); }
+    if (fresh && V3 && !manual) { background(info); if (apkUnseen(info)) markReady(info, true); }
+    else if (fresh || apkUnseen(info)) { markReady(info); if (manual) updateSheet(info); }
     else if (manual && apk) updateSheet(info);
     else if (manual) say(`יש לכם את הגרסה הכי חדשה ✓ (${INFO.clips} סרטונים)`, 3200);
   } catch (e) {
@@ -197,53 +203,100 @@ async function checkUpdate(manual) {
 }
 // a new Android app build (Java side) needs a fresh APK; new clips do not
 const apkNewer = info => !!NATIVE && +info.apk > +NI.versionCode;
+// apps before 2.1 cannot play the recorded narration: keep asking until 2.1 is installed
+const voiceApk = info => apkNewer(info) && +info.apk >= 4 && +NI.versionCode < 4;
+const apkUnseen = info => apkNewer(info) && (voiceApk(info) || +ls.get('apkSeen', 0) < +info.apk);
+
+/* app 2.1+: new clips download quietly in the background and are switched in at a calm moment
+   (on the start or topic screen, never in the middle of a clip), or at the next launch. */
+function background(info) {
+  if (bg || stagedV === info.v) { if (stagedV === info.v) whenCalm(); return; }
+  bg = {v: info.v};
+  hook(false);
+  try { NATIVE.update3(REMOTE, JSON.stringify(listOf(info)), JSON.stringify(info.vsums || {}), info.v, false); } catch (e) { bg = null; }
+}
+const calm = () => !inFeed() && !sheetOpen && document.visibilityState === 'visible';
+function whenCalm() {
+  if (!stagedV) return;
+  if (calm()) {
+    say('מעדכן את גלגלת… ✨', 1500);
+    setTimeout(() => { if (calm() && stagedV) try { NATIVE.applyUpdate(); } catch (e) {} }, 1200);
+  }
+}
+// native → page callbacks for a download (fg = the update sheet is showing it)
+function hook(fg) {
+  const s = () => pan.querySelector('.st'), go = () => pan.querySelector('[data-go]');
+  window.__nativeProgress = (n, of, bytes) => {
+    if (!fg) return;
+    const i = pan.querySelector('.bar i'); if (i) i.style.width = Math.round(n / Math.max(1, of) * 100) + '%';
+    const st = s(); if (st) st.textContent = n < of ? `מוריד… ${n} מתוך ${of} קבצים${bytes ? ' · ' + kb(bytes) : ''}` : 'מתקין…';
+  };
+  window.__nativeStaged = v => {
+    bg = null; stagedV = v;
+    if (fg || applyOnStage) { try { NATIVE.applyUpdate(); } catch (e) {} return; }
+    if (!updReady) { updReady = true; drawBars(); }
+    whenCalm();
+  };
+  window.__nativeBusy = () => { applyOnStage = true; if (fg) hook(true); };
+  window.__nativeUpdateFailed = msg => {
+    bg = null;
+    if (!fg) return;
+    if (fgTries < 3) { const st = s(); if (st) st.textContent = 'החיבור נקטע, ממשיך מאיפה שעצרנו…'; setTimeout(runFg, 1500 * fgTries); return; }
+    const g = go(); if (g) { g.disabled = false; g.textContent = 'לנסות שוב'; }
+    const st = s(); if (st) st.textContent = 'ההורדה נכשלה. בדקו שיש אינטרנט ונסו שוב (מה שכבר ירד נשמר).';
+  };
+}
+let fgTries = 0, runFg = () => {};
+function markReady(info, quiet) {
+  if (info) lastInfo = info;
+  if (!updReady) { updReady = true; drawBars(); }
+  const voice = !!lastInfo && !newerV(lastInfo.v, INFO.v) && voiceApk(lastInfo);
+  const v = (lastInfo?.v || 'next') + (lastInfo?.apk || '') + (voice ? 'voice' : '');
+  if (!quiet && ls.get('toldV', '') !== v) { ls.set('toldV', v); say(voice ? 'כדי לשמוע את הקול החדש צריך להתקין את גרסה 2.1: לחצו על ⟳' : 'יש עדכון חדש לגלגלת! לחצו על ⟳ כדי לקבל אותו', voice ? 6000 : 4200); }
+}
 function updateSheet(info) {
   if (!info) { checkUpdate(true); return; }
   lastInfo = info;
   const add = info.clips - INFO.clips, content = newerV(info.v, INFO.v);
   if (apkNewer(info)) ls.set('apkSeen', +info.apk);
-  if (!content && updReady) { updReady = false; drawBars(); }
+  if (!content && updReady && !apkNewer(info)) { updReady = false; drawBars(); }
   const notes = (info.notes || []).map(n => `<li>${esc(n)}</li>`).join('');
+  const ready = content && stagedV === info.v;
   openSheet(`<h2>יש עדכון! 🎉</h2>
     ${content ? `<div class="stat"><span>גרסה ${esc(info.v)}</span><span>${+info.clips} סרטונים</span>${add > 0 ? `<span>‎+${add} חדשים</span>` : ''}</div>
     ${notes ? `<h3>מה חדש</h3><ul>${notes}</ul>` : ''}
-    <div class="bar" hidden><i></i></div><p class="st" aria-live="polite"></p>
-    <button class="sbtn" data-go>לעדכן עכשיו</button>
-    <p class="note">העדכון לוקח כמה שניות. ההתקדמות, ה־XP והשמורים נשארים.</p>` : ''}
+    <div class="bar" hidden><i></i></div><p class="st" aria-live="polite">${ready ? 'העדכון כבר ירד ומחכה ✓' : ''}</p>
+    <button class="sbtn" data-go>${ready ? 'להפעיל עכשיו' : 'לעדכן עכשיו'}</button>
+    <p class="note">${ready ? 'לוקח שנייה.' : 'העדכון לוקח כמה שניות.'} ההתקדמות, ה־XP והשמורים נשארים.</p>` : ''}
     ${apkNewer(info) ? `<h3>גרסה חדשה של האפליקציה עצמה</h3>
-    ${+NI.versionCode < 3 && +info.apk >= 3 ? `<p>גלגלת 2.0: קול קריין מוקלט, תזכורת יומית, ווידג׳ט ״הסרטון של היום״, ועדכונים מהירים יותר.</p>
+    ${+NI.versionCode < 3 && +info.apk >= 3 ? `<p>גלגלת 2: קול קריין מוקלט, תזכורת יומית, ווידג׳ט ״הסרטון של היום״, ועדכונים מהירים יותר.</p>
     <p style="background:#ffd60a26;border-radius:12px;padding:10px 12px;opacity:1"><b>פעם אחת בלבד:</b> לפני ההתקנה מוחקים את גלגלת הישנה (לחיצה ארוכה על הסמל ← הסרה). מכאן והלאה כל גרסה תותקן ישר מעל הקודמת.<br>כדי לשמור XP, רצף ושמורים: קודם ״לעדכן עכשיו״ למעלה, ואז 🔥 ← ״יצירת קוד גיבוי״, מעתיקים, ואחרי ההתקנה ״שחזור מקוד״.</p>` :
-    `<p>${content ? 'זה לא חובה: הסרטונים מתעדכנים בכפתור למעלה. ' : 'הסרטונים כבר מעודכנים ✓ '}יש גם גרסה חדשה של האפליקציה עצמה.</p>`}
-    <button class="sbtn${content ? ' alt' : ''}" data-apk>להורדת האפליקציה החדשה</button>` : ''}`, 'עדכון');
+    voiceApk(info) ? `<p style="background:#ffd60a26;border-radius:12px;padding:10px 12px;opacity:1"><b>הקול החדש עובד רק בגרסה 2.1.</b> מתקינים אותה פעם אחת מעל הקיימת, בלי למחוק כלום, וההתקדמות נשמרת. מכאן והלאה הכול מתעדכן מתוך האפליקציה.</p>` :
+    `<p>${content ? 'זה לא חובה: הסרטונים מתעדכנים בכפתור למעלה. ' : 'הסרטונים כבר מעודכנים ✓ '}יש גם גרסה חדשה של האפליקציה עצמה. ההתקדמות נשמרת.</p>`}
+    <div class="bar apkbar" hidden><i></i></div><p class="st2" aria-live="polite"></p>
+    <button class="sbtn${content && !voiceApk(info) ? ' alt' : ''}" data-apk>${APK_IN_APP ? 'לעדכן את האפליקציה' : 'להורדת האפליקציה החדשה'}</button>
+    ${APK_IN_APP ? '' : `<p class="note">אחרי ההורדה פותחים את הקובץ ומאשרים ״עדכון״. ${+NI.versionCode >= 3 ? 'האפליקציה תותקן מעל הנוכחית, בלי למחוק כלום.' : ''}</p>`}` : ''}`, 'עדכון');
 }
 async function applyUpdate() {
   const go = pan.querySelector('[data-go]'), s = pan.querySelector('.st'), b = pan.querySelector('.bar');
   if (!go) return;
+  const info = lastInfo;
+  if (V3 && info && stagedV === info.v) { go.disabled = true; go.textContent = 'מפעיל…'; try { if (NATIVE.applyUpdate()) return; } catch (e) {} stagedV = ''; }
   if (!navigator.onLine) { s.textContent = 'אין חיבור לאינטרנט. התחברו ונסו שוב.'; return; }
   go.disabled = true; go.textContent = 'מוריד את העדכון…'; if (b) b.hidden = false;
   if (NATIVE) {
-    // the Android app downloads the new files itself, swaps them in and reloads
-    const fail = () => { go.disabled = false; go.textContent = 'לנסות שוב'; if (s) s.textContent = 'ההורדה נכשלה. בדקו שיש אינטרנט ונסו שוב.'; };
-    window.__nativeUpdateFailed = fail;
-    window.__nativeProgress = (n, of) => {
-      const i = pan.querySelector('.bar i'); if (i) i.style.width = Math.round(n / of * 100) + '%';
-      if (s) s.textContent = n < of ? `מוריד… ${n} מתוך ${of} קבצים` : 'מתקין…';
-    };
-    const info = lastInfo;
-    if (!info || !Array.isArray(info.files) || !info.files.length) { fail(); return; }
-    // the app needs only the page, the code and the clips (icons and manifest are for the website)
-    const skip = f => /^icons\/|manifest/.test(f);
-    const files = info.files.filter(f => !skip(f));
-    let tries = 0;
-    let run = () => { tries++; NATIVE.update(REMOTE, JSON.stringify(files), info.v); };
-    // app 2.0+: only files whose fingerprint changed are downloaded (the recordings are big)
-    if (info.sums && typeof info.sums === 'object' && +NI.versionCode >= 3 && typeof NATIVE.update2 === 'function') {
-      const list = Object.keys(info.sums).filter(f => !skip(f)).map(f => [f, String(info.sums[f])]);
-      run = () => { tries++; NATIVE.update2(REMOTE, JSON.stringify(list), info.v); };
+    if (!info || !info.files || !info.files.length) { go.disabled = false; go.textContent = 'לנסות שוב'; if (s) s.textContent = 'לא הצלחנו לקרוא את העדכון. נסו שוב.'; return; }
+    fgTries = 0; hook(true);
+    if (V3) {
+      if (bg) { applyOnStage = true; if (s) s.textContent = 'מוריד…'; return; } // already downloading in the background: show it and switch in when done
+      runFg = () => { fgTries++; NATIVE.update3(REMOTE, JSON.stringify(listOf(info)), JSON.stringify(info.vsums || {}), info.v, true); };
+    } else if (info.sums && +NI.versionCode >= 3 && typeof NATIVE.update2 === 'function') {
+      runFg = () => { fgTries++; NATIVE.update2(REMOTE, JSON.stringify(listOf(info)), info.v); };
+    } else {
+      const files = info.files.filter(f => !skip(f));
+      runFg = () => { fgTries++; NATIVE.update(REMOTE, JSON.stringify(files), info.v); };
     }
-    // a dropped connection gets 2 automatic retries before asking the user
-    window.__nativeUpdateFailed = () => { if (tries < 3) { if (s) s.textContent = 'החיבור נקטע, מנסה שוב…'; setTimeout(run, 1500 * tries); } else fail(); };
-    run();
+    runFg();
     return;
   }
   wantReload = true;
@@ -265,13 +318,44 @@ async function applyUpdate() {
     if (s) s.textContent = 'ההורדה נכשלה. בדקו שיש אינטרנט ונסו שוב.';
   }
 }
+/* a new build of the Android app: 2.1+ downloads and installs it from inside the app (Android asks to confirm) */
+let apkWaitPerm = false;
+function apkUpdate() {
+  if (!NATIVE) { location.href = APK_URL; return; }
+  if (!APK_IN_APP) { NATIVE.openUrl(APK_URL); return; }
+  const btn = pan.querySelector('[data-apk]'), st = pan.querySelector('.st2'), bar = pan.querySelector('.apkbar');
+  const set = (t, dis) => { if (st) st.textContent = t; if (btn) btn.disabled = !!dis; };
+  window.__apkProgress = (got, total) => {
+    if (bar) bar.hidden = false;
+    const i = bar && bar.querySelector('i'); if (i && total > 0) i.style.width = Math.round(got / total * 100) + '%';
+    set(`מוריד את האפליקציה… ${kb(got)}${total > 0 ? ' מתוך ' + kb(total) : ''}`, true);
+  };
+  window.__apkNeedsPermission = () => { apkWaitPerm = true; set('פעם אחת: מאשרים לגלגלת להתקין עדכונים (״לאפשר ממקור זה״), וחוזרים לכאן.', false); };
+  window.__apkResult = (code, msg) => {
+    if (code === -4) set('אשרו ״עדכון״ בחלון של אנדרואיד ✓', true);
+    else if (code === 0) set('עודכן ✓', true);
+    else if (code === -3) set('האפליקציה כבר מעודכנת ✓', true);
+    else if (code === 3) { set('בוטל. אפשר לנסות שוב מתי שרוצים.', false); }
+    else { set('העדכון לא הצליח. נסו שוב, או הורידו מהאתר.', false); if (btn) { btn.textContent = 'לנסות שוב'; } }
+  };
+  set('מתחיל…', true);
+  NATIVE.installApk(APK_URL);
+}
+window.__nativeResume = () => {
+  if (apkWaitPerm && NATIVE.canInstall && NATIVE.canInstall()) { apkWaitPerm = false; if (sheetOpen && pan.querySelector('[data-apk]')) apkUpdate(); }
+  whenCalm();
+};
 // quiet checks: on launch, when coming back online, and when the app returns after a few hours
-setTimeout(() => checkUpdate(false), 2500);
+if (!(NI.debug && NI.noAuto)) setTimeout(() => checkUpdate(false), 2500);
 addEventListener('online', () => { say('חזרתם לאינטרנט ✓'); checkUpdate(false); });
 addEventListener('offline', () => say('אין אינטרנט, ממשיכים במצב לא מקוון. הכול שמור בטלפון.', 3600));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && Date.now() - ls.get('checked', 0) > 4 * 3600e3) checkUpdate(false);
+  if (document.visibilityState === 'visible' && Date.now() - ls.get('checked', 0) > (V3 ? 1 : 4) * 3600e3) checkUpdate(false);
 });
+// recordings: kept on the phone the first time a clip plays; on Wi-Fi the rest are saved quietly in the background
+if (V3 && NATIVE.prefetchVoices) setTimeout(() => { try { if (!JSON.parse(NATIVE.info()).metered) NATIVE.prefetchVoices(false); } catch (e) {} }, 9000);
+window.__voiceProgress = st => { const el = pan.querySelector('[data-vstat]'); if (el && st) el.textContent = voiceLine(st); };
+const voiceLine = st => st.total ? `${st.have} מתוך ${st.total} קטעי קריינות שמורים בטלפון (${kb(st.bytes || 0)})${st.busy ? ' · שומר…' : ''}` : 'אין עדיין קריינות מוקלטת';
 navigator.storage?.persist?.().catch(() => {});
 
 /* ---------- after an update: what's new + "חדש" badges on topics ---------- */
@@ -392,6 +476,8 @@ function settings() {
     <h3>קריינות</h3>${narrList()}
     <h3>הקול של הטלפון</h3>
     <p class="note">משמש בסרטונים שעוד לא הוקלטו, וכשבוחרים ״הקול של הטלפון״.</p>${list}
+    ${V3 && NATIVE.voiceStatus ? (() => { let st = {}; try { st = JSON.parse(NATIVE.voiceStatus()); } catch (e) {} return `<h3>קריינות בלי אינטרנט</h3>
+    <p data-vstat>${esc(voiceLine(st))}</p>${st.total && st.have < st.total ? `<button class="sbtn alt" data-vget>לשמור את כל הקריינות עכשיו</button><p class="note">בלי זה הקריינות נשמרת לבד בכל פעם שמחוברים ל־Wi-Fi.</p>` : ''}`; })() : ''}
     <h3>עדכונים</h3>
     <div class="stat"><span>סרטונים: גרסה ${esc(INFO.v)}</span><span>${INFO.clips} סרטונים</span><span>עודכן ב־${esc(fmtDate(INFO.date))}</span>${NATIVE ? `<span>אפליקציה ${esc(NI.versionName)}</span>` : ''}</div>
     <button class="sbtn" data-upd>⟳ בדיקת עדכונים</button>
@@ -429,6 +515,7 @@ function sync() {
   if (meta) meta.content = col;
   if (NATIVE) try { NATIVE.setBarColor(col); } catch (e) {}
   wake(f);
+  if (!f && V3) setTimeout(whenCalm, 400);
 }
 new MutationObserver(sync).observe($('#start'), {attributes: true, attributeFilter: ['hidden']});
 new MutationObserver(sync).observe($('#browse'), {attributes: true, attributeFilter: ['hidden']});

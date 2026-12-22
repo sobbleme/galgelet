@@ -1,7 +1,7 @@
 /* גלגלת — service worker: keeps every clip on the phone for offline use, and installs updates when the app asks.
-   build.sh writes the version and the file list. Recordings (audio/) are not in the list: each one is kept
+   build.sh writes the version and the file list. Recordings (voice/) and music (audio/) are not in the list: each one is kept
    the first time it plays, in its own cache that survives updates (a re-recorded file has a new ?v= address). */
-const V = '2026.12.22-2';
+const V = '2026.12.22-3';
 const FILES = ["app.js","data/audio.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","data/practice.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","learn.js","manifest.webmanifest","native.js"];
 const CACHE = 'galgelet-' + V, FONTS = 'galgelet-fonts', AUDIO = 'galgelet-audio';
 
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin === location.origin) {
     if (u.pathname.endsWith('/version.json')) return; // always ask the server: that is how updates are found
-    if (u.pathname.includes('/audio/')) {
+    if (u.pathname.includes('/audio/') || u.pathname.includes('/voice/')) {
       e.respondWith((async () => {
         const c = await caches.open(AUDIO), hit = await c.match(req);
         if (hit) return hit;

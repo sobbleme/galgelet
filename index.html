@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .bars i{flex:1;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden}
 .bars b{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:right;will-change:transform}
 @keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.card.paused .bars b,.card.paused .vis *{animation-play-state:paused!important}
+.card.paused .bars b,.card.paused .vis *,.card.paused .pv,.card.paused .pv *{animation-play-state:paused!important}
 
 .stage{position:absolute;inset:82px 16px 200px;padding-inline-end:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px}
 .vis{width:100%;display:flex;justify-content:center}
@@ -79,42 +79,42 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 @keyframes slide{from{opacity:0;transform:translateX(-40px)}}
 
 /* scene illustrations */
-.vis [class]{transform-box:fill-box;transform-origin:center}
-.vis .f{fill:#fff}.vis .fy{fill:var(--y)}.vis .fd{fill:#00000038}.vis .fk{fill:#00000066}
-.vis .st{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.vis .thick{stroke-width:7}.vis .sy{stroke:var(--y)}.vis .sd{stroke:#000000a6}.vis .op{opacity:.45}.vis .op2{opacity:.85}
-.vis .tx{fill:#fff;font:800 16px Rubik,system-ui,sans-serif;text-anchor:middle}
-.vis .txd{fill:#111;font:900 16px Rubik,system-ui,sans-serif;text-anchor:middle}
-.vis .qm{fill:var(--y);font:900 170px Rubik,system-ui,sans-serif;text-anchor:middle;animation:bounce 1.6s ease-in-out infinite}
-.vis .ap{animation:pop .55s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:var(--d,0s)}
-.vis .dr{stroke-dasharray:1;animation:dr 1.1s ease-out both;animation-delay:var(--d,0s)}
-.vis .grow{transform-origin:left;animation:grow 1s ease-out both;animation-delay:var(--d,0s)}
-.vis .growy{transform-origin:bottom;animation:growy .8s ease-out both;animation-delay:var(--d,0s)}
-.vis .drop{animation:drop .8s cubic-bezier(.3,1.4,.5,1) both}
-.vis .flip{transform-origin:top;animation:flip .7s ease-out both}
-.vis .flick{transform-origin:bottom;animation:flick .5s ease-in-out infinite alternate}
-.vis .wave{transform-origin:left;animation:wave 1s ease-in-out infinite alternate}
-.vis .tear{animation:tear 2.2s ease-in infinite}
-.vis .bub{animation:bub 2s linear infinite;animation-delay:var(--d,0s)}
-.vis .zig{animation:zig .6s ease-in-out infinite alternate}
-.vis .float{animation:float 3s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
-.vis .wig{animation:wig .9s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
-.vis .fa{animation:fa 2.8s ease-in infinite}
-.vis .ff{animation:ff 2.8s ease-in-out infinite}
-.vis .tip{transform-origin:left bottom;animation:tip .5s ease-in forwards;animation-delay:var(--d,0s)}
-.vis .vspin{transform-box:view-box;transform-origin:160px 100px;animation:spin 8s linear infinite}
-.vis .rock{transform-box:view-box;transform-origin:160px 60px;animation:rock 2.4s ease-in-out infinite alternate}
-.vis .needle{transform-box:view-box;transform-origin:160px 160px;animation:needle 2.6s ease-in-out infinite alternate}
-.vis .hg{transform-box:view-box;transform-origin:160px 100px;animation:hg 4s ease-in-out infinite}
-.vis .sandt{transform-origin:bottom;animation:sandt 4s linear infinite}
-.vis .sandb{transform-origin:bottom;animation:sandb 4s linear infinite}
-.vis .bob{animation:bob 2.4s ease-in-out infinite alternate}
-.vis .push{animation:push 2.2s ease-in infinite}
-.vis .swing{transform-box:view-box;transform-origin:160px 20px;animation:swing 1.5s ease-in-out infinite alternate}
-.vis .pulse{animation:pulse 1s ease-in-out infinite alternate}
-.vis .cross{animation:cross 2.4s linear infinite;animation-delay:var(--d,0s)}
-.vis .key{animation:key 2.6s ease-in-out infinite}
-.vis .beat{animation:beat 1.2s infinite}
+:is(.vis,.pv) [class]{transform-box:fill-box;transform-origin:center}
+:is(.vis,.pv) .f{fill:#fff}:is(.vis,.pv) .fy{fill:var(--y)}:is(.vis,.pv) .fd{fill:#00000038}:is(.vis,.pv) .fk{fill:#00000066}
+:is(.vis,.pv) .st{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+:is(.vis,.pv) .thick{stroke-width:7}:is(.vis,.pv) .sy{stroke:var(--y)}:is(.vis,.pv) .sd{stroke:#000000a6}:is(.vis,.pv) .op{opacity:.45}:is(.vis,.pv) .op2{opacity:.85}
+:is(.vis,.pv) .tx{fill:#fff;font:800 16px Rubik,system-ui,sans-serif;text-anchor:middle}
+:is(.vis,.pv) .txd{fill:#111;font:900 16px Rubik,system-ui,sans-serif;text-anchor:middle}
+:is(.vis,.pv) .qm{fill:var(--y);font:900 170px Rubik,system-ui,sans-serif;text-anchor:middle;animation:bounce 1.6s ease-in-out infinite}
+:is(.vis,.pv) .ap{animation:pop .55s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .dr{stroke-dasharray:1;animation:dr 1.1s ease-out both;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .grow{transform-origin:left;animation:grow 1s ease-out both;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .growy{transform-origin:bottom;animation:growy .8s ease-out both;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .drop{animation:drop .8s cubic-bezier(.3,1.4,.5,1) both}
+:is(.vis,.pv) .flip{transform-origin:top;animation:flip .7s ease-out both}
+:is(.vis,.pv) .flick{transform-origin:bottom;animation:flick .5s ease-in-out infinite alternate}
+:is(.vis,.pv) .wave{transform-origin:left;animation:wave 1s ease-in-out infinite alternate}
+:is(.vis,.pv) .tear{animation:tear 2.2s ease-in infinite}
+:is(.vis,.pv) .bub{animation:bub 2s linear infinite;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .zig{animation:zig .6s ease-in-out infinite alternate}
+:is(.vis,.pv) .float{animation:float 3s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .wig{animation:wig .9s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .fa{animation:fa 2.8s ease-in infinite}
+:is(.vis,.pv) .ff{animation:ff 2.8s ease-in-out infinite}
+:is(.vis,.pv) .tip{transform-origin:left bottom;animation:tip .5s ease-in forwards;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .vspin{transform-box:view-box;transform-origin:160px 100px;animation:spin 8s linear infinite}
+:is(.vis,.pv) .rock{transform-box:view-box;transform-origin:160px 60px;animation:rock 2.4s ease-in-out infinite alternate}
+:is(.vis,.pv) .needle{transform-box:view-box;transform-origin:160px 160px;animation:needle 2.6s ease-in-out infinite alternate}
+:is(.vis,.pv) .hg{transform-box:view-box;transform-origin:160px 100px;animation:hg 4s ease-in-out infinite}
+:is(.vis,.pv) .sandt{transform-origin:bottom;animation:sandt 4s linear infinite}
+:is(.vis,.pv) .sandb{transform-origin:bottom;animation:sandb 4s linear infinite}
+:is(.vis,.pv) .bob{animation:bob 2.4s ease-in-out infinite alternate}
+:is(.vis,.pv) .push{animation:push 2.2s ease-in infinite}
+:is(.vis,.pv) .swing{transform-box:view-box;transform-origin:160px 20px;animation:swing 1.5s ease-in-out infinite alternate}
+:is(.vis,.pv) .pulse{animation:pulse 1s ease-in-out infinite alternate}
+:is(.vis,.pv) .cross{animation:cross 2.4s linear infinite;animation-delay:var(--d,0s)}
+:is(.vis,.pv) .key{animation:key 2.6s ease-in-out infinite}
+:is(.vis,.pv) .beat{animation:beat 1.2s infinite}
 @keyframes bob{from{transform:translateY(-4px) rotate(-3deg)}to{transform:translateY(4px) rotate(3deg)}}
 @keyframes push{from{transform:translateX(-40px)}to{transform:translateX(50px)}}
 @keyframes swing{from{transform:rotate(-40deg)}to{transform:rotate(40deg)}}
@@ -244,6 +244,88 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .play .cv{fill:none;stroke:var(--y);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .play .cv2{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
 .end .sum{background:#fff}
+/* ===== portrait cartoon scenes (TikTok look): full-screen world, top info boxes, tags, big outlined captions ===== */
+:root{--ol:2px 2px 0 #111,-2px 2px 0 #111,2px -2px 0 #111,-2px -2px 0 #111,0 3px 0 #111,3px 0 0 #111,0 -3px 0 #111,-3px 0 0 #111,3px 3px 0 #111,-3px 3px 0 #111,3px -3px 0 #111,-3px -3px 0 #111;--bt:max(64px,calc(env(safe-area-inset-top) + 58px));--navy:#1d2340;--ok:#5cf06b}
+.stage.p9{inset:0;padding:0;display:block}
+.pv{position:absolute;inset:0;animation:pvin .3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes pvin{from{transform:scale(1.06);opacity:.3}}
+.w9{position:absolute;inset:0;width:100%;height:100%;direction:ltr;display:block}
+.camw{position:absolute;inset:0;animation:kb var(--dur,6s) ease-out both}
+.camw.punch{animation:punch var(--dur,6s) cubic-bezier(.2,.9,.3,1) both}
+@keyframes punch{0%{transform:scale(1)}5%{transform:scale(1.2)}100%{transform:scale(1.24)}}
+.camw.kb2{animation:kb2 var(--dur,6s) ease-out both}
+@keyframes kb2{from{transform:scale(1)}to{transform:scale(1.03)}}
+.camw.punch2{animation:punch2 var(--dur,6s) cubic-bezier(.2,.9,.3,1) both}
+@keyframes punch2{0%{transform:scale(1)}6%{transform:scale(1.09)}100%{transform:scale(1.12)}}
+.camw.bbw{z-index:3;pointer-events:none}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.pv [data-olh] :not([stroke]){stroke:#1b1b1b;stroke-width:1.25px;stroke-linejoin:round}
+.pv .wp{filter:url(#olf)}
+.pvtop{position:absolute;inset-inline:0;top:calc(var(--bt) + 62px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px;pointer-events:none}
+.pnl{width:100%;background:var(--navy);border:3.5px solid #1b1b1b;border-radius:20px;box-shadow:0 6px 0 #0006,inset 0 0 0 3px #ffffff1a;padding:8px;animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+.pnl svg{display:block;width:100%;height:auto;max-height:34vh;direction:ltr;overflow:visible}
+svg.measure *{animation:none!important}
+.pv.talk .pnl svg{max-height:25vh}
+.pnl.brd{background:none;border:0;box-shadow:none;padding:0;filter:drop-shadow(0 6px 0 #0007)}
+.pnl.brd svg{max-height:30vh}
+.pill{display:inline-block;max-width:92%;background:#2b59c3;color:#fff;border:3px solid #1b1b1b;border-radius:14px;padding:4px 16px 6px;font-weight:900;font-size:clamp(17px,5vw,22px);line-height:1.25;transform:rotate(-3deg);box-shadow:0 5px 0 #0006;animation:pop .4s cubic-bezier(.2,.9,.3,1.3) both;text-align:center}
+.pill.t2{background:var(--bg);color:var(--fg);transform:rotate(var(--r));font-size:clamp(16px,4.6vw,20px)}
+.hl{margin:0;font-size:clamp(26px,7.6vw,38px);font-weight:900;line-height:1.08;text-align:center;color:#fff;text-shadow:var(--ol),0 6px 10px #0008;text-wrap:balance;animation:pop .45s .1s both}
+.hl.sm{font-size:clamp(20px,5.6vw,28px)}
+.hud{position:absolute;top:calc(var(--bt) + 12px);inset-inline-start:12px;z-index:4;display:flex;gap:6px;pointer-events:none}
+.hud div{background:#1d2340eb;border:2.5px solid #1b1b1b;border-radius:11px;padding:3px 10px 5px;min-width:64px;text-align:center;box-shadow:0 3px 0 #0006}
+.hud small{display:block;font-size:11px;font-weight:800;opacity:.85;line-height:1.35}
+.hud b{display:block;font-size:19px;font-weight:900;line-height:1.05;direction:ltr}
+.hud .hp{color:var(--ok)}
+.hud b.bump{animation:pop .35s cubic-bezier(.2,.9,.3,1.6)}
+.card.quizzing .hud{display:none}
+/* text scenes: content on a sunburst */
+.sun9{position:absolute;inset:0;overflow:hidden;background:var(--s2)}
+.sun9 i{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(var(--s1) 0 8deg,var(--s2) 8deg 16deg);animation:sunspin 50s linear infinite}
+.sun9::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff3 0,#0000 38%,#0006 100%)}
+@keyframes sunspin{to{transform:rotate(1turn)}}
+.card.paused .sun9 i{animation-play-state:paused}
+.pv.t9{inset:calc(var(--bt) + 64px) 16px 34% 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center}
+.pv.t9 .pnl{max-width:400px}
+.box9{background:var(--navy);border:4px solid #1b1b1b;border-radius:24px;padding:10px 30px 16px;box-shadow:0 8px 0 #0006,inset 0 0 0 3px #ffffff1a;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both;max-width:100%}
+.box9 small{display:block;font-weight:900;font-size:clamp(17px,5vw,22px);margin-bottom:2px}
+.box9 b{display:block;text-shadow:none}
+.box9 .year{color:var(--ok);font-size:clamp(64px,21vw,112px);animation:none}
+.box9 .num{color:var(--y);font-size:clamp(40px,12vw,64px);animation:none}
+.box9 .num.long{font-size:clamp(24px,7vw,36px)}
+.vs9{display:grid;gap:0;width:100%;max-width:380px;justify-items:center}
+.vs9 div{width:100%;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;padding:10px 16px;font-weight:900;font-size:clamp(20px,6vw,30px);box-shadow:0 6px 0 #0006;animation:slide .45s both}
+.vs9 div:last-child{background:#ffd60a;animation-delay:.45s}
+.vs9 i{position:relative;z-index:1;margin:-12px 0;width:54px;height:54px;border-radius:50%;background:#e84a4a;border:3.5px solid #1b1b1b;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:20px;color:#fff;transform:rotate(-8deg);animation:pop .4s .3s both;box-shadow:0 4px 0 #0006}
+.rows9{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:100%;max-width:400px}
+.rows9 li{display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;padding:8px 12px;box-shadow:0 5px 0 #0006;font-weight:900;font-size:clamp(17px,5vw,23px);line-height:1.2;text-align:start;animation:slide .45s both;animation-delay:var(--d)}
+.rows9 b{flex:none;width:38px;height:38px;border-radius:50%;background:#ffd60a;border:3px solid #1b1b1b;display:grid;place-items:center;font-size:20px}
+.big9{margin:0;font-weight:900;font-size:clamp(32px,9.5vw,50px);line-height:1.08;color:#fff;text-shadow:var(--ol),0 7px 12px #0008;text-wrap:balance}
+.big9 span{display:inline-block;animation:rise .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i)*70ms)}
+.pv.t9 .play{width:100%;margin:0}
+/* captions: 1-3 big outlined words over the character, the key word coloured, in time with the voice */
+.cap{top:69%;bottom:auto;inset-inline:54px 54px;font-size:clamp(28px,8.2vw,42px);line-height:1.06;text-shadow:var(--ol),0 7px 12px #0009;letter-spacing:-.01em;transform-origin:center}
+.card.txs .cap{top:auto;bottom:max(120px,calc(env(safe-area-inset-bottom) + 108px));font-size:clamp(28px,8.4vw,40px)}
+.cap em.g{color:var(--ok)}
+.cap em.p{color:#ff7ad9}
+/* the quiz: an end card on a purple sunburst with numbered white answers */
+.quiz{background:repeating-conic-gradient(from 3deg at 50% 26%,#ffffff12 0 9deg,#0000 9deg 18deg),radial-gradient(circle at 50% 26%,#8b5cf6,#4c1d95 72%);padding:calc(var(--bt) + 16px) 18px 30px;justify-content:flex-start;gap:12px;overflow-y:auto}
+.quiz .k{align-self:center;background:#1d2340;border:3px solid #1b1b1b;color:#fff;transform:rotate(-2deg)}
+.quiz .qn{align-self:center;opacity:1;font-weight:900;color:var(--y);text-shadow:var(--ol);font-size:16px}
+.quiz h3{text-align:center;color:#fff;text-shadow:var(--ol),0 6px 10px #0007;font-size:clamp(24px,7vw,34px);line-height:1.15}
+.quiz .opts{counter-reset:o}
+.quiz .opt{counter-increment:o;display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;box-shadow:0 5px 0 #0006;font-weight:800;font-size:clamp(16px,4.8vw,20px);line-height:1.25;padding:10px 12px;min-height:58px;transition:transform .1s}
+.quiz .opt::before{content:counter(o);flex:none;width:36px;height:36px;border-radius:50%;background:#ffd60a;border:3px solid #1b1b1b;display:grid;place-items:center;font-weight:900;font-size:19px}
+.quiz .opt:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}
+.quiz .opt.right{background:#3ddc5a;border-color:#1b1b1b;color:#111}
+.quiz .opt.right::before{content:'✓';background:#fff}
+.quiz .opt.wrong{background:#ff5c5c;border-color:#1b1b1b;color:#111}
+.quiz .opt.wrong::before{content:'✗';background:#fff}
+.quiz .fb{text-align:center;font-size:clamp(26px,8vw,38px);font-weight:900;color:var(--y);text-shadow:var(--ol)}
+.quiz .why{background:#fff;color:#111;border:3px solid #1b1b1b;border-radius:16px;box-shadow:0 4px 0 #0006;font-weight:600}
+.quiz .row{justify-content:center}
+.quiz .nx,.quiz .nq{border:3px solid #1b1b1b;box-shadow:0 4px 0 #0006}
+.quiz .rp{background:#ffffff33;border:3px solid #1b1b1b}
 </style>
 </head>
 <body>
@@ -381,7 +463,7 @@ const vis = v => v && VIS[v[0]] ? `<div class="vis" aria-hidden="true"><svg view
 /* actor: {w: character, x, do: action, say: bubble, th: thought, f: 1 = face left, s: scale, mv: walk-in distance, it: item, mood} */
 const SK = ['#f3cfa6', '#e2ae80', '#c48a5c', '#8a5a3a'];
 const CH = {
-  host:      {sk: 0, hair: 'short', hc: '#3b2a1a', cl: 'tshirt', cc: '#ffd60a', hat: 'cap', hatc: '#111', s: .85},
+  host:      {sk: 0, hair: 'short', hc: '#3b2a1a', cl: 'hoodie', cc: '#ffd60a', hat: 'cap', hatc: '#111', s: .85},
   herzl:     {sk: 0, hair: 'short', hc: '#151515', beard: 'herzl', bc: '#151515', cl: 'suit', cc: '#222'},
   bengurion: {sk: 1, hair: 'side', hc: '#f4f4f4', cl: 'shirt', cc: '#e9e3cf'},
   balfour:   {sk: 0, hair: 'short', hc: '#9a9a9a', beard: 'mustache', bc: '#888', cl: 'suit', cc: '#33363d'},
@@ -429,7 +511,7 @@ const CH = {
   scientist: {sk: 1, hair: 'short', hc: '#333', glasses: 1, cl: 'lab', cc: '#ffffff'},
   scientistw:{sk: 0, hair: 'bun', hc: '#7a4a24', glasses: 1, cl: 'lab', cc: '#ffffff'},
   teacher:   {sk: 0, hair: 'bun', hc: '#5a3a22', glasses: 1, cl: 'dress', cc: '#2a6db0', it: 'chalk'},
-  student:   {sk: 1, hair: 'short', hc: '#222', cl: 'tshirt', cc: '#1f9d55', s: .85},
+  student:   {sk: 1, hair: 'short', hc: '#222', cl: 'hoodie', cc: '#1f9d55', s: .85},
   girl:      {sk: 0, hair: 'long', hc: '#7a4a24', cl: 'tshirt', cc: '#e84393', s: .85},
   man:       {sk: 2, hair: 'short', hc: '#222', cl: 'shirt', cc: '#2980b9'},
   woman:     {sk: 1, hair: 'long', hc: '#222', cl: 'dress', cc: '#8e44ad'},
@@ -667,6 +749,480 @@ function stage(c) {
   return `<div class="vis stg" aria-hidden="true"><svg viewBox="0 0 320 200">${bg}<path d="M0 186H320" stroke="#ffffff40" stroke-width="2"/>${props.join('')}${acts.map(a => a.svg).join('')}${front.join('')}${acts.map(a => a.b).join('')}</svg></div>`;
 }
 
+/* ---------- the portrait renderer (TikTok-style cartoon): every clip scene fills the whole screen ----------
+   Characters are big-headed flat avatars with thick outlines, standing in a detailed full-screen background.
+   Teaching content (boards, figures, graphs, pictures) sits in a panel at the top, like the info boxes of short-form
+   cartoon videos; text scenes become sunburst cards. The scene data is the same as before (c = {bg, a, p, pf}):
+   positions authored on the old 320×200 stage are mapped onto the 360×640 portrait stage. */
+const OL = '#1b1b1b';
+const shade = (hex, f) => {
+  let h = String(hex || '#777').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join('');
+  const n = parseInt(h.slice(0, 6), 16); if (isNaN(n)) return hex;
+  const ch = s => Math.max(0, Math.min(255, Math.round(f < 0 ? ((n >> s) & 255) * (1 + f) : ((n >> s) & 255) + (255 - ((n >> s) & 255)) * f)));
+  return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join('');
+};
+const ol = (w = 3) => ` stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const PANEL_PROPS = new Set(['board', 'fig', 'graph', 'vis', 'paper', 'globe', 'cal', 'tablets', 'arrow']);
+const PX9 = {desk: 210, podium: 160, sign: 250, flag: 280, house: 250, tent: 250, tree: 260, palm: 270, bars: 160, throne: 240, pyramid: 250, bush: 240, altar: 230, ram: 280, car: 160, box: 200, bird: 230, apple: 160, zzz: 200, sweat: 170, hearts: 160, boom: 160, ship: 160, label: 160};
+const PY9 = {bird: 60, apple: 40, zzz: 60, sweat: 80, hearts: 60, boom: 90, ship: 150, label: 30};
+const FL = 604; // the floor line of the portrait stage
+
+/* --- a character: local units, feet at (0,0), about 210 tall; head ≈ 40% of the height (avatar proportions) --- */
+function av(o, idx) {
+  const C = {...(CH[o.w] || CH.man), ...o}, A = ACT[o.do || 'idle'] || ACT.idle, skin = SK[C.sk || 0], cc = C.cc || '#555';
+  const mood = o.mood || A.mood || 'n', cl = C.cl || 'shirt', dk = shade(cc, -.28), lt = shade(cc, .22), skD = shade(skin, -.16);
+  const long = ['robe', 'dress', 'stripes'].includes(cl);
+  const pants = ['suit', 'uniform'].includes(cl) ? shade(cc, -.12) : cl === 'tunic' ? skin : cl === 'armor' ? '#7a5a1c' : cl === 'space' ? '#e8e8e8' : cl === 'robot' ? '#8a95a1' : cl === 'lab' ? '#34466e' : '#4f74ad';
+  const shoe = ['suit', 'uniform'].includes(cl) ? '#222' : ['tunic', 'robe', 'armor', 'stripes'].includes(cl) ? '#8a5a2b' : cl === 'robot' ? '#666' : '#f4f4f4';
+  const sole = shoe === '#f4f4f4' ? '#b8b8b8' : shade(shoe, -.3);
+  const leg = (lx, v) => `<g transform="translate(${lx} -66)">${A.lg ? rot(v, A.lg) : ''}<path d="M-9 0H9L8 52H-8Z" fill="${pants}"${ol()}/>${cl === 'tunic' ? '' : `<path d="M3 6V48" stroke="${shade(pants, -.2)}" stroke-width="2"/>`}<path d="M-10 50H8Q22 50 23 61V64H-10Z" fill="${shoe}"${ol(2.6)}/><path d="M-10 64H23" stroke="${sole}" stroke-width="3"/></g>`;
+  const legs = long ? `<path d="M-22 -10H-4Q8 -10 9 0V3H-22Z" fill="${shoe}"${ol(2.6)}/><path d="M4 -10H22Q34 -10 35 0V3H4Z" fill="${shoe}"${ol(2.6)}/>` : leg(-12, '18;-18;18') + leg(12, '-18;18;-18');
+  const sleeve = cl === 'tshirt' || cl === 'tunic' ? skin : cl === 'lab' ? '#fafafa' : cl === 'robot' ? '#9aa5b1' : cc;
+  const item = it => it && ITEM[it] ? `<g transform="translate(0 46) scale(1.3) translate(0 -36)">${ITEM[it]}</g>` : '';
+  const arm = (ax, a, d, front) => `<g transform="translate(${ax} -124)"><g${rotA(a)}>${rot(a, d || 1)}` +
+    (cl === 'tshirt' ? `<path d="M-8 -2H8V40H-8Z" fill="${skin}"${ol()}/><path d="M-9 -4H9V16H-9Z" fill="${cc}"${ol()}/>` : `<path d="M-9 -4H9L8 40H-8Z" fill="${sleeve}"${ol()}/>`) +
+    (cl === 'lab' || cl === 'suit' ? `<path d="M-8 34H8" stroke="${cl === 'lab' ? '#ccc' : '#fff'}" stroke-width="3"/>` : '') +
+    `<circle cx="0" cy="46" r="9" fill="${cl === 'robot' ? '#777' : skin}"${ol(2.6)}/>${front ? item(o.it || C.it) : ''}</g></g>`;
+  // the body
+  let torso;
+  if (long) {
+    torso = `<path d="M-25 -130Q-38 -64 -36 -6H36Q38 -64 25 -130Q0 -138 -25 -130Z" fill="${cc}"${ol()}/><path d="M0 -128V-10" stroke="${dk}" stroke-width="2.5" opacity=".5"/>`;
+    if (cl === 'stripes') torso += ['#e74c3c', '#f1c40f', '#27ae60', '#2980b9', '#8e44ad'].map((k, i) => `<path d="M${-27 - i * 1.6} ${-110 + i * 20}H${27 + i * 1.6}" stroke="${k}" stroke-width="9"/>`).join('') + `<path d="M-25 -130Q-38 -64 -36 -6H36Q38 -64 25 -130Q0 -138 -25 -130Z" fill="none"${ol()}/>`;
+    if (cl === 'dress') torso += `<path d="M-22 -96H22" stroke="${dk}" stroke-width="4"/>`;
+    if (cl === 'robe') torso += `<path d="M-14 -131L0 -112L14 -131" fill="none" stroke="${dk}" stroke-width="3"/><path d="M-30 -72H30" stroke="${shade(cc, -.4)}" stroke-width="5" opacity=".7"/>`;
+  } else {
+    const bot = cl === 'lab' ? -40 : cl === 'tunic' || cl === 'armor' ? -50 : -60;
+    torso = `<path d="M-26 -130Q-31 -98 -28 ${bot}H28Q31 -98 26 -130Q0 -138 -26 -130Z" fill="${cl === 'armor' ? '#c9a24a' : cl === 'lab' ? '#fafafa' : cc}"${ol()}/>`;
+    if (cl === 'hoodie') torso += `<path d="M-19 -131Q0 -120 19 -131" fill="none" stroke="${dk}" stroke-width="7"/><path d="M-6 -126V-104M6 -126V-104" stroke="#f4f4f4" stroke-width="2.6"/><circle cx="-6" cy="-103" r="2" fill="#f4f4f4"/><circle cx="6" cy="-103" r="2" fill="#f4f4f4"/><path d="M-17 -86H17L13 -70H-13Z" fill="${dk}"${ol(2.2)}/>`;
+    if (cl === 'tshirt') torso += `<path d="M-10 -132Q0 -122 10 -132" fill="none" stroke="${dk}" stroke-width="3"/>`;
+    if (cl === 'shirt') torso += `<path d="M-11 -133L0 -120L11 -133" fill="${lt}"${ol(2.2)}/><path d="M0 -120V-64" stroke="${dk}" stroke-width="2"/>` + [-108, -94, -80].map(y => `<circle cx="0" cy="${y}" r="1.8" fill="${dk}"/>`).join('');
+    if (cl === 'suit') torso += `<path d="M-10 -134L0 -104L10 -134Z" fill="#fff"${ol(2)}/><path d="M0 -128L-4 -112L0 -100L4 -112Z" fill="#a52a2a"/><path d="M-26 -130L-6 -96M26 -130L6 -96" stroke="${dk}" stroke-width="3"/>`;
+    if (cl === 'uniform') torso += [-116, -102, -88].map(y => `<circle cx="0" cy="${y}" r="2.6" fill="#ffd60a"${ol(1.2)}/>`).join('') + `<rect x="-28" y="-74" width="56" height="8" fill="#222"/><rect x="-5" y="-75" width="10" height="10" fill="#ffd60a"${ol(1.4)}/><path d="M-24 -126H-12M12 -126H24" stroke="#ffd60a" stroke-width="3.5"/>`;
+    if (cl === 'lab') torso += `<path d="M-9 -133L0 -110L9 -133Z" fill="#7aa7d9"/><path d="M-12 -133L0 -100V-40M12 -133L0 -100" fill="none" stroke="#c8c8c8" stroke-width="2.4"/><rect x="10" y="-112" width="11" height="13" rx="2" fill="none" stroke="#c8c8c8" stroke-width="2"/><path d="M14 -116V-106" stroke="#2a6db0" stroke-width="2"/>`;
+    if (cl === 'tunic') torso += `<path d="M-28 -78H28" stroke="#7a4a24" stroke-width="5"/><path d="M-10 -133L0 -122L10 -133" fill="none" stroke="${dk}" stroke-width="3"/>`;
+    if (cl === 'armor') torso += [-116, -104, -92, -80].map(y => `<path d="M-24 ${y}Q-12 ${y + 6} 0 ${y}Q12 ${y + 6} 24 ${y}" fill="none" stroke="#8a6420" stroke-width="2.4"/>`).join('');
+    if (cl === 'robot') torso += `<rect x="-14" y="-116" width="28" height="22" rx="4" fill="#2c3e50"${ol(2)}/><circle cx="-6" cy="-105" r="3" fill="#2ecc71"/><circle cx="4" cy="-105" r="3" fill="#e74c3c"/>`;
+    if (cl === 'space') torso += `<rect x="-14" y="-118" width="28" height="18" rx="4" fill="#cfd8e3"${ol(2)}/><circle cx="-6" cy="-109" r="2.6" fill="#e74c3c"/><circle cx="4" cy="-109" r="2.6" fill="#3498db"/>`;
+  }
+  // the head (frontal, eyes looking the way the character faces)
+  const blinkD = (3.2 + idx * .8).toFixed(1);
+  const lookX = mood === 'think' ? -3 : 3, lookY = mood === 'think' ? -4 : 1;
+  const eye = ex => {
+    if (C.blind) return `<path d="M${ex - 9} -170H${ex + 9}" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
+    if (cl === 'robot') return `<rect x="${ex - 9}" y="-178" width="18" height="12" rx="3" fill="#2ecc71"${ol(2.4)}/>`;
+    if (mood === 'sleep') return `<path d="M${ex - 9} -170Q${ex} -163 ${ex + 9} -170" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
+    if (A.m === 'laugh') return `<path d="M${ex - 9} -167Q${ex} -178 ${ex + 9} -167" fill="none" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/>`;
+    const big = mood === 'shock', ry = big ? 13.5 : 11.5, rx = big ? 12 : 10, pr = big ? 3.6 : 5.4;
+    const inner = ex < 0 ? 1 : -1, top = -171 - ry - 3, xo = ex - inner * (rx + 3), xi = ex + inner * (rx + 3);
+    const lid = mood === 'angry' ? `<path d="M${xo} ${top}H${xi}V${-171 - ry * .15}L${xo} ${-171 - ry * .8}Z" fill="${skin}"/><path d="M${xo} ${-171 - ry * .8}L${xi} ${-171 - ry * .15}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`
+      : mood === 'sad' ? `<path d="M${xo} ${top}H${xi}V${-171 - ry * .8}L${xo} ${-171 - ry * .2}Z" fill="${skin}"/><path d="M${xo} ${-171 - ry * .2}L${xi} ${-171 - ry * .8}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>` : '';
+    return `<g transform="translate(${ex} -171)"><g><animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .08;1 1" keyTimes="0;.93;.965;1" dur="${blinkD}s" repeatCount="indefinite"/>` +
+      `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="#fff"${ol(2.6)}/><circle cx="${lookX}" cy="${lookY}" r="${pr}" fill="${OL}"/><circle cx="${lookX + 1.6}" cy="${lookY - 2}" r="1.6" fill="#fff"/></g></g>` + lid;
+  };
+  const brow = {angry: 'M-25 -190L-7 -183M25 -190L7 -183', sad: 'M-24 -184L-7 -190M24 -184L7 -190', shock: 'M-24 -193Q-15 -198 -6 -193M6 -193Q15 -198 24 -193', think: 'M-24 -188H-7M7 -193L24 -189', happy: 'M-24 -189Q-15 -194 -6 -189M6 -189Q15 -194 24 -189'}[mood] || 'M-23 -188Q-15 -191 -7 -188M7 -188Q15 -191 23 -188';
+  const mouth = A.m === 'talk' ? `<ellipse cx="2" cy="-146" rx="8" ry="2" fill="#5a1f1f"${ol(2.4)}><animate attributeName="ry" values="1.6;6;2.5;5;1.6" dur=".42s" repeatCount="indefinite"/></ellipse>`
+    : A.m === 'o' ? `<ellipse cx="2" cy="-145" rx="6.5" ry="8" fill="#5a1f1f"${ol(2.4)}/>`
+    : A.m === 'laugh' || mood === 'happy' ? `<path d="M-11 -151Q2 -132 15 -151Z" fill="#5a1f1f"${ol(2.4)}/><path d="M-6 -143Q2 -138 10 -143" fill="none" stroke="#ff8a8a" stroke-width="3"/><path d="M-9 -150H13" stroke="#fff" stroke-width="3"/>`
+    : A.m === 'sad' || mood === 'sad' ? `<path d="M-8 -141Q2 -150 12 -141" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`
+    : mood === 'angry' ? `<path d="M-8 -145Q2 -149 12 -145" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`
+    : `<path d="M-8 -148Q2 -141 12 -148" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
+  const glasses = C.glasses ? `<g fill="none" stroke="${OL}" stroke-width="3"><circle cx="-15" cy="-171" r="14"/><circle cx="15" cy="-171" r="14"/><path d="M-1 -173H1M-29 -173L-38 -176M29 -173L38 -176"/></g>` : '';
+  const cheeks = mood === 'happy' || A.m === 'laugh' || (!C.beard && (C.s || 1) < .95) ? `<ellipse cx="-25" cy="-155" rx="6" ry="3.5" fill="#ff6b6b" opacity=".35"/><ellipse cx="27" cy="-155" rx="6" ry="3.5" fill="#ff6b6b" opacity=".35"/>` : '';
+  const tears = A.tears ? `<path d="M-15 -160q-4 8 0 11q4-3 0-11z" fill="#7fc8ff"${ol(1.4)}><animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="1s" repeatCount="indefinite"/></path>` : '';
+  // hats / hair / beards of the old stage, scaled onto the new head (they keep every historical outfit)
+  const old = s => s ? `<g data-olh transform="translate(0 -172) scale(2.3) translate(0 106)">${s}</g>` : '';
+  const hc = C.hc || '#3b2a1a';
+  const hair = {
+    short: `<path d="M-39 -172Q-44 -214 -6 -218Q34 -220 40 -178Q42 -168 38 -160Q34 -190 8 -194Q-20 -196 -32 -180Q-36 -168 -39 -160Z" fill="${hc}"${ol()}/><path d="M-4 -217Q-2 -232 10 -230Q4 -226 6 -218M8 -218Q14 -228 22 -224Q16 -222 16 -216" fill="${hc}"${ol(2.6)}/>`,
+    long: `<path d="M-40 -170Q-46 -216 0 -219Q46 -216 40 -170L44 -118Q30 -114 32 -150Q30 -192 0 -194Q-30 -192 -32 -150Q-30 -114 -44 -118Z" fill="${hc}"${ol()}/>`,
+    curly: [[-30, -196], [-16, -210], [0, -214], [16, -210], [30, -196], [-38, -178], [38, -178]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="${hc}"${ol(2.6)}/>`).join('') + `<path d="M-34 -186Q0 -204 34 -186" fill="${hc}"/>`,
+    bun: `<circle cx="0" cy="-222" r="15" fill="${hc}"${ol()}/><path d="M-39 -168Q-44 -214 0 -216Q44 -214 39 -168Q30 -194 0 -196Q-30 -194 -39 -168Z" fill="${hc}"${ol()}/>`
+  }[C.hair];
+  const headShape = cl === 'robot' ? `<rect x="-38" y="-214" width="76" height="80" rx="14" fill="#b8c2cc"${ol()}/>` :
+    `<ellipse cx="-38" cy="-166" rx="7" ry="10" fill="${skin}"${ol(2.6)}/><ellipse cx="38" cy="-166" rx="7" ry="10" fill="${skin}"${ol(2.6)}/><path d="M-38 -176Q-40 -214 0 -215Q40 -214 38 -176Q38 -140 0 -134Q-38 -140 -38 -176Z" fill="${skin}"${ol()}/>`;
+  const nose = cl === 'robot' ? '' : `<path d="M${lookX > 0 ? 3 : -1} -166q5 6 -1 8" fill="none" stroke="${skD}" stroke-width="3" stroke-linecap="round"/>`;
+  const bc = C.bc || '#3b2a1a';
+  const beard = {
+    full: `<path d="M-38 -172Q-41 -130 2 -124Q43 -130 38 -172Q34 -150 20 -146Q2 -152 -16 -146Q-34 -150 -38 -172Z" fill="${bc}"${ol()}/>`,
+    long: `<path d="M-38 -172Q-46 -96 2 -80Q48 -96 38 -172Q34 -150 20 -146Q2 -152 -16 -146Q-34 -150 -38 -172Z" fill="${bc}"${ol()}/>`,
+    herzl: `<path d="M-37 -170Q-42 -114 2 -92Q44 -114 37 -170Q31 -150 18 -147Q2 -152 -14 -147Q-31 -150 -37 -170Z" fill="${bc}"${ol()}/>`,
+    goatee: `<path d="M-7 -138Q2 -116 11 -138Z" fill="${bc}"${ol(2.4)}/><path d="M-12 -156Q2 -162 16 -156" fill="none" stroke="${bc}" stroke-width="5" stroke-linecap="round"/>`,
+    mustache: `<path d="M-15 -155Q-7 -163 2 -157Q11 -163 19 -155Q11 -150 2 -153Q-7 -150 -15 -155Z" fill="${bc}"${ol(2.2)}/>`,
+    pharaoh: `<rect x="-3" y="-138" width="10" height="28" rx="3" fill="${bc}"${ol(2.4)}/>`
+  }[C.beard] || '';
+  const strands = ['full', 'long', 'herzl'].includes(C.beard) ? `<path d="M-24 -150q4 8 2 16M-8 -142q3 10 1 20M8 -142q-2 10 0 20M24 -150q-4 8 -2 16" fill="none" stroke="${shade(bc, .3)}" stroke-width="2.4" stroke-linecap="round"/>` : '';
+  const headIn = `${C.hair === 'long' ? `<path d="M-42 -170Q-46 -120 -40 -112H40Q46 -120 42 -170Z" fill="${hc}"${ol()}/>` : ''}<rect x="-9" y="-140" width="18" height="16" fill="${skD}"/>${headShape}${beard}${strands}${hair || old(hairSVG(C.hair, hc))}` +
+    `${eye(-15)}${eye(15)}<path d="${brow}" fill="none" stroke="${C.hair === 'bald' || !C.hair ? '#555' : shade(hc, -.2)}" stroke-width="4.6" stroke-linecap="round"/>${nose}${cheeks}${mouth}${glasses}${tears}${HAT9[C.hat] ? HAT9[C.hat](C.hatc) : old(hatSVG(C.hat, C.hatc))}`;
+  const head = `<g transform="translate(0 -134)"><g${rotA(A.hd)}>${rot(A.hd, A.hdd || 1.4)}<g transform="translate(0 134)">${headIn}</g></g></g>`;
+  const wings = C.wings ? `<path d="M-20 -124Q-86 -170 -76 -84Q-52 -100 -20 -92Z" fill="#fff"${ol()} opacity=".95"><animateTransform attributeName="transform" type="rotate" values="0;-10;0" dur=".9s" repeatCount="indefinite"/></path><path d="M20 -124Q86 -170 76 -84Q52 -100 20 -92Z" fill="#fff"${ol()} opacity=".95"><animateTransform attributeName="transform" type="rotate" values="0;10;0" dur=".9s" repeatCount="indefinite"/></path>` : '';
+  const pack = cl === 'space' ? `<rect x="-36" y="-130" width="72" height="70" rx="10" fill="#cfd8e3"${ol()}/>` : '';
+  let body = `${wings}${pack}${arm(-25, A.ba, A.bd)}${legs}${torso}${head}${arm(25, A.fa, A.fd, 1)}`;
+  if (A.jump || A.jump1) body = `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -22;0 0" dur="${A.jump || .5}s" repeatCount="${A.jump ? 'indefinite' : 1}"/>${body}</g>`;
+  if (A.shake) body = `<g><animateTransform attributeName="transform" type="rotate" values="-2;2;-2" dur=".25s" repeatCount="indefinite"/>${body}</g>`;
+  if (A.fall) body = `<g><animateTransform attributeName="transform" type="rotate" values="0;84" dur=".6s" begin=".5s" fill="freeze"/>${body}</g>`;
+  // idle sway, so nobody stands frozen (each character a little out of step)
+  else if (!A.lg && !A.jump && !A.shake) body = `<g><animateTransform attributeName="transform" type="rotate" values="-1;1;-1" dur="${(3.4 + idx * .6).toFixed(1)}s" repeatCount="indefinite"/>${body}</g>`;
+  return {body, A, C, hat: !!C.hat};
+}
+
+const HAT9 = {
+  keffiyeh: () => `<path d="M-47 -178Q-48 -228 0 -228Q48 -228 47 -178L54 -112H27Q38 -150 32 -182Q0 -200 -32 -182Q-38 -150 -27 -112H-54Z" fill="#f6f6f6"${ol()}/>` +
+    `<path d="M-40 -150L-30 -142M-44 -134L-32 -126M40 -150L30 -142M44 -134L32 -126M-24 -214L-12 -206M10 -216L22 -208" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M-41 -198Q0 -216 41 -198" fill="none" stroke="#111" stroke-width="8" stroke-linecap="round"/><path d="M-41 -198Q0 -216 41 -198" fill="none" stroke="#444" stroke-width="2"/>`,
+  nemes: () => `<path d="M-46 -176Q-48 -224 0 -226Q48 -224 46 -176L56 -104H28Q36 -150 32 -180Q0 -192 -32 -180Q-36 -150 -28 -104H-56Z" fill="#f1c40f"${ol()}/>` +
+    [-160, -146, -132, -118].map(y => `<path d="M${-48 - (y + 176) * .08} ${y}H-31M${31} ${y}H${48 + (y + 176) * .08}" stroke="#2c5aa0" stroke-width="5"/>`).join('') +
+    `<path d="M-40 -196Q0 -212 40 -196V-186Q0 -200 -40 -186Z" fill="#2c5aa0"${ol(2.4)}/><path d="M0 -214q-6 -12 0 -18q6 6 0 18z" fill="#e67e22"${ol(2)}/>`,
+  space: () => `<circle cx="0" cy="-174" r="56" fill="#bfe3ff" fill-opacity=".28"${ol(3.5)}/><path d="M-30 -204Q-16 -222 4 -224" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/>`
+};
+/* --- a character placed on the portrait stage: returns the drawing, its speech bubble and where its face is --- */
+function avatarAt(o, idx, S, X) {
+  const {body, A, C, hat} = av(o, idx);
+  const s = S * (o.s || C.s || 1);
+  const flip = o.f ? -s : s;
+  let g = `<g transform="translate(${X.toFixed(1)} ${FL}) scale(${flip.toFixed(3)} ${s.toFixed(3)})"><ellipse cx="0" cy="3" rx="44" ry="8" fill="#0000002e"/>${body}</g>`;
+  if (A.lg && o.mv !== 0 && (o.mv || A === ACT.walk || A === ACT.run)) g = `<g><animateTransform attributeName="transform" type="translate" values="${((o.mv ?? -90) * 1.4).toFixed(0)} 0;0 0" dur="${A === ACT.run ? 1 : 1.8}s" fill="freeze"/>${g}</g>`;
+  const headY = FL - 172 * s, top = FL - (hat ? 250 : 222) * s;
+  const say = o.say || o.th;
+  return {svg: g, X, headY, top, s, say, think: !!o.th, d: .45 + idx * .5};
+}
+
+/* two or more people talking at once: their bubbles (a little more compact) side by side in the speakers' order, or,
+   with no room for that, one above the other with the first speaker on top */
+function talk9(acts, lo, hi) {
+  if (acts._talk) return acts._talk;
+  const out = acts._talk = new Map(), sp = acts.filter(a => a.say);
+  if (sp.length < 2) return out;
+  const o = {wrap: 11, fs: 17}, gap = 8, B = sp.map(a => ({a, ...bsize9(a.say, o)})).sort((p, q) => p.a.X - q.a.X);
+  const total = B.reduce((s, b) => s + b.w, 0) + gap * (B.length - 1);
+  if (total <= hi - lo) {
+    B.forEach(b => { b.cx = Math.min(hi - b.w / 2, Math.max(lo + b.w / 2, b.a.X)); });
+    for (let i = 1; i < B.length; i++) B[i].cx = Math.max(B[i].cx, B[i - 1].cx + B[i - 1].w / 2 + gap + B[i].w / 2);
+    for (let i = B.length - 1; i >= 0; i--) { const lim = i === B.length - 1 ? hi : B[i + 1].cx - B[i + 1].w / 2 - gap; B[i].cx = Math.min(B[i].cx, lim - B[i].w / 2); }
+    B.forEach(b => out.set(b.a, {...o, cx: b.cx}));
+  } else {
+    // stacked: the last speaker's bubble right above the heads, each earlier one above it, nudged toward its speaker's side
+    const byTurn = [...B].sort((p, q) => p.a.d - q.a.d);
+    let yb = Math.min(...sp.map(a => a.top - 8));
+    for (let i = byTurn.length - 1; i >= 0; i--) {
+      const b = byTurn[i], cx = Math.min(hi - b.w / 2, Math.max(lo + b.w / 2, b.a.X));
+      out.set(b.a, {...o, cx, yb});
+      yb -= b.h + 22;
+    }
+  }
+  return out;
+}
+// a jump cut: the next framing of the scene (wide, close-up on the speaker, wide, a closer close-up...)
+function cut9(card) {
+  const pv = card && card.querySelector('.pv[data-cut]'), S = pv && pv._shots;
+  if (!S || !S.length) {
+    // a text card: a small punch in and out with each new sentence instead
+    const t = card && card.querySelector('.pv.t9'); if (!t || t.querySelector('.play')) return; // (a slider stays put under the finger)
+    const n = +t.dataset.n || 0; t.dataset.n = n + 1; t.style.scale = ['1.04', '', '1.06', ''][n % 4];
+  } else {
+    const n = +pv.dataset.n || 0, s = S[n % S.length];
+    pv.dataset.n = n + 1;
+    // a hard cut: the slow camera move stops and the frame jumps to the next shot
+    pv.querySelectorAll('.camw').forEach(e => { e.style.animation = 'none'; e.style.transformOrigin = s.o; e.style.transform = s.z === 1 ? 'none' : `scale(${s.z})`; });
+  }
+  // the cap card text pops again with the cut, like an edit
+  const cap = card.querySelector('.cap'); if (cap && cap.animate) cap.animate([{transform: 'scale(1.12)'}, {transform: 'none'}], {duration: 160});
+}
+/* --- where the characters stand: the old stage's x order and spacing, squeezed into the part of the stage every phone shows
+   (a 20:9 phone shows x 36..324 of the 360-wide stage) --- */
+function place9(xs, half) {
+  if (!xs.length) return [];
+  const lo = 36 + half, hi = 324 - half;
+  let m = xs.map(x => 180 + (x - 160) * 1.06);
+  const a = Math.min(...m), b = Math.max(...m);
+  if (b - a > hi - lo) m = m.map(x => lo + (x - a) / (b - a) * (hi - lo));
+  else { const sh = a < lo ? lo - a : b > hi ? hi - b : 0; m = m.map(x => x + sh); }
+  return m;
+}
+/* --- a speech / thought bubble on the portrait stage --- */
+// a bubble's size: o.wrap letters a line, o.fs font size (smaller when two people talk at once)
+function bsize9(t, o = {}) {
+  const L = wrapT(t, o.wrap || 15), fs = o.fs || 19;
+  return {L, fs, w: Math.max(80, Math.max(...L.map(l => l.length)) * fs * .56 + 34), h: L.length * (fs + 5) + 20};
+}
+function bubble9(x, yb, t, think, d, hw = 50, lo = 44, hi = 316, o = {}) {
+  const {L, fs, w, h} = bsize9(t, o);
+  const cx = o.cx ?? Math.min(hi - w / 2, Math.max(lo + w / 2, x)), top = Math.max(96, (o.yb ?? yb) - h);
+  const tx0 = Math.min(cx + w / 2 - 22, Math.max(cx - w / 2 + 22, x));
+  const tail = `<g data-tail>${think ? `<circle cx="${x + 6}" cy="${top + h + 10}" r="6" fill="#fff"${ol(2.6)}/><circle cx="${x + 12}" cy="${top + h + 22}" r="3.6" fill="#fff"${ol(2.2)}/>`
+    : `<path d="M${tx0 - 10} ${top + h - 2}L${x} ${top + h + 16}L${tx0 + 10} ${top + h - 2}" fill="#fff"${ol(3)}/>`}</g>`;
+  return `<g data-b data-ht="${(yb + 8).toFixed(0)}" data-hx="${x.toFixed(0)}" data-hw="${hw.toFixed(0)}"><g class="ap" style="--d:${d}s">${tail}<rect x="${cx - w / 2}" y="${top}" width="${w}" height="${h}" rx="${think ? h / 2 : 16}" fill="#fff"${ol(3.2)}/>${think ? '' : `<path data-tail d="M${tx0 - 9} ${top + h - 1.6}H${tx0 + 9}" stroke="#fff" stroke-width="4"/>`}` +
+    L.map((l, i) => `<text x="${cx}" y="${top + 14 + fs * .82 + i * (fs + 5)}" class="txd" style="font-size:${fs}px"${rtl(l)}>${esc(iso(l))}</text>`).join('') + '</g></g>';
+}
+
+/* --- full-screen backgrounds (360×640, floor at y=604) --- */
+const win9 = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#bfe6ff"${ol(4)}/><ellipse cx="${x + w * .62}" cy="${y + h * .38}" rx="${w * .2}" ry="${h * .1}" fill="#fff"/><ellipse cx="${x + w * .48}" cy="${y + h * .42}" rx="${w * .14}" ry="${h * .08}" fill="#fff"/><path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h / 2}H${x + w}" stroke="${OL}" stroke-width="4"/><rect x="${x - 6}" y="${y + h}" width="${w + 12}" height="8" rx="3" fill="#e8e0d0"${ol(3)}/>`;
+const clock9 = (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="#fff"${ol(4)}/><path d="M${x} ${y}V${y - 12}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><path d="M${x} ${y}H${x + 9}" stroke="${OL}" stroke-width="3" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 ${x} ${y};360 ${x} ${y}" dur="20s" repeatCount="indefinite"/></path>`;
+const floor9 = (c1, c2) => `<rect x="0" y="${FL - 40}" width="360" height="${680 - FL + 40}" fill="${c1}"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>` + [0, 1, 2, 3].map(i => `<path d="M0 ${FL - 22 + i * 26}H360" stroke="${c2}" stroke-width="2.5"/>`).join('') + [40, 130, 220, 310].map((x, i) => `<path d="M${x + (i % 2) * 30} ${FL - 40}V${FL - 18}M${x + 50} ${FL - 18}V${FL + 8}" stroke="${c2}" stroke-width="2.5"/>`).join('');
+const wall9 = (c, stripe) => `<rect x="0" y="0" width="360" height="${FL}" fill="${c}"/>` + (stripe ? Array.from({length: 12}, (_, i) => `<rect x="${i * 32 + 8}" y="0" width="14" height="${FL - 40}" fill="${stripe}"/>`).join('') : '') + `<rect x="0" y="${FL - 56}" width="360" height="16" fill="${shade(c, -.22)}"/><path d="M0 ${FL - 56}H360" stroke="${OL}" stroke-width="3"/>`;
+const poster9 = (x, y, w, h, c, shape) => `<g transform="rotate(${x < 180 ? -3 : 3} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"${ol(3.5)}/>${shape === 'c' ? `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${w * .26}" fill="#ffd60a"${ol(3)}/>` : `<path d="M${x + w / 2} ${y + h * .25}L${x + w * .78} ${y + h * .72}H${x + w * .22}Z" fill="#fff"${ol(3)}/>`}</g>`;
+const sky9 = (a, b) => `<defs><linearGradient id="sk${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="0" y="0" width="360" height="${FL}" fill="url(#sk${a.slice(1)})"/>`;
+const cloud9 = (x, y, s = 1, d = 60) => `<g><animateTransform attributeName="transform" type="translate" values="0 0;${(24 * s).toFixed(0)} 0;0 0" dur="${d}s" repeatCount="indefinite"/><path d="M${x} ${y}q${8 * s} ${-22 * s} ${30 * s} ${-12 * s}q${16 * s} ${-18 * s} ${34 * s} ${-2 * s}q${20 * s} ${-2 * s} ${18 * s} ${14 * s}z" fill="#fff"${ol(3)}/></g>`;
+const bld9 = (x, w, h, c) => `<rect x="${x}" y="${FL - 40 - h}" width="${w}" height="${h}" fill="${c}"${ol(3.5)}/>` + Array.from({length: Math.floor((h - 20) / 34)}, (_, r) => Array.from({length: Math.max(1, Math.floor((w - 12) / 24))}, (_, k) => `<rect x="${x + 10 + k * 24}" y="${FL - 40 - h + 16 + r * 34}" width="14" height="20" rx="2" fill="#bfe6ff"${ol(2.4)}/>`).join('')).join('');
+const BG9 = {
+  room: () => wall9('#7b5cd6', '#8a6ee0') + win9(136, 96, 104, 118) + poster9(30, 120, 64, 84, '#e84a4a', 'c') + poster9(276, 112, 60, 78, '#1fb5a8', 't') + clock9(300, 250) +
+    `<rect x="230" y="${FL - 150}" width="124" height="12" rx="3" fill="#a8743f"${ol(3.5)}/><rect x="244" y="${FL - 138}" width="10" height="98" fill="#8a5a2b"${ol(3)}/><rect x="330" y="${FL - 138}" width="10" height="98" fill="#8a5a2b"${ol(3)}/><path d="M262 ${FL - 150}L270 ${FL - 196}H322L316 ${FL - 150}Z" fill="#3a8ee8"${ol(3)}/>` +
+    `<rect x="-10" y="${FL - 132}" width="110" height="80" rx="10" fill="#9c88ff"${ol(3.5)}/><rect x="-10" y="${FL - 150}" width="40" height="34" rx="8" fill="#fff"${ol(3)}/>` + floor9('#b07a45', '#8f5e33'),
+  class: () => wall9('#f2e6c9', '#efe0bd') + win9(254, 92, 82, 110) + poster9(22, 108, 56, 72, '#3a8ee8', 'c') + clock9(186, 96) +
+    `<rect x="96" y="214" width="150" height="10" rx="3" fill="#a8743f"${ol(3)}/>` + [[110, '#e84a4a'], [138, '#ffd60a'], [166, '#2ecc71'], [194, '#3a8ee8'], [222, '#e84393']].map(([x, c]) => `<rect x="${x}" y="182" width="16" height="32" rx="2" fill="${c}"${ol(2.4)}/>`).join('') +
+    `<rect x="16" y="${FL - 112}" width="92" height="12" rx="3" fill="#c98b4f"${ol(3)}/><rect x="24" y="${FL - 100}" width="8" height="60" fill="#8a5a2b"/><rect x="92" y="${FL - 100}" width="8" height="60" fill="#8a5a2b"/>` + floor9('#c98b4f', '#a8743f'),
+  hall: t => `<rect x="0" y="0" width="360" height="${FL}" fill="#3a2a52"/>` + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${30 + i * 60} 0L${10 + i * 60} ${FL}H${50 + i * 60}Z" fill="#ffffff08"/>`).join('') +
+    `<path d="M0 0H70Q52 200 74 ${FL}H0Z" fill="#b3202a"${ol(4)}/><path d="M360 0H290Q308 200 286 ${FL}H360Z" fill="#b3202a"${ol(4)}/><path d="M20 0Q30 300 18 ${FL}M44 0Q56 300 46 ${FL}M340 0Q330 300 342 ${FL}M316 0Q304 300 314 ${FL}" stroke="#8a1820" stroke-width="4" fill="none"/>` +
+    `<path d="M0 0H360V40Q300 64 180 50Q60 64 0 40Z" fill="#d4313c"${ol(4)}/>` + (t ? `<g class="ap"><rect x="74" y="74" width="212" height="44" rx="10" fill="#fff"${ol(4)}/><text x="180" y="104" class="txd" style="font-size:19px"${rtl(t)}>${esc(iso(t))}</text></g>` : '') +
+    `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#6b3d1e"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/><path d="M70 ${FL - 40}L40 680M290 ${FL - 40}L320 680" stroke="#57301a" stroke-width="3"/>`,
+  street: () => sky9('#8fd3ff', '#d4f0ff') + cloud9(40, 80, 1.2) + cloud9(220, 130, 1, 80) +
+    bld9(-10, 96, 330, '#f7c948') + bld9(80, 84, 260, '#ff8f5a') + bld9(156, 70, 360, '#4ecdc4') + bld9(220, 80, 290, '#8e7cf0') + bld9(294, 90, 230, '#5b8def') +
+    `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#cfd3d8"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>` + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${i * 70 + 10} ${FL - 40}L${i * 70 - 4} 680" stroke="#b3b8bf" stroke-width="3"/>`).join(''),
+  field: () => sky9('#7cc8ff', '#d9f2ff') + `<circle cx="300" cy="96" r="34" fill="#ffd60a"${ol(4)}/>` + cloud9(30, 120, 1.3, 70) + cloud9(200, 70, 1, 90) +
+    `<path d="M-20 ${FL - 60}Q90 ${FL - 170} 200 ${FL - 70}T380 ${FL - 90}V${FL}H-20Z" fill="#7fd36b"${ol(4)}/><path d="M-20 ${FL - 30}Q120 ${FL - 110} 240 ${FL - 40}T380 ${FL - 50}V680H-20Z" fill="#5cb85c"${ol(4)}/>` +
+    `<rect x="40" y="${FL - 200}" width="16" height="110" fill="#8a5a2b"${ol(3)}/><circle cx="48" cy="${FL - 220}" r="42" fill="#3fa34d"${ol(4)}/>` + [[100, 30], [180, 50], [260, 34], [320, 60]].map(([x, d]) => `<path d="M${x} ${FL + d - 30}l4 -12l4 12" stroke="#3a8a3a" stroke-width="3" fill="none"/>`).join(''),
+  lab: () => wall9('#dff1ee', '#d2ebe7') + `<rect x="16" y="110" width="150" height="10" rx="3" fill="#a8743f"${ol(3)}/><rect x="190" y="150" width="150" height="10" rx="3" fill="#a8743f"${ol(3)}/>` +
+    [[30, '#7fe3c3'], [70, '#ffd60a'], [110, '#ff7b7b'], [140, '#9c88ff']].map(([x, c], i) => `<path d="M${x} 110V${88 - i % 2 * 8}L${x - 10} ${70 - i % 2 * 8}H${x + 10}L${x} ${88 - i % 2 * 8}" fill="${c}"${ol(2.6)}/>`).join('') +
+    [[210, '#ff7b7b'], [250, '#7fe3c3'], [290, '#ffd60a'], [326, '#3a8ee8']].map(([x, c]) => `<rect x="${x - 9}" y="112" width="18" height="38" rx="5" fill="${c}"${ol(2.6)}/>`).join('') +
+    `<rect x="230" y="200" width="104" height="78" rx="6" fill="#fff"${ol(3.5)}/>` + Array.from({length: 18}, (_, i) => `<rect x="${236 + (i % 6) * 16}" y="${206 + Math.floor(i / 6) * 22}" width="13" height="18" fill="${['#ff9f9f', '#9fd3ff', '#ffe08a', '#b8f0b0'][i % 4]}"/>`).join('') +
+    `<rect x="0" y="${FL - 120}" width="360" height="18" fill="#3d4a5c"${ol(3.5)}/>` + floor9('#9aa8b8', '#8494a6'),
+  night: () => `<rect x="0" y="0" width="360" height="${FL}" fill="#1b1f4b"/>` + Array.from({length: 26}, (_, i) => `<circle cx="${(i * 97) % 350 + 6}" cy="${(i * 53) % 330 + 20}" r="${i % 3 ? 1.6 : 2.6}" fill="#fff"><animate attributeName="opacity" values="1;.3;1" dur="${2 + i % 4}s" repeatCount="indefinite"/></circle>`).join('') +
+    `<circle cx="290" cy="110" r="38" fill="#f7f1c4"${ol(4)}/><circle cx="276" cy="100" r="7" fill="#e6dda0"/><circle cx="300" cy="124" r="5" fill="#e6dda0"/>` +
+    `<path d="M-10 ${FL - 120}Q60 ${FL - 200} 140 ${FL - 130}T300 ${FL - 150}T380 ${FL - 120}V${FL}H-10Z" fill="#11143a"${ol(3)}/><rect x="0" y="${FL - 40}" width="360" height="80" fill="#0d0f2c"/>`,
+  palace: () => `<rect x="0" y="0" width="360" height="${FL}" fill="#7a2140"/>` + [26, 104, 256, 334].map(x => `<rect x="${x - 16}" y="60" width="32" height="${FL - 100}" fill="#f1d9a0"${ol(3.5)}/><rect x="${x - 22}" y="${FL - 60}" width="44" height="20" fill="#e0c07a"${ol(3)}/><rect x="${x - 22}" y="56" width="44" height="16" fill="#e0c07a"${ol(3)}/>`).join('') +
+    `<path d="M120 ${FL - 40}V220Q180 150 240 220V${FL - 40}" fill="#5a1430"${ol(4)}/><rect x="0" y="0" width="360" height="56" fill="#e0b84a"${ol(4)}/>` + [0, 1, 2, 3, 4, 5, 6].map(i => `<circle cx="${i * 60}" cy="56" r="10" fill="#e0b84a"${ol(3)}/>`).join('') +
+    `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#b98a3a"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/><path d="M130 ${FL - 40}L110 680H250L230 ${FL - 40}Z" fill="#c0392b"${ol(3)}/>`,
+  desert: () => sky9('#ffb46b', '#ffe3a3') + `<circle cx="260" cy="150" r="46" fill="#fff3b0"${ol(4)}/>` +
+    `<path d="M-20 ${FL - 90}Q80 ${FL - 180} 190 ${FL - 100}T380 ${FL - 120}V${FL}H-20Z" fill="#f0c36d"${ol(4)}/><path d="M-20 ${FL - 40}Q120 ${FL - 120} 260 ${FL - 50}T380 ${FL - 60}V680H-20Z" fill="#e0a84a"${ol(4)}/>` +
+    `<path d="M300 ${FL - 70}V${FL - 160}M300 ${FL - 130}H284V${FL - 150}M300 ${FL - 112}H316V${FL - 140}" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round" fill="none"/>`,
+  sea: () => sky9('#7cc8ff', '#d9f2ff') + `<circle cx="80" cy="110" r="30" fill="#ffd60a"${ol(4)}/>` + cloud9(180, 100, 1.2, 70) +
+    `<rect x="0" y="${FL - 220}" width="360" height="${260}" fill="#2a8fd6"/><path d="M0 ${FL - 220}H360" stroke="${OL}" stroke-width="4"/>` +
+    [0, 1, 2].map(i => `<path d="M-60 ${FL - 170 + i * 60}q30 -14 60 0t60 0t60 0t60 0t60 0t60 0t60 0" fill="none" stroke="#bfe6ff" stroke-width="4"><animateTransform attributeName="transform" type="translate" values="0 0;-60 0" dur="${3 + i}s" repeatCount="indefinite"/></path>`).join('') +
+    `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#f0d590"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>`,
+  moon: () => `<rect x="0" y="0" width="360" height="${FL}" fill="#0b0b1a"/>` + Array.from({length: 30}, (_, i) => `<circle cx="${(i * 89) % 352 + 4}" cy="${(i * 47) % 420 + 10}" r="${i % 3 ? 1.4 : 2.4}" fill="#fff"/>`).join('') +
+    `<circle cx="270" cy="130" r="44" fill="#3a7bd5"${ol(4)}/><path d="M250 118q14 -12 26 4q-10 16 -26 4zM276 150q10 -6 16 4q-8 6 -16 -4z" fill="#2ecc71"/>` +
+    `<path d="M-10 ${FL - 70}Q180 ${FL - 110} 370 ${FL - 70}V680H-10Z" fill="#a0a0a8"${ol(4)}/><ellipse cx="90" cy="${FL - 20}" rx="34" ry="9" fill="#85858e"/><ellipse cx="270" cy="${FL + 10}" rx="44" ry="11" fill="#85858e"/>`
+};
+
+/* --- props on the portrait stage: drawn by the old stage code, moved and scaled around their anchor --- */
+function prop9(p, Sp) {
+  const f = PR[p.p]; if (!f) return '';
+  const ax = p.x ?? PX9[p.p] ?? 160, ay = p.y ?? PY9[p.p] ?? 186;
+  const X = 180 + (ax - 160) * 1.06, Y = FL - (186 - ay) * Sp * .82;
+  const sc = p.p === 'crowd' ? Sp * .6 : ['boom', 'zzz', 'sweat', 'hearts'].includes(p.p) ? Sp * .8 : Sp;
+  if (p.p === 'crowd') return `<g transform="translate(180 ${FL + 26}) scale(${sc.toFixed(3)}) translate(-160 -186)">${f(p)}</g>`;
+  const P = (x, y) => [(180 + (x - 160) * 1.06).toFixed(1), (FL - (186 - y) * Sp * .82).toFixed(1)];
+  if (p.p === 'stone') { const {x1 = 90, y1 = 110, x2 = 250, y2 = 70, d = 0} = p, a = P(x1, y1), b = P(x2, y2); return `<circle r="11" fill="#9a9a9a" stroke="${OL}" stroke-width="3"><animateMotion dur=".9s" begin="${d}s" fill="freeze" path="M${a[0]} ${a[1]}Q${((+a[0] + +b[0]) / 2).toFixed(1)} ${(Math.min(+a[1], +b[1]) - 120).toFixed(1)} ${b[0]} ${b[1]}"/></circle>`; }
+  if (p.p === 'arrow') { const a = P(p.x1, p.y1), b = P(p.x2, p.y2); return `<g style="--s:1">${arr(+a[0], +a[1], +b[0], +b[1], p.c || 'sy')}</g>`; }
+  if (p.p === 'sign' || p.p === 'label') return pill9(p.t || '', X, Math.max(150, Math.min(330, 120 + ay * 1.6)), p.c, p.p === 'label');
+  return `<g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) scale(${sc.toFixed(3)}) translate(${-ax} ${-ay})">${f(p)}</g>`;
+}
+// a tilted tag with a thick outline (pops in)
+function pill9(t, x, y, c, big) {
+  const fs = big ? 22 : 19, w = Math.min(330, String(t).length * fs * .58 + 36), h = fs + 22;
+  x = Math.min(354 - w / 2, Math.max(6 + w / 2, x));
+  const bg = c && c !== '#fff' ? c : '#2b59c3', fg = c && c !== '#fff' && /^#(f|e|d)/i.test(c) ? '#111' : '#fff';
+  return `<g class="ap" style="--d:.25s"><g transform="rotate(-4 ${x} ${y})"><rect x="${x - w / 2}" y="${y - h / 2 + 4}" width="${w}" height="${h}" rx="${h / 2 - 4}" fill="#0005"/><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2 - 4}" fill="${bg}"${ol(3.4)}/><text x="${x}" y="${y + fs * .36}" style="font:900 ${fs}px Rubik,system-ui,sans-serif;fill:${fg};text-anchor:middle"${rtl(t)}>${esc(iso(t))}</text></g></g>`;
+}
+
+/* --- the whole scene --- */
+function scene9(sc) {
+  let c = sc.c;
+  const k = sc.k ? `<span class="pill">${bdi(sc.k)}</span>` : '';
+  if (!c) return text9(sc, k);
+  const core = (c.p || []).some(p => PANEL_PROPS.has(p.p) && p.p !== 'arrow');
+  const panelP = core ? (c.p || []).filter(p => PANEL_PROPS.has(p.p) || p.p === 'label') : [];
+  const tagP = (c.p || []).filter(p => !panelP.includes(p) && (p.p === 'sign' || p.p === 'label') && p.t);
+  const worldP = (c.p || []).filter(p => !panelP.includes(p) && !tagP.includes(p));
+  const tags = tagP.map((p, i) => { const bg = p.c && p.c !== '#fff' ? p.c : ['#ffd60a', '#ff7ad9', '#5cf06b'][i % 3]; return `<span class="pill t2" style="--bg:${bg};--fg:${/^#(f|e|d|c)/i.test(bg) ? '#111' : '#fff'};--r:${i % 2 ? 3 : -2}deg;animation-delay:${(.3 + i * .25).toFixed(2)}s">${bdi(p.t)}</span>`; }).join('');
+  const talk = (c.a || []).some(o => o.say || o.th), hasPanel = panelP.length > 0, A0 = hasPanel ? (talk ? 1 : 1.08) : 1.4;
+  if (hasPanel && !(c.a || []).length) c = {...c, a: [{w: 'host', x: 235, do: 'point', f: 1}]};
+  const n = (c.a || []).length, S = A0 * (n > 2 ? .72 : n > 1 ? .88 : 1);
+  const xs = place9((c.a || []).map(o => o.x ?? 160), S * 50), Sp = S * 1.6;
+  // the camera: a slow push-in on whoever speaks, a punch-in on a big reaction (gentle when others share the frame)
+  const EMO = ['shock', 'angry', 'cry', 'fall', 'facepalm', 'cheer'], A = c.a || [];
+  const ei = A.findIndex(o => EMO.includes(o.do));
+  let mi = A.findIndex(o => o.say || o.th); if (mi < 0) mi = ei >= 0 ? ei : A.findIndex(o => ['talk', 'point', 'laugh', 'think'].includes(o.do)); if (mi < 0) mi = 0;
+  const ci = ei >= 0 ? ei : mi, cam = hasPanel ? ' kb2' : ei < 0 ? '' : n === 1 ? ' punch' : ' punch2'; // under a panel the camera stays almost still
+  const acts = A.map((o, i) => avatarAt(o, i, S, xs[i]));
+  const near = x => acts.reduce((b, a) => !b || Math.abs(a.X - x) < Math.abs(b.X - x) ? a : b, null);
+  const main = acts[mi], foc = acts[ci];
+  const fx = foc ? foc.X : 180, fy = foc ? foc.headY : 380;
+  // bubbles stay on screen at the camera's closest point (a 20:9 phone shows x 36..324)
+  const cuts = !hasPanel && acts.length > 0; // jump cuts between close-ups and the wide shot (layout9 picks the shots)
+  const z = {' punch': 1.24, ' punch2': 1.12, ' kb2': 1.03}[cam] || (cuts ? 1.3 : 1.08), blo = fx + (42 - fx) / z, bhi = fx + (318 - fx) / z;
+  acts.forEach(a => { a.bubble = a.say ? bubble9(a.X, a.top - 8, a.say, a.think, a.d, 48 * a.s, blo, bhi, talk9(acts, blo, bhi).get(a)) : ''; });
+  const prop = p => {
+    // effects that belong to a character (sleep, sweat, love, a bang) float by that character's head
+    if (['zzz', 'sweat', 'hearts'].includes(p.p) && acts.length) {
+      const a = near(180 + ((p.x ?? PX9[p.p] ?? 160) - 160) * 1.06), sc = a.s * 1.5, dx = p.p === 'zzz' ? 44 : p.p === 'sweat' ? 30 : 0;
+      const ax = p.x ?? PX9[p.p] ?? 160, ay = p.y ?? PY9[p.p] ?? 186;
+      const ex = a.X > 220 ? a.X - dx * a.s : a.X + dx * a.s; // toward the middle, so it stays on screen
+      return `<g transform="translate(${Math.max(56, Math.min(304, ex)).toFixed(1)} ${(a.headY - 40 * a.s).toFixed(1)}) scale(${sc.toFixed(3)}) translate(${-ax} ${-ay})">${PR[p.p](p)}</g>`;
+    }
+    return prop9(p, Sp);
+  };
+  const bg = (BG9[c.bg] || BG9.class)(c.bt);
+  const o = `${fx.toFixed(0)} ${fy.toFixed(0)}`;
+  const world = `<div class="camw${cam}" data-o="${o}"><svg class="w9" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice">${bg}` +
+    `<g class="wp">${worldP.map(prop).join('')}</g>${acts.map(a => a.svg).join('')}<g class="wp">${(c.pf || []).map(prop).join('')}</g></svg></div>`;
+  const bubbles = acts.some(a => a.bubble) ? `<div class="camw bbw${cam}" data-o="${o}"><svg class="w9 bb" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice">${acts.map(a => a.bubble).join('')}</svg></div>` : '';
+  const onlyBoard = panelP.length === 1 && panelP[0].p === 'board';
+  const panel = hasPanel ? `<div class="pnl${onlyBoard ? ' brd' : ''}"><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid meet"><g class="pc">${panelP.map(p => PR[p.p](p)).join('')}</g></svg></div>` : '';
+  const head = sc.big ? `<h3 class="hl${String(sc.big).length > 22 ? ' sm' : ''}">${bdi(sc.big)}</h3>` : '';
+  const cy = main ? FL - 92 * main.s : 470;
+  const ac = cuts ? ` data-cut data-cam="${cam.trim()}" data-mi="${mi}" data-ci="${ci}" data-ac="${acts.map(a => `${a.X.toFixed(0)},${a.headY.toFixed(0)},${a.top.toFixed(0)},${(a.headY + 48 * a.s).toFixed(0)}`).join(';')}"` : '';
+  return `<div class="pv s9${talk && hasPanel ? ' talk' : ''}" data-cy="${cy.toFixed(0)}"${ac} aria-hidden="true">${world}<div class="pvtop">${k}${tags}${head}${panel}</div>${bubbles}</div>`;
+}
+// text scenes: a sunburst card with the content in the middle
+const SUN9 = {year: ['#8b5cf6', '#6d28d9'], num: ['#22c55e', '#15803d'], vs: ['#fb923c', '#ea580c'], list: ['#38bdf8', '#0369a1'], play: ['#8b5cf6', '#6d28d9'], big: ['#ec4899', '#be185d'], vis: ['#22c55e', '#15803d']};
+function text9(sc, k) {
+  const [s1, s2] = SUN9[sc.t] || (sc.v ? SUN9.vis : SUN9.big);
+  const sun = `<div class="sun9" style="--s1:${s1};--s2:${s2}"><i></i></div>`;
+  let m;
+  switch (sc.t) {
+    case 'year': m = `<div class="box9"><small>${sc.k ? bdi(sc.k) : 'השנה'}</small><b class="year">${bdi(sc.from)}</b></div>`; k = ''; break;
+    case 'num': m = `<div class="box9"><small>${sc.k ? bdi(sc.k) : '&nbsp;'}</small><b class="num${String(sc.big).length > 12 ? ' long' : ''}">${bdi(sc.big)}</b></div>`; k = ''; break;
+    case 'vs': m = `<div class="vs9"><div>${bdi(sc.a)}</div><i>VS</i><div>${bdi(sc.b)}</div></div>`; break;
+    case 'list': m = `<ol class="rows9">${sc.items.map((x, i) => `<li style="--d:${(i * .55).toFixed(2)}s"><b>${i + 1}</b><span>${bdi(x)}</span></li>`).join('')}</ol>`; break;
+    case 'play': return `${sun}<div class="pv t9">${k}${playHTML(sc)}${sc.big ? `<h3 class="hl sm">${bdi(sc.big)}</h3>` : ''}</div>`;
+    default: {
+      const s = String(sc.big ?? ''), he = heFirst(s), ch = [];
+      s.split(' ').forEach(w => { const lat = !/[\u0590-\u05FF]/.test(w); if (he && lat && ch.length && ch[ch.length - 1].lat) ch[ch.length - 1].w += ' ' + w; else ch.push({w, lat}); });
+      m = s ? `<h3 class="big9"${he ? '' : ' dir="ltr"'}>${ch.map((c, i) => `<span style="--i:${i}"${he ? (c.lat && /[A-Za-z0-9\u0370-\u03FF]/.test(c.w) ? ' dir="ltr"' : '') : (c.lat ? '' : ' dir="rtl"')}>${esc(c.w)}</span>`).join(' ')}</h3>` : '';
+    }
+  }
+  const pic = sc.v && VIS[sc.v[0]] ? `<div class="pnl vis9"><svg viewBox="0 0 320 200">${VIS[sc.v[0]](sc.v[1] || {})}</svg></div>` : '';
+  return `${sun}<div class="pv t9">${k}${pic}${m}</div>`;
+}
+// panels show their content as big as it fits: measure it once drawn and zoom the panel onto it
+function layout9(root, cap) {
+  fitPanels(root);
+  const pv = root.querySelector('.pv'), w = root.querySelector('.w9');
+  if (!pv || !w || !w.getScreenCTM) return;
+  const m = w.getScreenCTM(); if (!m) return;
+  const toU = py => (py - m.f) / m.d, toPx = u => m.f + u * m.d;
+  const pr = pv.getBoundingClientRect(), zs = pr.width / (pv.offsetWidth || pr.width) || 1;
+  pv.querySelectorAll('.camw').forEach(e => { const [x, y] = e.dataset.o.split(' ').map(Number); e.style.transformOrigin = `${((m.e + x * m.a - pr.left) / zs).toFixed(1)}px ${((m.f + y * m.d - pr.top) / zs).toFixed(1)}px`; });
+  const pnl = pv.querySelector('.pvtop'), bb = pv.querySelector('.bb');
+  if (bb && pnl && pnl.children.length) {
+    bb.classList.add('measure');
+    const psvg = pnl.querySelector('.pnl svg');
+    bb.querySelectorAll('[data-b]').forEach(g => {
+      let b; try { b = g.getBBox(); } catch (e) { return; }
+      let lim = toU(pnl.getBoundingClientRect().bottom) + 10;
+      // a bubble pushed down onto its speaker's face: make the panel shorter instead (down to a small panel)
+      const over = lim + b.height - (+g.dataset.ht - 4);
+      if (over > 0 && psvg) { const ph = parseFloat(getComputedStyle(psvg).height) || 1, zs = psvg.getBoundingClientRect().height / ph || 1, cut = Math.min(over * m.d / zs, ph - 160); if (cut > 0) { psvg.style.maxHeight = ph - cut + 'px'; lim = toU(pnl.getBoundingClientRect().bottom) + 10; } }
+      const hx = +g.dataset.hx, hw = +g.dataset.hw, ht = +g.dataset.ht;
+      if (lim + b.height > ht - 4) {
+        // still no room above the head: the bubble goes beside the head (on the roomier side), without its tail
+        const left = hx - hw - 6 - 36, right = 324 - (hx + hw + 6), side = right >= left ? 1 : -1;
+        const nx = side > 0 ? Math.min(324 - b.width, hx + hw + 6) : Math.max(36, hx - hw - 6 - b.width);
+        g.querySelectorAll('[data-tail]').forEach(e => e.style.display = 'none');
+        g.setAttribute('transform', `translate(${(nx - b.x).toFixed(1)} ${(Math.max(lim, ht + 10) - b.y).toFixed(1)})`);
+      } else if (b.y < lim) g.setAttribute('transform', `translate(0 ${(lim - b.y).toFixed(1)})`);
+    });
+    bb.classList.remove('measure');
+  }
+  if (bb) sep9(bb, pnl ? toU(pnl.getBoundingClientRect().bottom) + 10 : 96);
+  if (cap) {
+    const card = cap.closest('.card'), r = card.getBoundingClientRect(), h = r.height / (card.offsetHeight || r.height) || 1;
+    if (pv.dataset.cy) { cap.style.top = Math.max(.6 * r.height, Math.min(.8 * r.height, toPx(+pv.dataset.cy) - r.top)) / h + 'px'; cap.style.translate = '0 -50%'; }
+    else { cap.style.top = ''; cap.style.translate = ''; }
+  }
+  shots9(pv, m, pr, zs, cap);
+}
+/* bubbles that still collide after placing (two speakers, little room): the lower one moves down below the other while it
+   still clears its speaker's head; else the upper one moves up; else the lower one slides sideways */
+function sep9(bb, lim) {
+  const G = [...bb.querySelectorAll('[data-b]')]; if (G.length < 2) return;
+  bb.classList.add('measure');
+  const box = g => { const b = g.getBBox(), t = g.transform.baseVal.consolidate(), dx = t ? t.matrix.e : 0, dy = t ? t.matrix.f : 0; return {g, dx, dy, x0: b.x + dx, y0: b.y + dy, x1: b.x + b.width + dx, y1: b.y + b.height + dy}; };
+  const put = (o, dx, dy) => o.g.setAttribute('transform', `translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
+  for (let pass = 0; pass < 6; pass++) {
+    const B = G.map(box).sort((p, q) => p.y0 - q.y0);
+    let hit = null;
+    for (let i = 0; i < B.length && !hit; i++) for (let j = i + 1; j < B.length; j++) {
+      const a = B[i], c = B[j];
+      if (Math.min(a.x1, c.x1) - Math.max(a.x0, c.x0) > 2 && Math.min(a.y1, c.y1) - Math.max(a.y0, c.y0) > 2) { hit = [a, c]; break; }
+    }
+    if (!hit) break;
+    const [a, c] = hit, down = a.y1 + 6 - c.y0, up = a.y1 - c.y0 + 6;
+    if (c.y1 + down <= +c.g.dataset.ht - 4) put(c, c.dx, c.dy + down);
+    else if (a.y0 - up >= lim) put(a, a.dx, a.dy - up);
+    else {
+      const right = (c.x0 + c.x1) / 2 >= (a.x0 + a.x1) / 2, w = c.x1 - c.x0;
+      const nx = right ? Math.min(324 - w, a.x1 + 6) : Math.max(36, a.x0 - 6 - w);
+      put(c, c.dx + nx - c.x0, c.dy);
+      if (pass > 3) break;
+    }
+  }
+  bb.classList.remove('measure');
+}
+/* the shots a scene's jump cuts move between: a close-up on each character (pulled a little toward the middle) and the
+   wide shot. A close-up is kept only if every speech bubble and the character's head stay in view; else a looser one. */
+function shots9(pv, m, pr, zs, cap) {
+  pv._shots = null; pv.dataset.n = 0;
+  if (!pv.hasAttribute('data-cut') || !m.a || !m.d) return;
+  const A = (pv.dataset.ac || '').split(';').filter(Boolean).map(t => t.split(',').map(Number));
+  if (!A.length) return;
+  const toUx = px => (px - m.e) / m.a, toU = py => (py - m.f) / m.d;
+  const top = pv.querySelector('.pvtop'), tb = top ? top.getBoundingClientRect().bottom : pr.top + pr.height * .14;
+  const V = [toUx(pr.left) + 4, toU(tb) + 4, toUx(pr.right) - 4, toU(pr.bottom - pr.height * .04)];
+  // the top of a two-line caption: a close-up keeps the face above it
+  let capU = 1e9;
+  if (cap && cap.style.top) { const cr = cap.getBoundingClientRect(); if (cr.height) capU = toU(cr.top + cr.height / 2 - 42 * zs); }
+  const bb = pv.querySelector('.bb'), boxes = [];
+  if (bb) {
+    bb.classList.add('measure');
+    bb.querySelectorAll('[data-b]').forEach(g => {
+      let b; try { b = g.getBBox(); } catch (e) { return; }
+      const t = g.transform && g.transform.baseVal && g.transform.baseVal.consolidate(), dx = t ? t.matrix.e : 0, dy = t ? t.matrix.f : 0;
+      boxes.push([b.x + dx, b.y + dy, b.x + dx + b.width, b.y + dy + b.height]);
+    });
+    bb.classList.remove('measure');
+  }
+  const px = (x, y) => `${((m.e + x * m.a - pr.left) / zs).toFixed(1)}px ${((m.f + y * m.d - pr.top) / zs).toFixed(1)}px`;
+  const fits = (ox, oy, z, a) => {
+    const X = x => ox + (x - ox) * z, Y = y => oy + (y - oy) * z;
+    if (boxes.some(b => X(b[0]) < V[0] || X(b[2]) > V[2] || Y(b[1]) < V[1] || Y(b[3]) > V[3])) return false;
+    return Y(a[2]) > V[1] - 26 && X(a[0]) > V[0] + 30 && X(a[0]) < V[2] - 30 && Y(a[3]) < capU; // the face stays in the frame, above the caption
+  };
+  // a close-up of character a, zoomed z times: the chin stays where it was (just above the caption), the face grows
+  // upward and moves part of the way toward the middle
+  const close = (a, want, pull = .4) => {
+    for (let z = want; z >= 1.1; z -= .06) {
+      const tx = a[0] + (180 - a[0]) * pull, ty = a[3] - (a[3] - a[1]) * z, ox = (a[0] * z - tx) / (z - 1), oy = (a[1] * z - ty) / (z - 1);
+      if (fits(ox, oy, z, a)) return {o: px(ox, oy), z: +z.toFixed(2)};
+    }
+    return null;
+  };
+  const [wx, wy] = (pv.querySelector('.camw')?.dataset.o || '180 380').split(' ').map(Number), wide = {o: px(wx, wy), z: 1};
+  const mi = Math.min(A.length - 1, +pv.dataset.mi || 0), ci = Math.min(A.length - 1, +pv.dataset.ci || 0);
+  // close-ups in turn (the speaker first, then the others), each followed by the wide shot; a looser shot of the
+  // speaker when there is only one close-up
+  const order = [mi, ...A.map((_, i) => i).filter(i => i !== mi)], ups = order.map(i => close(A[i], 1.28)).filter(Boolean);
+  if (ups.length < 2) { const loose = close(A[mi], 1.16, .12); if (loose && (!ups[0] || loose.o !== ups[0].o)) ups.push(loose); }
+  let S = ups.flatMap(u => [u, wide]);
+  // a scene that opens with a punch-in on someone's reaction cuts back to the wide shot first
+  if (pv.dataset.cam && S.length > 1) { const k = S.indexOf(wide); if (k > 0) S = [...S.slice(k), ...S.slice(0, k)]; }
+  if (S.filter(s => s !== wide).length) pv._shots = S;
+}
+function fitPanels(root) {
+  root.querySelectorAll('.pnl svg').forEach(svg => {
+    const g = svg.querySelector('.pc') || svg;
+    svg.classList.add('measure');
+    let b; try { b = g.getBBox(); } catch (e) { b = null; }
+    svg.classList.remove('measure');
+    if (!b || !b.width || !b.height) return;
+    const pad = Math.max(6, Math.min(b.width, b.height) * .06);
+    let x = b.x - pad, y = b.y - pad, w = b.width + pad * 2, h = b.height + pad * 2;
+    if (w / h > 3.2) { const nh = w / 3.2; y -= (nh - h) / 2; h = nh; }      // very flat content: keep some height
+    if (h / w > 1.15) { const nw = h / 1.15; x -= (nw - w) / 2; w = nw; }    // very tall content: keep some width
+    svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  });
+}
+
 /* ---------- interactive scenes: scene {t:'play', w: widget, o: {start values}} ----------
    Sliders change a live graph. Touching a slider pauses the clip so you can play with it. */
 const fx = n => { const r = Math.round(n * 100) / 100; return (Object.is(r, -0) ? 0 : r).toString(); };
@@ -753,12 +1309,12 @@ const ICON = {
 };
 const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${p}</svg>`;
 
-/* ---------- voice: the recorded narrator first (audio/), then the Claude voice, then the phone's Hebrew voice, else captions ----------
+/* ---------- voice: the recorded narrator first (voice/), then the Claude voice, then the phone's Hebrew voice, else captions ----------
    ONE KEY: the setting 'narration' (galgelet:narration) = auto | phone | captions. auto = recorded voice whenever the clip has it.
    The recordings and their scene timings come from data/audio.js (made by galgelet-tts/record.py). A clip whose text changed after
    it was recorded (hash mismatch) is not played with the old recording: it falls back to the next voice. */
 let tts = null, ttsOff = false, voice = null, webBroken = false, webFails = 0;
-const AUDIO_DIR = 'audio/', AUD = window.GALGELET_AUDIO || {};
+const AUDIO_DIR = 'voice/', AUD = window.GALGELET_AUDIO || {};
 let narr = store.get('narration', 'auto');
 const audBad = new Set(), hashMemo = new Map();
 // 32-bit FNV-1a over UTF-16 code units (same as record.py)
@@ -832,8 +1388,10 @@ const blobs = new Map();
 async function audioUrl(file) {
   if (blobs.has(file)) return blobs.get(file);
   const a = AUD[file.split('.')[0]], ver = a ? (/\.q\./.test(file) ? a.qh : a.h) : '1'; // a new recording gets a new address (no stale cache)
-  const r = await fetch(AUDIO_DIR + file + '?v=' + ver);
-  if (!r.ok) throw new Error(file + ' ' + r.status);
+  let r = await fetch(AUDIO_DIR + file + '?v=' + ver).catch(() => null);
+  // app 2.0 has no recordings inside it: play them from the website
+  if ((!r || !r.ok) && location.hostname === 'appassets.androidplatform.net') r = await fetch('https://sobbleme.github.io/galgelet/' + AUDIO_DIR + file + '?v=' + ver).catch(() => null);
+  if (!r || !r.ok) throw new Error(file + ' ' + (r ? r.status : 'offline'));
   const u = URL.createObjectURL(new Blob([await r.arrayBuffer()], {type: 'audio/mpeg'}));
   blobs.set(file, u);
   if (blobs.size > 8) { const [k, x] = blobs.entries().next().value; if (x !== auSrc) { URL.revokeObjectURL(x); blobs.delete(k); } }
@@ -959,7 +1517,8 @@ function cardHTML(v) {
   return `<section class="card" data-id="${esc(v.id)}" style="--c:${s.c}" aria-label="${esc(v.title)}">
     <div class="deco"><i></i><i></i></div>
     <div class="bars">${v.s.map(() => '<i><b></b></i>').join('')}</div>
-    <div class="stage"></div>
+    <div class="hud"><div><small>סצנה</small><b class="hs">1/${v.s.length}</b></div><div><small>הבנה</small><b class="hp">0%</b></div></div>
+    <div class="stage p9"></div>
     <div class="cap" aria-live="polite"></div>
     <div class="pz">${svg(ICON.play)}</div>
     <div class="meta"><b>${s.n} · ${esc(v.topic)}${v.pt ? ` · חלק ${v.pt[0]} מתוך ${v.pt[1]}` : ''}</b><h2>${esc(v.title)}</h2></div>
@@ -1010,18 +1569,24 @@ function sceneHTML(sc) {
 const est = sc => Math.max(2800, sc.say.length * 75 / rate);
 // how long scene i lasts: the recording's real length when the recorded voice plays, else an estimate from the text
 function sceneMs(i) { const A = engine() === 'audio' && audFor(vid); return A ? Math.max(600, ((A.c[i + 1] ?? A.d) - A.c[i]) * 1000 / rate) : est(vid.s[i]); }
-/* ---------- sound: chill background music + soft effects, all made live with WebAudio (no files, works offline) ----------
-   music styles: lofi (beat + warm keys + vinyl crackle) · rain (rain + soft pad) · calm (pad + bells) · off
-   It stays far under the narration, and a little louder when there is no voice (captions only). */
-const MUSIC = {lofi: 'לו־פיי רגוע', rain: 'גשם ופסנתר', calm: 'אווירה שקטה', off: 'בלי מוזיקה'};
-const MUSIC_ORDER = ['lofi', 'rain', 'calm', 'off'];
+/* ---------- sound: background music + soft effects ----------
+   The music is real recorded tracks (audio/music/*.ogg, made by galgelet-tts/music/make_music.py: mastered for phone
+   speakers, seamless loops). They play through WebAudio, quietly under the narration and louder with captions only, and
+   carry on where they stopped from clip to clip. If a track cannot be played (offline before it was ever loaded, a very
+   old phone), the small live synth below plays instead. */
+const MUSIC = {lofi: 'לו־פיי רגוע', upbeat: 'קליל ושמח', piano: 'פסנתר שקט', rain: 'גשם ופסנתר', off: 'בלי מוזיקה'};
+const MUSIC_ORDER = ['lofi', 'upbeat', 'piano', 'rain', 'off'];
+const MUSIC_DIR = 'audio/music/', MUSIC_V = '2';
 let musicStyle = store.get('musicStyle', store.get('music', true) === false ? 'off' : 'lofi');
+if (musicStyle === 'calm') musicStyle = 'piano';
 if (!MUSIC[musicStyle]) musicStyle = 'lofi';
 let musicOn = musicStyle !== 'off', sfxOn = store.get('sfx', true), AC = null, mus = null, NOISE = null;
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+let BUS = null, METER = null;
 function ac() {
   AC = AC || new (window.AudioContext || window.webkitAudioContext)();
   if (AC.state === 'suspended') AC.resume().catch(() => {});
+  if (!BUS) { BUS = AC.createGain(); METER = AC.createAnalyser(); METER.fftSize = 2048; BUS.connect(METER); BUS.connect(AC.destination); }
   if (!NOISE) {
     NOISE = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
     const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -1085,35 +1650,79 @@ const STYLES = {
     },
     bed: null}
 };
-function musicLevel() { return engine() === 'timer' ? .32 : .16; }
+// under a voice ≈ 13 dB below it; with captions only it is the main sound
+function musicLevel() { return engine() === 'timer' ? .55 : .22; }
+const SYNTH_FOR = {lofi: 'lofi', upbeat: 'lofi', piano: 'calm', rain: 'rain'};
+const tracks = {}, trackBad = {}, trackPos = {};
+// fetch + decode a track once (Ogg Opus; MP3 for browsers without Opus)
+function loadTrack(name) {
+  if (tracks[name]) return tracks[name];
+  tracks[name] = (async () => {
+    for (const ext of ['ogg', 'mp3']) {
+      try {
+        const r = await fetch(MUSIC_DIR + name + '.' + ext + '?v=' + MUSIC_V);
+        if (!r.ok) continue;
+        const ab = await r.arrayBuffer();
+        return await new Promise((ok, no) => { const p = ac().decodeAudioData(ab, ok, no); if (p && p.catch) p.catch(no); });
+      } catch (e) {}
+    }
+    throw new Error('music ' + name);
+  })();
+  tracks[name].catch(() => { delete tracks[name]; trackBad[name] = Date.now(); });
+  return tracks[name];
+}
+function synthInto(m) {
+  const S = STYLES[SYNTH_FOR[m.style]] || STYLES.lofi, s16 = 60 / S.bpm / 4, lp = AC.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = S === STYLES.lofi ? 2400 : 3200; lp.connect(m.out);
+  m.stopBed = S.bed ? bed(lp, S.bed) : null;
+  let n = 0, next = AC.currentTime + .1;
+  const tick = () => { while (next < AC.currentTime + .35) { S.step(lp, n++, next, s16); next += s16; } };
+  tick(); m.iv = setInterval(tick, 90);
+  m.out.gain.linearRampToValueAtTime(musicLevel() * .9, AC.currentTime + 2.5);
+}
 function musicStart() {
   if (!musicOn || mus || view !== 'feed' || muted) return;
   try {
     ac();
-    const S = STYLES[musicStyle] || STYLES.lofi, s16 = 60 / S.bpm / 4;
-    const out = AC.createGain(), lp = AC.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = musicStyle === 'lofi' ? 2400 : 3200;
-    out.gain.setValueAtTime(0, AC.currentTime); out.gain.linearRampToValueAtTime(musicLevel(), AC.currentTime + 2.5);
-    lp.connect(out); out.connect(AC.destination);
-    const stopBed = S.bed ? bed(lp, S.bed) : null;
-    let n = 0, next = AC.currentTime + .1;
-    const tick = () => { while (next < AC.currentTime + .35) { S.step(lp, n++, next, s16); next += s16; } };
-    tick();
-    mus = {out, iv: setInterval(tick, 90), stopBed};
+    const out = AC.createGain(), m = {out, style: musicStyle};
+    out.gain.setValueAtTime(0, AC.currentTime); out.connect(BUS);
+    mus = m;
+    const recent = trackBad[m.style] && Date.now() - trackBad[m.style] < 60000;
+    (recent ? Promise.reject() : loadTrack(m.style)).then(b => {
+      if (mus !== m) return;
+      const src = AC.createBufferSource(); src.buffer = b; src.loop = true; src.connect(out);
+      // carry on where this track stopped last time (a fresh start begins at a random bar after the intro)
+      const pos = trackPos[m.style] ?? (b.duration > 40 ? (8 + Math.floor(Math.random() * 4) * 8) * b.duration / 32 % b.duration : 0);
+      const t = AC.currentTime + .05;
+      src.start(t, pos % b.duration); m.src = src; m.t0 = t - pos; m.dur = b.duration;
+      out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(musicLevel(), t + 1.6);
+    }).catch(() => { if (mus === m) synthInto(m); });
   } catch (e) {}
 }
 function musicStop() {
   if (!mus) return;
-  const {out, iv, stopBed} = mus; mus = null; clearInterval(iv);
-  try { out.gain.cancelScheduledValues(AC.currentTime); out.gain.setTargetAtTime(0, AC.currentTime, .3); setTimeout(() => { stopBed && stopBed(); out.disconnect(); }, 1500); } catch (e) {}
+  const m = mus; mus = null; clearInterval(m.iv);
+  try {
+    if (m.src && m.dur) trackPos[m.style] = (AC.currentTime - m.t0) % m.dur;
+    m.out.gain.cancelScheduledValues(AC.currentTime); m.out.gain.setTargetAtTime(0, AC.currentTime, .25);
+    setTimeout(() => { try { m.src && m.src.stop(); } catch (e) {} m.stopBed && m.stopBed(); m.out.disconnect(); }, 1400);
+  } catch (e) {}
 }
 function musicLevelFix() { if (mus) try { mus.out.gain.setTargetAtTime(musicLevel(), AC.currentTime, .5); } catch (e) {} }
+// phones only allow sound after a touch: wake the audio engine on the first one (and get the track ready)
+function unlockAudio() {
+  try {
+    ac();
+    if (AC.state === 'running') { ['pointerdown', 'touchend', 'keydown'].forEach(k => removeEventListener(k, unlockAudio, true)); if (musicOn) loadTrack(musicStyle).catch(() => {}); }
+  } catch (e) {}
+}
+['pointerdown', 'touchend', 'keydown'].forEach(k => addEventListener(k, unlockAudio, true));
 // soft effects: whoosh between scenes, pop for big text, ding / buzz in the quiz, sparkle for XP, pop for a like
 function sfx(kind) {
   if (!sfxOn || muted) return;
   try {
     ac();
-    const t = AC.currentTime + .01, g = AC.createGain(); g.gain.value = .5; g.connect(AC.destination);
+    const t = AC.currentTime + .01, g = AC.createGain(); g.gain.value = .5; g.connect(BUS);
     if (kind === 'whoosh') { const n = noise(g, t, .38, 'bandpass', 500, 1.2, .14, .16); n.f.frequency.exponentialRampToValueAtTime(3200, t + .32); }
     else if (kind === 'pop') tone(g, 900, t, .12, .003, .09, 'sine', 380);
     else if (kind === 'like') { tone(g, 620, t, .14, .003, .1, 'sine', 1100); tone(g, 1240, t + .05, .06, .003, .12, 'sine'); }
@@ -1140,30 +1749,56 @@ function play(card) {
 }
 /* captions: a few words at a time, the key word highlighted (short-form video style) */
 let capT = 0;
-function capRun(cap, text, ms) {
+function capRun(cap, text, ms, times) {
   clearInterval(capT);
-  const ws = String(text).split(/\s+/).filter(Boolean), ch = [], card = cap.closest('.card');
-  for (let i = 0; i < ws.length; i += 5) ch.push(ws.slice(i, i + 5));
+  const ws = String(text).split(/\s+/).filter(Boolean), card = cap.closest('.card');
   const len = w => w.replace(/[^\u0590-\u05FFA-Za-z0-9]/g, '').length;
-  let n = 0;
-  const show = () => {
-    if (!card.isConnected || card.classList.contains('quizzing') || n >= ch.length) return clearInterval(capT);
-    if (card.classList.contains('paused')) return;
-    const w = ch[n++]; let hi = 0;
+  // chunks of 1-3 words (about 13 letters at most), ending at punctuation where possible
+  const ch = []; let c = [], letters = 0;
+  ws.forEach((w, i) => {
+    c.push(i); letters += len(w);
+    const nx = ws[i + 1] ? len(ws[i + 1]) : 0;
+    if (c.length >= 3 || letters >= 11 || letters + nx > 12 || /[.!?]["”׳']?$/.test(w) || (/[,:;]$/.test(w) && letters >= 5)) { ch.push(c); c = []; letters = 0; }
+  });
+  if (c.length) { const pl = ch.length && ws[ch[ch.length - 1].slice(-1)[0]]; if (pl && !/[.!?]["”׳']?$/.test(pl) && c.length === 1 && len(ws[c[0]]) <= 3 && ch[ch.length - 1].length < 3) ch[ch.length - 1].push(c[0]); else ch.push(c); }
+  // when each chunk starts: the recording's real word times when there are any, else spread over the scene by length
+  const total = ws.reduce((a, w) => a + len(w) + 1, 0) || 1;
+  let acc = 0; const est = ws.map(w => { const s0 = acc; acc += len(w) + 1; return s0 / total * ms * .95; });
+  const useAud = Array.isArray(times) && times.length === ws.length && engine() === 'audio';
+  const A = useAud ? audFor(vid) : null, base = A ? A.c[si] : 0;
+  const starts = ch.map(k => useAud ? times[k[0]] : est[k[0]]);
+  let n = -1, last = performance.now(), el = 0, lastCut = 0;
+  const show = k => {
+    const prev = k > 0 ? ws[ch[k - 1][ch[k - 1].length - 1]] : '';
+    if (k > 0 && /[.!?:]["”׳']?$/.test(prev) && el - lastCut > 2400) { lastCut = el; cut9(card); }
+    const w = ch[k].map(i => ws[i]); let hi = 0;
     w.forEach((x, i) => { if (len(x) > len(w[hi])) hi = i; });
-    cap.innerHTML = w.map((x, i) => i === hi ? `<em>${esc(x)}</em>` : esc(x)).join(' ');
-    if (cap.animate) cap.animate([{opacity: 0, transform: 'scale(.6)'}, {opacity: 1, transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.3)'});
+    const col = /\d/.test(w[hi]) ? ' class="g"' : '';
+    cap.innerHTML = w.map((x, i) => i === hi && len(x) >= 2 ? `<em${col}>${esc(x)}</em>` : esc(x)).join(' ');
+    if (cap.animate) cap.animate([{opacity: 0, transform: 'scale(.55) rotate(-2deg)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {transform: 'none'}], {duration: 220, easing: 'ease-out'});
   };
-  show();
-  capT = setInterval(show, Math.max(700, ms / Math.max(1, ch.length)));
+  const tick = () => {
+    if (!card || !card.isConnected || card.classList.contains('quizzing')) return clearInterval(capT);
+    const now = performance.now(); if (!card.classList.contains('paused')) el += now - last; last = now;
+    const t = useAud && auMode === 'clip' ? au.currentTime - base : useAud ? -1 : el;
+    let k = 0; for (let j = 0; j < starts.length; j++) if (t >= starts[j] - (useAud ? .05 : 0)) k = j;
+    if (k !== n && ch.length) { n = k; show(k); }
+  };
+  tick(); capT = setInterval(tick, 50);
 }
 function drawScene() {
   const sc = vid.s[si], st = cur.querySelector('.stage'), cap = cur.querySelector('.cap');
   sfx(si ? 'whoosh' : 'pop');
-  st.innerHTML = sceneHTML(sc);
-  if (sc.t === 'play') initPlay(st, () => { if (cur && !cur.classList.contains('paused') && !cur.classList.contains('quizzing')) { togglePause(); toast('עצרנו כדי שתשחקו. נגיעה במסך ממשיכה ▶'); } });
   const ms = sceneMs(si);
-  capRun(cap, sc.say, ms);
+  st.style.setProperty('--dur', Math.round(ms + 600) + 'ms');
+  st.innerHTML = scene9(sc);
+  layout9(st, cap);
+  cur.classList.toggle('txs', !sc.c);
+  const n = vid.s.length, hs = cur.querySelector('.hs'), hp = cur.querySelector('.hp');
+  if (hs) { hs.textContent = `${si + 1}/${n}`; hp.textContent = Math.round(si / Math.max(1, n - 1) * 100) + '%'; [hs, hp].forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }); }
+  if (sc.t === 'play') initPlay(st, () => { if (cur && !cur.classList.contains('paused') && !cur.classList.contains('quizzing')) { togglePause(); toast('עצרנו כדי שתשחקו. נגיעה במסך ממשיכה ▶'); } });
+  const A = engine() === 'audio' && audFor(vid);
+  capRun(cap, sc.say, ms, A && Array.isArray(A.w) ? A.w[si] : null);
   cur.querySelectorAll('.bars b').forEach((b, i) => {
     b.style.animation = 'none';
     b.style.transform = i < si ? 'scaleX(1)' : 'scaleX(0)';
@@ -1221,7 +1856,7 @@ function drawQ(card, n) {
   const v = byId[card.dataset.id], Q = qs(v), q = Q[n];
   card.dataset.qi = n; card.dataset.locked = '';
   card.querySelector('.qn').textContent = `שאלה ${n + 1} מתוך ${Q.length}`;
-  card.querySelector('h3').innerHTML = bdi(q.q);
+  card.querySelector('.quiz h3').innerHTML = bdi(q.q);
   const ord = q.a.map((_, i) => i); for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
   card.querySelector('.opts').innerHTML = ord.map(i => `<button class="opt" data-i="${i}">${bdi(q.a[i])}</button>`).join('');
   card.querySelector('.fb').textContent = ''; card.querySelector('.why').textContent = '';
@@ -1351,6 +1986,11 @@ function setSfx(on) { sfxOn = on; store.set('sfx', on); if (on) sfx('pop'); }
 let pvT = 0;
 window.GalgeletSound = {
   names: MUSIC, order: MUSIC_ORDER, get style() { return musicStyle; }, get effects() { return sfxOn; }, setEffects: setSfx,
+  // for tests: is sound really coming out (RMS of everything the page plays through WebAudio, in dBFS)
+  state: () => ({ctx: AC ? AC.state : 'none', playing: !!mus, file: !!(mus && mus.src), synth: !!(mus && mus.iv), style: musicStyle,
+    level: mus ? +mus.out.gain.value.toFixed(3) : 0}),
+  meter() { if (!METER) return -120; const a = new Float32Array(METER.fftSize); METER.getFloatTimeDomainData(a); let e = 0; for (const x of a) e += x * x; return +(10 * Math.log10(e / a.length + 1e-12)).toFixed(1); },
+  load: name => loadTrack(name || musicStyle).then(b => ({ok: true, dur: +b.duration.toFixed(2), rate: b.sampleRate, ch: b.numberOfChannels}), e => ({ok: false, err: String(e)})),
   setStyle(st) {
     setMusic(st); clearTimeout(pvT);
     if (view === 'feed' || !musicOn) return;
@@ -1358,7 +1998,7 @@ window.GalgeletSound = {
     pvT = setTimeout(() => { if (view !== 'feed') musicStop(); }, 4500);
   }
 };
-// the ♪ button cycles: lo-fi → rain → calm → off
+// the ♪ button cycles through the styles, then off
 musBtn.addEventListener('click', () => {
   const st = MUSIC_ORDER[(MUSIC_ORDER.indexOf(musicStyle) + 1) % MUSIC_ORDER.length];
   setMusic(st); toast('♪ ' + MUSIC[st]);
@@ -1384,7 +2024,9 @@ addEventListener('claude:export', e => e.detail.setRows('#feed', VIDEOS.map(v =>
 
 /* ---------- for learn.js (summaries, review, streaks, search, plan) and for the post-update check ---------- */
 window.Galgelet = {
-  VIDEOS, SUB, GRADES, byId, store, esc, bdi, qs, sceneHTML, initPlay, toast, sfx,
+  VIDEOS, SUB, GRADES, byId, store, esc, bdi, qs, sceneHTML, scene9, fitPanels, layout9, cut9, initPlay, toast, sfx,
+  // what is playing now (for tests): clip, scene, which voice, is the recording sounding
+  get now() { return {id: vid ? vid.id : null, si, engine: vid ? engine() : null, audio: !au.paused && auMode === 'clip', t: +au.currentTime.toFixed(2)}; },
   addXp: (n, why) => addXp(n, why),
   get grade() { return grade; }, get view() { return view; }, get done() { return done; }, get saved() { return saved; }, get savedAt() { return savedAt; },
   get narration() { return narr; },
@@ -1425,15 +2067,34 @@ async function selfTest() {
       if (sc.t === 'year' && (sc.from == null || sc.big == null)) err(`${at}: year needs from and big`);
       if (sc.t === 'play' && !PLAY[sc.w]) err(`${at}: unknown interactive widget "${sc.w}"`);
       try { const h = sceneHTML(sc); if (/\bNaN\b|>undefined</.test(h)) warn(`${at}: the drawing shows NaN/undefined`); } catch (e) { err(`${at}: drawing failed: ${e.message}`); }
+      try { const h = scene9(sc); if (/\bNaN\b|>undefined<|="undefined"/.test(h)) warn(`${at}: the portrait drawing shows NaN/undefined`); } catch (e) { err(`${at}: portrait drawing failed: ${e.message}`); }
     });
     const a = AUD[v.id];
     if (a) { if (audFor(v)) R.recorded++; else R.staleAudio.push(v.id); }
   }
   if (R.staleAudio.length) warn(`${R.staleAudio.length} clips changed after they were recorded (they use the phone voice until re-recorded): ${R.staleAudio.join(', ')}`);
   // the recordings are really there
-  if (/^https?:/.test(location.protocol)) {
+  // (not inside the Android app: there each recording is fetched from the website the first time it plays)
+  if (/^https?:/.test(location.protocol) && location.hostname !== 'appassets.androidplatform.net') {
     const files = (Object.keys(AUD).length ? ['_ok.mp3', '_no.mp3'] : []).concat(VIDEOS.filter(v => AUD[v.id]).flatMap(v => [v.id + '.mp3', v.id + '.q.mp3']));
-    for (const f of files) { try { const r = await fetch(AUDIO_DIR + f, {method: 'HEAD'}); if (!r.ok) err(`audio/${f} is missing (${r.status})`); } catch (e) { err(`audio/${f} could not be read`); } }
+    for (const f of files) { try { const r = await fetch(AUDIO_DIR + f, {method: 'HEAD'}); if (!r.ok) err(`voice/${f} is missing (${r.status})`); } catch (e) { err(`voice/${f} could not be read`); } }
+  }
+  // the background music: every track is there and is a real Ogg file. (Decoding is not waited for here: a headless
+  // check browser runs on "virtual time", which does not wait for the audio decoder. ?selftest=1&decode=1 decodes too;
+  // the phone test, tools/e2e.py, checks that music really plays.)
+  if (/^https?:/.test(location.protocol)) {
+    R.music = {};
+    const dec = /[?&]decode=1/.test(location.search);
+    for (const k of MUSIC_ORDER.filter(k => k !== 'off')) {
+      try {
+        const f = MUSIC[k] && MUSIC[k].file || k, r = await fetch(MUSIC_DIR + f + '.ogg?v=' + MUSIC_V);
+        const b = r.ok ? new Uint8Array(await r.arrayBuffer()) : new Uint8Array(0);
+        const good = b.length > 100000 && String.fromCharCode(b[0], b[1], b[2], b[3]) === 'OggS';
+        R.music[k] = good ? Math.round(b.length / 1024) + ' KB' : 0;
+        if (!good) warn(`music "${k}": audio/music/${f}.ogg is ${r.ok ? 'not a usable Ogg file' : 'missing (' + r.status + ')'}; the live synth plays instead`);
+        if (good && dec) { const d = await GalgeletSound.load(k); R.music[k] = d.ok ? d.dur : 0; if (!d.ok) warn(`music "${k}" could not be decoded (${d.err})`); }
+      } catch (e) { warn(`music "${k}" could not be read (${e.message})`); }
+    }
   }
   // the screens: start → grade → topics → a clip → its quiz → back
   try {
@@ -1449,7 +2110,9 @@ async function selfTest() {
     if (view !== 'feed' || !cur) throw new Error('a topic did not open the clips');
     if (!cur.querySelector('.stage').innerHTML.trim()) err('the first scene did not draw');
     if (!cur.querySelector('.cap').textContent.trim()) err('no captions on the first scene');
+    if (!cur.querySelector('.hud .hs') || !/\d+\/\d+/.test(cur.querySelector('.hud .hs').textContent)) err('the scene counter box is missing');
     quiz(); await sleep(50);
+    if (!cur.querySelector('.quiz h3').textContent.trim()) err('the quiz question is not shown');
     const right = cur.querySelector(`.opt[data-i="${qs(vid)[0].c}"]`);
     if (!right) throw new Error('the quiz did not show its answers');
     right.click(); await sleep(50);
