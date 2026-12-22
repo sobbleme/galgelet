@@ -329,6 +329,7 @@ svg.measure *{animation:none!important}
 .quiz .opts{counter-reset:o}
 .quiz .opt{counter-increment:o;display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;box-shadow:0 5px 0 #0006;font-weight:800;font-size:clamp(16px,4.8vw,20px);line-height:1.25;padding:10px 12px;min-height:58px;transition:transform .1s}
 .quiz .opt::before{content:counter(o);flex:none;width:36px;height:36px;border-radius:50%;background:#ffd60a;border:3px solid #1b1b1b;display:grid;place-items:center;font-weight:900;font-size:19px}
+.quiz .opt>span{flex:1;min-width:0}
 .quiz .opt:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}
 .quiz .opt.right{background:#3ddc5a;border-color:#1b1b1b;color:#111}
 .quiz .opt.right::before{content:'✓';background:#fff}
@@ -2076,7 +2077,7 @@ function drawQ(card, n) {
   card.querySelector('.qn').textContent = `שאלה ${n + 1} מתוך ${Q.length}`;
   card.querySelector('.quiz h3').innerHTML = bdi(q.q);
   const ord = q.a.map((_, i) => i); for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
-  card.querySelector('.opts').innerHTML = ord.map(i => `<button class="opt" data-i="${i}">${bdi(q.a[i])}</button>`).join('');
+  card.querySelector('.opts').innerHTML = ord.map(i => `<button class="opt" data-i="${i}"><span>${bdi(q.a[i])}</span></button>`).join(''); // one <span>: the button is a flex row, and its gap would open around every number
   card.querySelector('.fb').textContent = ''; card.querySelector('.why').textContent = '';
   card.querySelector('.nq').hidden = true; card.querySelector('.nx').hidden = true; card.querySelector('.rp').hidden = true;
   if (card !== cur) return;
@@ -2351,6 +2352,7 @@ async function selfTest() {
     if (!cur.querySelector('.hud .hs') || !/\d+\/\d+/.test(cur.querySelector('.hud .hs').textContent)) err('the scene counter box is missing');
     quiz(); await sleep(50);
     if (!cur.querySelector('.quiz h3').textContent.trim()) err('the quiz question is not shown');
+    if ([...cur.querySelectorAll('.opt')].some(o => o.childNodes.length !== 1)) err('a quiz answer is split into parts (spaces open around the numbers)');
     const right = cur.querySelector(`.opt[data-i="${qs(vid)[0].c}"]`);
     if (!right) throw new Error('the quiz did not show its answers');
     right.click(); await sleep(50);
