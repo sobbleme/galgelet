@@ -213,6 +213,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #start .grades{position:relative;gap:10px}
 #start .grades button{flex:1;background:var(--y);color:#111;border-radius:16px;min-height:64px;font-size:24px;font-weight:900}
 #start .grades button[aria-pressed=true]{background:#fff}
+#start .grades button span{display:block;font-size:13px;font-weight:700;line-height:1.2;opacity:.75}
+#start p b{font-weight:inherit}
 #start .ph{position:absolute;top:6%;inset-inline-end:10%;width:min(48%,220px);aspect-ratio:9/16;border-radius:28px;background:#1f4fc9;border:6px solid #000;transform:rotate(-8deg);box-shadow:-18px 24px 0 #0000004d;overflow:hidden}
 #start .ph svg{position:absolute;inset:18% 8% auto;width:84%}
 #start .ph b{position:absolute;inset-inline:12px;bottom:22%;font-size:clamp(20px,6vw,30px);line-height:1.05;font-weight:900}
@@ -400,7 +402,7 @@ svg.measure *{animation:none!important}
       <b>הנבואה של הרצל</b><em></em>
     </div>
     <h1>גלגלת</h1>
-    <p>סרטונים קצרים עם קריינות לכל מקצועות הבגרות. גוללים, מקשיבים, צוברים נקודות.</p>
+    <p>סרטונים קצרים לבגרות ב־<b id="nSub">11</b> מקצועות, עם כתוביות ובוחן בכל סרטון. גוללים, מקשיבים, צוברים נקודות.</p>
     <h2>באיזו כיתה אתם?</h2>
     <div class="grades" id="sGrades" role="group" aria-label="כיתה"></div>
     <small>גוללים למעלה לסרטון הבא · נגיעה עוצרת · נגיעה כפולה = אהבתי</small>
@@ -1647,7 +1649,8 @@ function show(v) {
   $('#browse').hidden = v !== 'browse';
   if (v !== 'feed') { stop(); musicStop(); if (cur) { cur.classList.remove('paused', 'quizzing'); guessOff(cur); } cur = null; }
 }
-function gradeBtns() { return Object.entries(GRADES).map(([g, n]) => `<button data-g="${g}" aria-pressed="${+g === grade}">${n}</button>`).join(''); }
+const inGrade = g => VIDEOS.filter(v => v.g.includes(+g));
+function gradeBtns(count) { return Object.entries(GRADES).map(([g, n]) => `<button data-g="${g}" aria-pressed="${+g === grade}">${n}${count ? `<span>${inGrade(g).length} סרטונים</span>` : ''}</button>`).join(''); }
 function drawBrowse() {
   $('#bGrades').innerHTML = gradeBtns();
   const vids = VIDEOS.filter(v => v.g.includes(grade));
@@ -1662,7 +1665,8 @@ function drawBrowse() {
   };
   const keys = Object.keys(SUB), core = keys.filter(k => SUB[k].core).map(block).join(''), elec = keys.filter(k => !SUB[k].core).map(block).join('');
   const html = (core ? `<h2 class="sec">מקצועות חובה<span>מה שכולם ניגשים אליו בבגרות</span></h2>${core}` : '') + (elec ? `<h2 class="sec">מגמות בחירה<span>המקצועות המורחבים שבוחרים</span></h2>${elec}` : '');
-  $('#subs').innerHTML = html || `<p class="empty">עוד אין סרטונים לכיתה הזאת. בקרוב.</p>`;
+  const none = keys.filter(k => !vids.some(v => v.sub === k)).map(k => SUB[k].n); // say what is missing instead of letting people look for it
+  $('#subs').innerHTML = html ? html + (none.length ? `<p class="empty">עוד אין סרטונים לכיתה ${GRADES[grade]} ב: ${none.join(', ')}.</p>` : '') : `<p class="empty">עוד אין סרטונים לכיתה הזאת.</p>`;
   dispatchEvent(new Event('galgelet:browse'));
 }
 // any list of clips (search results, saved clips, review, the daily plan), optionally from clip n at scene sc
@@ -2361,7 +2365,7 @@ if (/[?&]selftest=1/.test(location.search)) setTimeout(async () => {
 }, 300);
 
 /* ---------- boot ---------- */
-$('#sGrades').innerHTML = gradeBtns();
+$('#sGrades').innerHTML = gradeBtns(true); $('#nSub').textContent = new Set(VIDEOS.map(v => v.sub)).size;
 drawXp(); drawSnd();
 }
 </script>
