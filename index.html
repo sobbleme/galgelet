@@ -29,7 +29,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 /* top bar (feed) */
 #top{position:absolute;inset-inline:0;top:0;z-index:6;display:flex;align-items:center;gap:8px;padding:10px 12px 22px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(#000a,#0000)}
 #top #mus.off{opacity:.4;text-decoration:line-through}
-#top button{flex:none;border:0;background:#ffffff26;border-radius:99px;min-width:40px;height:40px;display:grid;place-items:center;padding:0 10px;font-weight:800;font-size:14px}
+#top button{flex:none;border:0;background:#0000008c;border-radius:99px;min-width:40px;height:40px;display:grid;place-items:center;padding:0 10px;font-weight:800;font-size:14px}
 #top svg{width:22px;height:22px}
 #lbl{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.2;text-shadow:0 1px 3px #000;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #lbl.sm{font-size:12.5px}
@@ -150,12 +150,13 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 
 .cap{position:absolute;inset-inline:14px 72px;bottom:92px;z-index:2;background:#000000b3;border-radius:12px;padding:10px 14px;font-size:17px;line-height:1.45;animation:pop .3s both}
 .cap:empty{display:none}
-.meta{position:absolute;inset-inline:16px 76px;bottom:max(18px,env(safe-area-inset-bottom));z-index:2}
-.meta b{font-weight:800;font-size:14px;opacity:.85}
+/* the dark strip keeps the text readable on light scenes: at least 62% black behind every line */
+.meta{position:absolute;inset-inline:0;bottom:0;z-index:1;padding-block:40px max(18px,env(safe-area-inset-bottom));padding-inline:16px 76px;background:linear-gradient(#0000,#0000009e 38px,#000000d1);text-shadow:0 1px 3px #000;pointer-events:none}
+.meta b{font-weight:800;font-size:14px}
 .meta h2{margin:2px 0 0;font-size:18px;line-height:1.25;font-weight:800}
 
 .rail{position:absolute;inset-inline-end:8px;bottom:110px;z-index:4;display:grid;gap:14px;justify-items:center}
-.rail button{border:0;background:#0000004d;width:50px;height:50px;border-radius:50%;display:grid;place-items:center}
+.rail button{border:0;background:#0000007a;width:50px;height:50px;border-radius:50%;display:grid;place-items:center}
 .rail svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2}
 .rail .on svg{fill:#fff}
 .rail .like.on svg{fill:#ff3b5c;stroke:#ff3b5c}
