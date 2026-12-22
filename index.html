@@ -337,6 +337,7 @@ svg.measure *{animation:none!important}
 .quiz .fb{text-align:center;font-size:clamp(26px,8vw,38px);font-weight:900;color:var(--y);text-shadow:var(--ol)}
 .quiz .why{background:#fff;color:#111;border:3px solid #1b1b1b;border-radius:16px;box-shadow:0 4px 0 #0006;font-weight:600}
 .quiz .row{justify-content:center}
+.quiz .src{margin:4px 0 0;text-align:center;font-size:14px;line-height:1.5;color:#fff;opacity:.9}.quiz .src a{color:#fff;font-weight:700;text-underline-offset:3px}
 .quiz .nx,.quiz .nq{border:3px solid #1b1b1b;box-shadow:0 4px 0 #0006}
 .quiz .rp{background:#ffffff33;border:3px solid #1b1b1b}
 /* a guess in the middle of a clip */
@@ -1723,9 +1724,14 @@ function cardHTML(v) {
       <div class="fb" aria-live="polite"></div>
       <div class="why"></div>
       <div class="row"><button class="nq">לשאלה הבאה ←</button><button class="nx">לסרטון הבא ↓</button><button class="rp">לצפות שוב</button></div>
+      ${srcHTML(v)}
     </div>
   </section>`;
 }
+/* src: where the facts of a clip come from, shown at its end. Optional: [{t:'name of the source', u:'https://…'}] (u may be left out).
+   Fill it only after somebody opened the source and compared it with the narration; a clip without src shows nothing. */
+const srcs = v => Array.isArray(v.src) ? v.src : v.src ? [v.src] : [];
+const srcHTML = v => srcs(v).length ? `<p class="src">${srcs(v).length > 1 ? 'מקורות' : 'מקור'}: ${srcs(v).map(x => x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener"><bdi>${esc(x.t)}</bdi></a>` : `<bdi>${esc(x.t)}</bdi>`).join(' · ')}</p>` : '';
 function render() {
   stop(); cur = null;
   feed.innerHTML = curList.map(cardHTML).join('') +
@@ -2266,6 +2272,8 @@ async function selfTest() {
     if (!Array.isArray(v.g) || !v.g.length || v.g.some(g => !GRADES[g])) err(`${v.id}: bad grades ${JSON.stringify(v.g)}`);
     if (/השואה/.test(v.topic) && !solemn(v)) err(`${v.id}: a clip about the Holocaust needs tone:'solemn'`);
     if (solemn(v)) v.s.forEach((sc, i) => { const c = sc.c || {}; (c.a || []).forEach(a => { if (['cheer', 'laugh', 'wave', 'give'].includes(a.do) || a.mood === 'happy') err(`${v.id} scene ${i + 1}: "${a.do || a.mood}" does not belong in a solemn clip`); }); [...(c.p || []), ...(c.pf || [])].forEach(p => { if (['boom', 'hearts', 'zzz', 'sweat'].includes(p.p)) err(`${v.id} scene ${i + 1}: "${p.p}" does not belong in a solemn clip`); }); });
+    srcs(v).forEach((x, i) => { if (!x || !x.t || typeof x.t !== 'string' || (x.u !== undefined && !/^https:\/\/[^\s"<>]+$/.test(x.u))) err(`${v.id}: source ${i + 1} needs a name (t), and a link (u) must start with https://`); });
+    if (srcs(v).length) R.sourced = (R.sourced || 0) + 1;
     const Q = qs(v);
     if (Q.length !== 3) warn(`${v.id}: ${Q.length} quiz questions (3 expected)`);
     Q.forEach((q, n) => { if (!q || !q.q || !Array.isArray(q.a) || q.a.length < 2) return err(`${v.id} question ${n + 1}: needs a question and 2+ answers`); if (!(q.c >= 0 && q.c < q.a.length)) err(`${v.id} question ${n + 1}: the right answer (c) is out of range`); if (!q.why) warn(`${v.id} question ${n + 1}: no explanation (why)`); });
