@@ -33,6 +33,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #top svg{width:22px;height:22px}
 #lbl{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.2;text-shadow:0 1px 3px #000;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #lbl.sm{font-size:12.5px}
+@media (max-width:359px){#lbl,#lbl.sm{font-size:11.5px}}
 /* the streak and the points sit under the bar, across from the scene boxes, so that the name of the topic has room */
 #stats{position:absolute;top:calc(var(--bt) + 12px);inset-inline-end:12px;display:flex;align-items:center;gap:6px}
 #top #stats #fire{background:#1d2340eb;min-height:44px}
@@ -1744,7 +1745,7 @@ function cardHTML(v) {
       <button class="rep" aria-label="מההתחלה">${svg(ICON.replay)}</button>
     </div>
     <div class="quiz">
-      <span class="k">בוחן${sol ? ' על הסרטון' : ' · ‎+15 XP לתשובה נכונה'}</span>
+      <span class="k">${sol ? 'בוחן על הסרטון' : 'תשובה נכונה: ‎+15 XP'}</span>
       <span class="qn"></span>
       <h3></h3>
       <div class="opts" style="display:grid;gap:10px"></div>
