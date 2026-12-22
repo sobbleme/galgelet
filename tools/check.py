@@ -97,6 +97,17 @@ def static_checks(d, errors, warnings):
             errors.append(f'audio/music/music.json is not valid: {e}')
     else:
         warnings.append('no background music (audio/music/music.json)')
+    # quiz answers: the right one must not stand out by its length
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location('answer_length', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'answer_length.py'))
+        al = importlib.util.module_from_spec(sp); sp.loader.exec_module(al)
+        Q = list(al.questions(d)); pct = 100 * sum(map(al.longest, Q)) / max(1, len(Q))
+        print(f'  quiz: the right answer is the longest in {pct:.0f}% of {len(Q)} questions')
+        if pct > al.TARGET:
+            warnings.append(f'the right quiz answer is the longest in {pct:.0f}% of the questions (target: up to {al.TARGET}%)')
+    except Exception as e:
+        warnings.append(f'the length of the quiz answers was not checked: {e}')
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):

@@ -222,7 +222,7 @@ function checkSummary(ids, text) {
   const ideas = clips.flatMap(ideasOf).filter(i => i.main || clips.length === 1).map(i => ({...i, ...covered(i, near)}));
   const warn = [];
   // the one thing that is checked literally: a year that is not in these clips, written next to words of a scene that has another year
-  const known = new Set(clips.flatMap(v => yearsIn(v.s.map(s => s.say + ' ' + (s.big || '') + ' ' + (s.from || '')).join(' ') + ' ' + qs(v).map(q => q.q + q.a.join(' ') + q.why).join(' '))));
+  const known = new Set(clips.flatMap(v => yearsIn(v.s.map(s => s.say + ' ' + (s.big || '') + ' ' + (s.from || '')).join(' ') + ' ' + qs(v).map(q => q.q + ' ' + q.a[q.c] + ' ' + q.why).join(' '))));
   ss.forEach(s => yearsIn(s).filter(y => !known.has(y)).forEach(y => {
     const sb = stemBag(s); let best = null, bs = 0;
     clips.forEach(v => v.s.forEach(sc => { const ys = yearsIn(sc.say + ' ' + (sc.big || '')); if (!ys.length) return; const seen = new Set(); let g = 0; words(sceneText(sc)).forEach(w => { const k = sfxNorm(w); if (seen.has(k) || PLAIN.has(w) || /^\d+$/.test(w)) return; seen.add(k); if (sameWord(sb, {st: stems(w), gr: []})) g += idf().get(k); }); if (g > bs) { bs = g; best = {v, sc, ys}; } }));
