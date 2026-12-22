@@ -43,6 +43,11 @@ css.textContent = `
 .tl button em{font-style:normal;font-size:24px;line-height:1}
 .tl button.hot{background:var(--y);color:#111}
 .tl button.wide{grid-column:1/-1;min-height:64px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+.tl button.wide .pb{flex:1;min-width:60px;height:8px}.tl button.wide b,.tl button.wide small{white-space:nowrap}
+#tools .more{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:10px;padding:8px 14px;border:0;border-radius:16px;background:#ffffff14;color:#fff;text-align:start}
+#tools .more b{font-size:16px;font-weight:900;white-space:nowrap}#tools .more small{flex:1;font-size:13px;opacity:.8;line-height:1.3}
+#tools .more i{width:10px;height:10px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s;flex:none}#tools .more[aria-expanded=true] i{transform:translateY(3px) rotate(225deg)}
+#tlMore{margin-top:10px}
 .tl .cnt{position:absolute;top:10px;inset-inline-end:10px;background:#ff3b30;color:#fff;font-weight:900;font-size:13px;border-radius:99px;padding:1px 8px}
 .tl .pb{height:6px;border-radius:3px;background:#ffffff33;overflow:hidden}.tl .pb i{display:block;height:100%;background:#ff6b2c;border-radius:3px}
 .tl button.hot .pb{background:#0002}
@@ -616,26 +621,34 @@ function drawTools() {
   let t = $('#tools');
   if (!t) {
     t = document.createElement('div'); t.id = 'tools'; mix.after(t);
-    t.innerHTML = `<label class="srch"><span aria-hidden="true">🔍</span><input type="search" id="qIn" placeholder="חיפוש סרטון, מושג או שם" aria-label="חיפוש" enterkeyhint="search"></label><div id="qres"></div><div class="tl"></div>`;
+    t.innerHTML = `<label class="srch"><span aria-hidden="true">🔍</span><input type="search" id="qIn" placeholder="חיפוש סרטון, מושג או שם" aria-label="חיפוש" enterkeyhint="search"></label><div id="qres"></div><div class="tl"></div><button class="more" aria-expanded="false" aria-controls="tlMore"><b>עוד כלים</b><small></small><i aria-hidden="true"></i></button><div class="tl" id="tlMore" hidden></div>`;
     let qt = 0;
     $('#qIn').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => drawResults(e.target.value), 140); });
     t.addEventListener('click', e => {
       const r = e.target.closest('#qres button'); if (r) { const ids = JSON.parse($('#qres').dataset.ids || '[]'); G.play(ids, 'חיפוש: ' + $('#qIn').value, +r.dataset.i); return; }
+      const m = e.target.closest('.more'); if (m) { const on = $('#tlMore').hidden; $('#tlMore').hidden = !on; m.setAttribute('aria-expanded', on); return; }
       const b = e.target.closest('.tl button'); if (!b) return;
       ({fire: goalPanel, day: () => { const v = clipOfDay(); v && G.play([v.id], '🎬 הסרטון של היום'); }, rev: () => review(false), sum: summaryPick, saved: savedPanel,
         plan: () => { const ex = nextExam(); if (ex && b.dataset.go) { const p = planIds(ex); if (p.ids.length) return G.play(p.ids, `📅 תוכנית: ${SUB[ex.s].n}`); } planPanel(); }, form: () => formulas(''), prac: () => practice('')})[b.dataset.t]?.();
     });
   }
   const s = streak(), c = countOn(ymd()), g = goal(), d = dueKeys().length, a = allKeys().length, v = clipOfDay(), ex = nextExam(), sv = [...G.saved].filter(id => byId[id]).length;
-  t.querySelector('.tl').innerHTML =
-    `<button data-t="fire"><em>🔥</em><b>${s ? `רצף ${s} ${s === 1 ? 'יום' : 'ימים'}` : 'יעד יומי'}</b><small>היום ${Math.min(c, g)} מתוך ${g}</small><span class="pb"><i style="width:${Math.min(100, c / g * 100)}%"></i></span></button>` +
-    (v ? `<button data-t="day" class="hot"><em>🎬</em><b>הסרטון של היום</b><small>${esc(v.title)}</small></button>` : '') +
-    `<button data-t="rev"${d ? ' class="hot"' : ''}><em>🔁</em><b>חזרה על טעויות</b><small>${d ? `${d} שאלות מחכות` : a ? `${a} בתור · אין להיום` : 'טעויות מהבוחן חוזרות לכאן'}</small>${d ? `<span class="cnt">${d}</span>` : ''}</button>` +
-    `<button data-t="sum"><em>📝</em><b>סיכום במילים שלי</b><small>ורואים אילו נושאים הזכרתם</small></button>` +
-    `<button data-t="plan"${ex ? ' data-go="1"' : ''}><em>📅</em><b>${ex ? `${esc(SUB[ex.s].n)} בעוד ${ex.left} ימים` : 'תוכנית לבגרות'}</b><small>${ex ? `היום: ${planIds(ex).ids.length} סרטונים ▶` : 'מכניסים תאריך, מקבלים תוכנית'}</small></button>` +
-    `<button data-t="saved"><em>⭐</em><b>שמורים</b><small>${sv ? `${sv} סרטונים` : 'הרגעים ששמרתם'}</small></button>` +
-    `<button data-t="form"><em>🧮</em><b>כרטיסיות נוסחאות</b><small>מתמטיקה 5 יח״ל</small></button>` +
-    (PRACTICE.length ? `<button data-t="prac"><em>✍️</em><b>תרגול בסגנון בגרות</b><small>${PRACTICE.length} שאלות עם פתרון מלא</small></button>` : '');
+  // three tools stay above the subjects: the daily goal, the clip of the day (or today's part of the plan, once an exam date is set) and the mistakes to repeat
+  const T = {
+    fire: `<button data-t="fire" class="wide"><em>🔥</em><b>${s ? `רצף ${s} ${s === 1 ? 'יום' : 'ימים'}` : 'יעד יומי'}</b><small>היום ${Math.min(c, g)} מתוך ${g}</small><span class="pb"><i style="width:${Math.min(100, c / g * 100)}%"></i></span></button>`,
+    day: v ? `<button data-t="day" class="hot"><em>🎬</em><b>הסרטון של היום</b><small>${esc(v.title)}</small></button>` : '',
+    rev: `<button data-t="rev"${d ? ' class="hot"' : ''}><em>🔁</em><b>חזרה על טעויות</b><small>${d ? `${d} שאלות מחכות` : a ? `${a} בתור · אין להיום` : 'טעויות מהבוחן חוזרות לכאן'}</small>${d ? `<span class="cnt">${d}</span>` : ''}</button>`,
+    sum: `<button data-t="sum"><em>📝</em><b>סיכום במילים שלי</b><small>ורואים אילו נושאים הזכרתם</small></button>`,
+    plan: `<button data-t="plan"${ex ? ' data-go="1"' : ''}><em>📅</em><b>${ex ? `${esc(SUB[ex.s].n)} בעוד ${ex.left} ימים` : 'תוכנית לבגרות'}</b><small>${ex ? `היום: ${planIds(ex).ids.length} סרטונים ▶` : 'מכניסים תאריך, מקבלים תוכנית'}</small></button>`,
+    saved: `<button data-t="saved"><em>⭐</em><b>שמורים</b><small>${sv ? `${sv} סרטונים` : 'הרגעים ששמרתם'}</small></button>`,
+    form: `<button data-t="form"><em>🧮</em><b>כרטיסיות נוסחאות</b><small>מתמטיקה 5 יח״ל</small></button>`,
+    prac: PRACTICE.length ? `<button data-t="prac"><em>✍️</em><b>תרגול בסגנון בגרות</b><small>${PRACTICE.length} שאלות עם פתרון מלא</small></button>` : ''
+  };
+  const top = ['fire', ex || !v ? 'plan' : 'day', 'rev'], rest = ['sum', 'plan', 'day', 'saved', 'form', 'prac'].filter(k => T[k] && !top.includes(k));
+  const NAMES = {sum: 'סיכום', plan: 'תוכנית לבגרות', day: 'הסרטון של היום', saved: 'שמורים', form: 'נוסחאות', prac: 'תרגול'};
+  t.querySelector('.tl').innerHTML = top.map(k => T[k]).join('');
+  $('#tlMore').innerHTML = rest.map(k => T[k]).join('');
+  t.querySelector('.more small').textContent = rest.map(k => NAMES[k]).join(', ');
   if ($('#qIn').value) drawResults($('#qIn').value);
 }
 function drawResults(q) {
@@ -683,6 +696,8 @@ window.GalgeletLearn = {
     try { [goalPanel, savedPanel, planPanel, summaryPick, () => review(true), () => formulas(''), () => practice(''), () => summary([v.id], 'בדיקה')].forEach(f => f()); closePanel(); } catch (e) { errors.push('a learning panel failed to open: ' + e.message); }
     G.browse(); await new Promise(r => setTimeout(r, 30));
     if (!document.querySelector('#tools .tl button')) errors.push('the learning tools did not appear on the topics screen');
+    if (document.querySelectorAll('#tools .tl:not([hidden]) button').length > 3) errors.push('more than three tools before the subjects');
+    ['fire', 'day', 'rev', 'sum', 'plan', 'saved', 'form', 'prac'].forEach(k => { if (document.querySelectorAll(`#tools [data-t=${k}]`).length !== 1) errors.push(`the tool "${k}" is not on the topics screen exactly once`); });
     return {errors, warnings, info};
   }
 };
