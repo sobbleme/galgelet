@@ -328,6 +328,17 @@ svg.measure *{animation:none!important}
 .quiz .row{justify-content:center}
 .quiz .nx,.quiz .nq{border:3px solid #1b1b1b;box-shadow:0 4px 0 #0006}
 .quiz .rp{background:#ffffff33;border:3px solid #1b1b1b}
+/* a guess in the middle of a clip */
+.guess{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:calc(var(--bt) + 16px) 18px 40px;background:#0b0d18c9;animation:gin .25s both;overflow-y:auto}
+@keyframes gin{from{opacity:0}}
+.guess .k{align-self:center;background:#ffd60a;color:#111;border:3px solid #1b1b1b}
+.guess h3{margin:0 0 4px;text-align:center;font-size:clamp(24px,7vw,34px);line-height:1.15;font-weight:900;color:#fff;text-shadow:var(--ol),0 6px 10px #0007;outline:none;text-wrap:balance}
+.gopts{display:grid;gap:10px}
+.gopt{background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;box-shadow:0 5px 0 #0006;font-weight:800;font-size:clamp(17px,5vw,21px);line-height:1.25;padding:12px 14px;min-height:58px;text-align:center}
+.gopt.mine{border-color:#ffd60a}.gopt.right{background:#3ddc5a}.gopt:disabled:not(.right):not(.mine){opacity:.55}
+.gfb{margin:0;text-align:center;font-weight:800;font-size:16px;min-height:1.4em}
+.gskip{align-self:center;background:#ffffff26;color:#fff;border:0;border-radius:99px;font-weight:800;font-size:16px;padding:10px 20px;min-height:46px}
+.card.guessing .rail,.card.guessing .meta,.card.guessing .hud,.card.guessing .pvtop,.card.guessing .bbw{visibility:hidden}
 /* solemn clips (the Holocaust): dim colours, a dark plain background, slow fades, no spins, pops or neon */
 @keyframes soft{from{opacity:0}}
 .solemn{background:radial-gradient(circle at 50% 36%,#3a3e48,#17191f 75%)}
@@ -1475,7 +1486,7 @@ function auTick() {
     if (auMode === 'clip' && auTok === tok && vid) {
       const A = audFor(vid); if (!A) return;
       const tm = au.currentTime;
-      while (si + 1 < vid.s.length && tm >= A.c[si + 1] - .04) { si++; drawScene(); }
+      while (si + 1 < vid.s.length && tm >= A.c[si + 1] - .04) { if (guessAt(si + 1)) return askGuess(si + 1); si++; drawScene(); }
     } else if (auMode === 'seg' && au.currentTime >= segEnd) { au.pause(); auMode = null; const f = segThen; segThen = null; f && f(); }
   }, 80);
 }
@@ -1505,7 +1516,7 @@ function show(v) {
   view = v;
   $('#start').hidden = v !== 'start';
   $('#browse').hidden = v !== 'browse';
-  if (v !== 'feed') { stop(); musicStop(); if (cur) cur.classList.remove('paused', 'quizzing'); cur = null; }
+  if (v !== 'feed') { stop(); musicStop(); if (cur) { cur.classList.remove('paused', 'quizzing'); guessOff(cur); } cur = null; }
 }
 function gradeBtns() { return Object.entries(GRADES).map(([g, n]) => `<button data-g="${g}" aria-pressed="${+g === grade}">${n}</button>`).join(''); }
 function drawBrowse() {
@@ -1787,7 +1798,7 @@ function stop() {
 function play(card) {
   if (!card || card === cur) return;
   // the clip you scrolled away from: clear its drawing, so its animations stop using the phone's power
-  if (cur) { cur.classList.remove('paused', 'quizzing'); const c = cur.querySelector('.cap'), st = cur.querySelector('.stage'); if (c) c.textContent = ''; if (st) st.innerHTML = ''; }
+  if (cur) { cur.classList.remove('paused', 'quizzing'); guessOff(cur); const c = cur.querySelector('.cap'), st = cur.querySelector('.stage'); if (c) c.textContent = ''; if (st) st.innerHTML = ''; }
   cur = card;
   if (card.classList.contains('end')) { vid = null; stop(); return; }
   vid = byId[card.dataset.id];
@@ -1858,14 +1869,15 @@ function drawScene() {
 function startFrom(i) {
   const t = ++tok;
   clearTimeout(timer); if (synth) synth.cancel(); if (!au.paused) au.pause(); auMode = null;
-  si = i;
-  cur.classList.remove('paused', 'quizzing');
+  si = i; if (!i) guessed.clear();
+  cur.classList.remove('paused', 'quizzing'); guessOff(cur);
   drawScene();
   if (!muted && !solemn(vid)) { musicStart(); musicLevelFix(); } else musicStop();
   if (engine() === 'audio') playClipAudio(t, i);
   else if (engine() === 'tts') {
-    const lines = vid.s.slice(i).map((s, j) => ({text: s.say, voice: VOICE, language: 'he', id: vid.id + '|' + (i + j)}));
-    tts.speak(lines, {language: 'he', voice: VOICE, rate}).then(() => { if (t === tok) quiz(); }).catch(err => {
+    let end = i + 1; while (end < vid.s.length && !guessAt(end)) end++; // speak up to the next guess question
+    const lines = vid.s.slice(i, end).map((s, j) => ({text: s.say, voice: VOICE, language: 'he', id: vid.id + '|' + (i + j)}));
+    tts.speak(lines, {language: 'he', voice: VOICE, rate}).then(() => { if (t === tok) end < vid.s.length ? askGuess(end) : quiz(); }).catch(err => {
       if (t !== tok) return;
       const c = err && err.code, r = err && err.reason;
       if (c === 'not_granted' || c === 'unavailable' || r === 'not_granted' || r === 'unavailable') { ttsOff = true; drawSnd(); stepLocal(t); }
@@ -1876,10 +1888,35 @@ function startFrom(i) {
 }
 function stepLocal(t) {
   const sc = vid.s[si];
-  const adv = () => { if (t !== tok) return; si++; if (si >= vid.s.length) return quiz(); drawScene(); stepLocal(t); };
+  const adv = () => { if (t !== tok) return; if (guessAt(si + 1)) return askGuess(si + 1); si++; if (si >= vid.s.length) return quiz(); drawScene(); stepLocal(t); };
   if (engine() === 'web' && speakWeb(sc.say, () => { if (t === tok) timer = setTimeout(adv, 400); })) return;
   timer = setTimeout(adv, est(sc));
 }
+/* a guess in the middle of a clip: scene i has guess: {q, a: [2-3 options], c: right one}. The clip stops before that scene
+   (the one that tells the answer), waits for a guess, and goes on. It can be skipped, and it never changes the score. */
+const guessed = new Set(); // asked since this clip last started from its beginning
+const guessAt = i => { const g = vid && vid.s[i] && vid.s[i].guess; return g && !guessed.has(vid.id + '#' + i) ? g : null; };
+function guessOff(card) { card.classList.remove('guessing'); const g = card.querySelector('.guess'); if (g) g.remove(); }
+function askGuess(i) {
+  const g = guessAt(i), card = cur;
+  stop(); card.querySelector('.cap').textContent = '';
+  card.classList.add('guessing'); card.dataset.gi = i;
+  const el = document.createElement('div');
+  el.className = 'guess'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'שאלת ניחוש');
+  el.innerHTML = `<span class="k">רגע, מה אתם מנחשים?</span><h3 tabindex="-1">${bdi(g.q)}</h3><div class="gopts">${g.a.map((a, k) => `<button class="gopt" data-i="${k}"><span>${bdi(a)}</span></button>`).join('')}</div><p class="gfb" aria-live="polite">בלי נקודות. גם ניחוש לא נכון עוזר לזכור.</p><button class="gskip">דלגו, להמשיך בסרטון ←</button>`;
+  card.appendChild(el); sfx('pop');
+  el.querySelector('h3').focus({preventScroll: true});
+}
+function guessPick(card, b) {
+  const g = vid && vid.s[+card.dataset.gi].guess, el = card.querySelector('.guess'); if (!g || !el || el.dataset.done) return;
+  el.dataset.done = 1;
+  const ok = +b.dataset.i === g.c, t = tok;
+  el.querySelectorAll('.gopt').forEach(o => { o.classList.toggle('right', +o.dataset.i === g.c); o.classList.toggle('mine', o === b); o.disabled = true; });
+  el.querySelector('.gfb').textContent = ok ? 'ניחוש מצוין! עכשיו נראה למה.' : 'הפתעה! עכשיו נראה למה.';
+  if (ok) sfx('ok');
+  timer = setTimeout(() => { if (t === tok && card === cur) guessDone(+card.dataset.gi); }, 1700);
+}
+function guessDone(i) { if (!vid || !cur) return; guessed.add(vid.id + '#' + i); clearTimeout(timer); guessOff(cur); startFrom(i); }
 function countUp(el, a, b, t) {
   const t0 = performance.now(), dur = 1300;
   const f = now => {
@@ -1936,7 +1973,7 @@ function answer(card, btn) {
   else if (engine() !== 'timer' && card === cur && q.why) { if (engine() === 'tts') tts.speak((ok ? yes + ' ' : 'לא בדיוק. ') + q.why, {language: 'he', voice: VOICE, rate}).catch(() => {}); else speakWeb((ok ? yes + ' ' : 'לא בדיוק. ') + q.why, () => {}); }
 }
 function togglePause() {
-  if (!cur || !vid || cur.classList.contains('quizzing')) return;
+  if (!cur || !vid || cur.classList.contains('quizzing') || cur.classList.contains('guessing')) return;
   const ttsOn = engine() === 'tts';
   if (engine() === 'audio' && auMode === 'clip' && auTok === tok) {
     // the recording keeps its place: pause and continue from the same word
@@ -1995,12 +2032,14 @@ feed.addEventListener('click', e => {
     }
     else if (b.classList.contains('sum')) dispatchEvent(new CustomEvent('galgelet:summary', {detail: {ids: session.length ? session.slice() : curList.map(v => v.id), label: $('#lbl').textContent}}));
     else if (b.classList.contains('rep') || b.classList.contains('rp')) { stop(); if (card !== cur) play(card); else startFrom(0); }
+    else if (b.classList.contains('gopt')) guessPick(card, b);
+    else if (b.classList.contains('gskip')) guessDone(+card.dataset.gi);
     else if (b.classList.contains('opt')) answer(card, b);
     else if (b.classList.contains('nq')) { stop(); drawQ(card, +card.dataset.qi + 1); }
     else if (b.classList.contains('nx')) goNext();
     return;
   }
-  if (card.classList.contains('quizzing') || card.classList.contains('end')) return;
+  if (['quizzing', 'guessing', 'end'].some(c => card.classList.contains(c))) return;
   const now = Date.now();
   if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; setLike(card, true); if (!card.classList.contains('solemn')) burst(e.clientX, e.clientY); }
   else { lastTap = now; tapT = setTimeout(togglePause, 300); }
@@ -2021,7 +2060,7 @@ sndBtn.addEventListener('click', () => {
   muted = !muted; store.set('muted', muted); if (muted) musicStop();
   if (!muted) { ttsOff = false; webBroken = false; webFails = 0; }
   drawSnd();
-  if (cur && vid && !cur.classList.contains('quizzing')) { stop(); startFrom(si); }
+  if (cur && vid && !cur.classList.contains('quizzing') && !cur.classList.contains('guessing')) { stop(); startFrom(si); }
 });
 const musBtn = $('#mus');
 musBtn.classList.toggle('off', !musicOn);
@@ -2080,7 +2119,7 @@ window.Galgelet = {
   addXp: (n, why, quiet) => addXp(n, why, quiet), solemn,
   get grade() { return grade; }, get view() { return view; }, get done() { return done; }, get saved() { return saved; }, get savedAt() { return savedAt; },
   get narration() { return narr; },
-  setNarration(m) { narr = ['auto', 'phone', 'captions'].includes(m) ? m : 'auto'; store.set('narration', narr); drawSnd(); musicLevelFix(); if (cur && vid && view === 'feed' && !cur.classList.contains('quizzing')) { stop(); startFrom(si); } },
+  setNarration(m) { narr = ['auto', 'phone', 'captions'].includes(m) ? m : 'auto'; store.set('narration', narr); drawSnd(); musicLevelFix(); if (cur && vid && view === 'feed' && !cur.classList.contains('quizzing') && !cur.classList.contains('guessing')) { stop(); startFrom(si); } },
   audioCount: () => VIDEOS.filter(v => audFor(v)).length,
   engine: () => engine(), // which voice is speaking now: audio | tts | web | timer
   audioState: () => ({src: auSrc ? 1 : 0, paused: au.paused, t: +au.currentTime.toFixed(2), mode: auMode, scene: si}),
@@ -2118,6 +2157,12 @@ async function selfTest() {
       if (sc.t === 'vs' && (sc.a == null || sc.b == null)) err(`${at}: vs needs a and b`);
       if (sc.t === 'year' && (sc.from == null || sc.big == null)) err(`${at}: year needs from and big`);
       if (sc.t === 'play' && !PLAY[sc.w]) err(`${at}: unknown interactive widget "${sc.w}"`);
+      if (sc.guess) { // a guess question comes before the scene that tells the answer
+        const g = sc.guess;
+        if (!i) err(`${at}: a guess cannot come before the first scene`);
+        if (!g.q || !Array.isArray(g.a) || g.a.length < 2 || g.a.length > 3 || !(g.c >= 0 && g.c < g.a.length)) err(`${at}: a guess needs a question, 2-3 options and the right one (c)`);
+        if (solemn(v)) err(`${at}: no guessing games in a solemn clip`);
+      }
       try { const h = sceneHTML(sc, v); if (/\bNaN\b|>undefined</.test(h)) warn(`${at}: the drawing shows NaN/undefined`); } catch (e) { err(`${at}: drawing failed: ${e.message}`); }
       try { const h = scene9(sc, v); if (/\bNaN\b|>undefined<|="undefined"/.test(h)) warn(`${at}: the portrait drawing shows NaN/undefined`); } catch (e) { err(`${at}: portrait drawing failed: ${e.message}`); }
     });
