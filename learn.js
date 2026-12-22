@@ -254,7 +254,7 @@ addEventListener('galgelet:done', e => {
   const n = logDay(e.detail.id);
   if (n === goal()) {
     const s = streak(), best = Math.max(s, store.get('bestStreak', 0)); store.set('bestStreak', best);
-    setTimeout(() => { G.addXp(20, `יעד יומי! 🔥 רצף של ${s} ${s === 1 ? 'יום' : 'ימים'}`); }, 1400);
+    setTimeout(() => { G.addXp(20, `יעד יומי! 🔥 רצף של ${s} ${s === 1 ? 'יום' : 'ימים'}`, G.solemn(byId[e.detail.id])); }, 1400);
   }
   drawFire(); pushNative();
 });
@@ -389,10 +389,10 @@ function review(all) {
   const draw = () => {
     if (i >= keys.length) { panel('🔁 סיימתם!', `<div class="big">${right}/${keys.length}</div><p>${right === keys.length ? 'מושלם! 🏆' : 'השאלות שטעיתם בהן יחזרו מחר.'}</p><button class="btn" data-x>סגירה</button>`); lpB.onclick = e => { if (e.target.closest('[data-x]')) closePanel(); }; drawTools(); return; }
     const [id, n] = keys[i].split('#'), v = byId[id], q = qs(v)[+n]; if (!q) { i++; return draw(); }
-    const si = sceneFor(v, q.q + ' ' + q.a[q.c] + ' ' + (q.why || '')), sc = v.s[si];
+    const si = sceneFor(v, q.q + ' ' + q.a[q.c] + ' ' + (q.why || '')), sc = v.s[si], sol = G.solemn(v);
     const ord = q.a.map((_, j) => j).sort(() => Math.random() - .5);
     panel(`🔁 חזרה ${i + 1}/${keys.length}`, `<div class="chips"><span>${esc(SUB[v.sub].n)} · ${esc(v.title)}</span></div>
-      <div class="rv" style="--c:${SUB[v.sub].c}">${G.sceneHTML(sc)}<div class="sayt">${bdi(sc.say)}</div></div>
+      <div class="rv${sol ? ' solemn' : ''}" style="--c:${sol ? '#2b2e36' : SUB[v.sub].c}">${G.sceneHTML(sc, v)}<div class="sayt">${bdi(sc.say)}</div></div>
       <h3 style="color:#fff;font-size:20px">${bdi(q.q)}</h3>${ord.map(j => `<button class="opt" data-i="${j}">${bdi(q.a[j])}</button>`).join('')}
       <div class="why"></div><div class="two" hidden><button class="btn" data-next>הבא ←</button><button class="btn alt" data-watch>▶ לצפות בסרטון</button></div>`);
     lpB.onclick = e => {
@@ -401,9 +401,9 @@ function review(all) {
         lpB.dataset.locked = 1;
         const ok = +o.dataset.i === q.c, m = mist(), k = keys[i], it = m[k] || {b: 0};
         lpB.querySelectorAll('.opt').forEach(x => { x.classList.toggle('right', +x.dataset.i === q.c); x.classList.toggle('wrong', x === o && !ok); });
-        lpB.querySelector('.why').innerHTML = (ok ? '<b>נכון!</b> ' : '<b>לא בדיוק.</b> ') + bdi(q.why || ('התשובה: ' + q.a[q.c]));
-        G.sfx(ok ? 'ok' : 'no');
-        if (ok) { right++; it.b = (it.b || 0) + 1; if (it.b >= BOX.length) { delete m[k]; say('🏆 שלטתם בשאלה הזאת!'); } else { it.due = Date.now() + BOX[it.b] * DAY; m[k] = it; } G.addXp(5, 'חזרה'); }
+        lpB.querySelector('.why').innerHTML = (ok ? `<b>${sol ? 'נכון.' : 'נכון!'}</b> ` : '<b>לא בדיוק.</b> ') + bdi(q.why || ('התשובה: ' + q.a[q.c]));
+        if (!sol) G.sfx(ok ? 'ok' : 'no');
+        if (ok) { right++; it.b = (it.b || 0) + 1; if (it.b >= BOX.length) { delete m[k]; if (!sol) say('🏆 שלטתם בשאלה הזאת!'); } else { it.due = Date.now() + BOX[it.b] * DAY; m[k] = it; } G.addXp(5, 'חזרה', sol); }
         else { it.b = 0; it.due = Date.now() + DAY; it.w = (it.w || 0) + 1; m[k] = it; }
         store.set('mist', m);
         lpB.querySelector('.two').hidden = false;

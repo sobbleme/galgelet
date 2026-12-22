@@ -292,6 +292,8 @@ svg.measure *{animation:none!important}
 .box9 b{display:block;text-shadow:none}
 .box9 .year{color:var(--ok);font-size:clamp(64px,21vw,112px);animation:none}
 .box9 .num{color:var(--y);font-size:clamp(40px,12vw,64px);animation:none}
+.box9 .num bdi{white-space:nowrap}
+.box9 .num.mid{white-space:nowrap;font-size:clamp(32px,9.6vw,54px)}
 .box9 .num.long{font-size:clamp(24px,7vw,36px)}
 .vs9{display:grid;gap:0;width:100%;max-width:380px;justify-items:center}
 .vs9 div{width:100%;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;padding:10px 16px;font-weight:900;font-size:clamp(20px,6vw,30px);box-shadow:0 6px 0 #0006;animation:slide .45s both}
@@ -326,6 +328,26 @@ svg.measure *{animation:none!important}
 .quiz .row{justify-content:center}
 .quiz .nx,.quiz .nq{border:3px solid #1b1b1b;box-shadow:0 4px 0 #0006}
 .quiz .rp{background:#ffffff33;border:3px solid #1b1b1b}
+/* solemn clips (the Holocaust): dim colours, a dark plain background, slow fades, no spins, pops or neon */
+@keyframes soft{from{opacity:0}}
+.solemn{background:radial-gradient(circle at 50% 36%,#3a3e48,#17191f 75%)}
+.solemn .camw:not(.bbw){filter:saturate(.45) brightness(.84);animation-name:kb}
+.solemn .bbw{animation-name:kb}
+.solemn .sun9{background:radial-gradient(circle at 50% 40%,#3a3e48,#17191f 78%)}.solemn .sun9 i,.solemn .sun9::after{display:none}
+.solemn .pv{animation:soft .7s both}
+.solemn .pill,.solemn .pill.t2{background:#3b404b;color:#f2efe6;transform:none;animation:soft .8s both;box-shadow:none}
+.solemn .hl,.solemn .pnl,.solemn .box9,.solemn .vs9 div,.solemn .vs9 i,.solemn .rows9 li,.solemn .big9 span,.solemn .ap{animation-name:soft;animation-duration:.8s}
+.solemn .pnl,.solemn .box9{background:#20232b;box-shadow:none}
+.solemn .box9 .year,.solemn .box9 .num{color:#f2efe6}
+.solemn .fy{fill:#e8cf8a}
+.solemn .rows9 li{background:#2c3039;color:#f2efe6;box-shadow:none}.solemn .rows9 b{display:none}
+.solemn .vs9 div,.solemn .vs9 div:last-child{background:#2c3039;color:#f2efe6}.solemn .vs9 i{background:#565c69}
+.solemn .hud .hp,.solemn .cap em.g{color:#f2efe6}.solemn .cap em{color:#ecd9a0}.solemn .hud b.bump{animation:none}
+.solemn .quiz{background:radial-gradient(circle at 50% 26%,#343843,#15171c 78%)}
+.solemn .quiz .k{transform:none;background:#3b404b}.solemn .quiz .qn,.solemn .quiz .fb{color:#ecd9a0}.solemn .quiz .fb{font-size:24px}
+.solemn .quiz .opt{background:#ecebe6}.solemn .quiz .opt::before{background:#c9c4b4}
+.solemn .quiz .opt.right{background:#9dbfa5}.solemn .quiz .opt.wrong{background:#cfa39e}.solemn .quiz .why{background:#ecebe6}
+.solemn .quiz .nx,.solemn .quiz .nq{background:#ecd9a0}
 </style>
 </head>
 <body>
@@ -404,7 +426,7 @@ const die = (x, y, r, p, d) => `<g transform="translate(${x} ${y}) rotate(${r})"
 const P = (x, y, s, d = 0, cls = 'f') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="ap ${cls}" style="--d:${d}s"><circle cx="0" cy="-34" r="10"/><path d="M-14 0Q-14-20 0-20Q14-20 14 0Z"/></g></g>`;
 const star = (cx, cy, R, r, n = 12) => Array.from({length: n * 2}, (_, i) => { const a = Math.PI * i / n, q = i % 2 ? r : R; return `${(cx + q * Math.cos(a)).toFixed(1)},${(cy + q * Math.sin(a)).toFixed(1)}`; }).join(' ');
 const VIS = {
-  crowd: ({n = 24} = {}) => Array.from({length: n}, (_, i) => P(48 + (i % 8) * 32, 78 + (i / 8 | 0) * 48, .85, (i * .04).toFixed(2), i % 5 ? 'f' : 'fy')).join(''),
+  crowd: ({n = 24, plain} = {}) => Array.from({length: n}, (_, i) => P(48 + (i % 8) * 32, 78 + (i / 8 | 0) * 48, .85, (i * .04).toFixed(2), i % 5 || plain ? 'f' : 'fy')).join(''),
   pin: ({label = ''} = {}) => `<circle cx="160" cy="96" r="78" class="fd"/><g class="st op"><ellipse cx="160" cy="96" rx="78" ry="26"/><ellipse cx="160" cy="96" rx="30" ry="78"/><path d="M82 96H238M160 18V174"/></g><g class="drop"><path class="fy" d="M160 100c-14-16-24-28-24-40a24 24 0 0 1 48 0c0 12-10 24-24 40z"/><circle cx="160" cy="60" r="9" class="fk"/></g>` + (label ? `<g class="ap" style="--d:.6s"><rect x="95" y="150" width="130" height="36" rx="18" class="fk"/>${tx(160, 174, label)}</g>` : ''),
   letter: ({seal} = {}) => `<g class="ap"><rect x="78" y="8" width="164" height="184" rx="8" class="f"/></g>` + Array.from({length: 6}, (_, i) => `<path d="M100 ${40 + i * 22}H${222 - (i % 3) * 28}" class="st sd dr" pathLength="1" style="--d:${(.3 + i * .18).toFixed(2)}s"/>`).join('') + (seal ? `<g class="ap" style="--d:1.5s"><circle cx="214" cy="166" r="18" class="fy"/><circle cx="214" cy="166" r="9" class="st sd"/></g>` : ''),
   cal: ({t = ''} = {}) => `<g class="flip"><rect x="90" y="24" width="140" height="160" rx="12" class="f"/><path d="M90 36a12 12 0 0 1 12-12h116a12 12 0 0 1 12 12v28H90z" class="fy"/><circle cx="125" cy="24" r="6" class="fk"/><circle cx="195" cy="24" r="6" class="fk"/>${tx(160, 146, t, 'txd', 52)}</g>`,
@@ -627,7 +649,7 @@ const ITEM = {
 };
 function actor(o, idx) {
   const C = {...(CH[o.w] || CH.man), ...o}, A = ACT[o.do || 'idle'] || ACT.idle, skin = SK[C.sk || 0], cc = C.cc || '#555';
-  const mood = o.mood || A.mood || 'n', s = (o.s || C.s || 1) * .78, x = o.x ?? 160, base = o.y ?? 186, dl = (idx * .15).toFixed(2);
+  const mood = calm(o.mood || A.mood || 'n'), s = (o.s || C.s || 1) * .78, x = o.x ?? 160, base = o.y ?? 186, dl = (idx * .15).toFixed(2);
   const robe = ['robe', 'dress', 'stripes'].includes(C.cl), pants = ['suit', 'uniform'].includes(C.cl) ? cc : C.cl === 'tunic' ? skin : C.cl === 'armor' ? '#8a6420' : C.cl === 'space' || C.cl === 'robot' ? cc : C.cl === 'lab' ? '#2c3e66' : '#2c3e66';
   const leg = (lx, v) => `<g transform="translate(${lx} -42)"><g${rotA(A.lg ? '' : '')}>${A.lg ? rot(v, A.lg) : ''}<rect x="-4.5" y="0" width="9" height="40" rx="4" fill="${pants}"/><ellipse cx="3" cy="40" rx="7" ry="3.5" fill="#222"/></g></g>`;
   const legs = robe ? `<ellipse cx="-6" cy="-1" rx="7" ry="3.5" fill="#222"/><ellipse cx="8" cy="-1" rx="7" ry="3.5" fill="#222"/>` : leg(-6, '20;-20;20') + leg(6, '-20;20;-20');
@@ -647,7 +669,7 @@ function actor(o, idx) {
   const ey = mood === 'shock' ? 3.2 : 2.4, blink = `<animate attributeName="ry" values="${ey};${ey};.3;${ey}" keyTimes="0;.92;.96;1" dur="${(3 + idx * .7).toFixed(1)}s" repeatCount="indefinite"/>`;
   const eyes = C.blind ? `<path d="M-4 -107H2M6 -107H12" stroke="#333" stroke-width="2"/>` : C.cl === 'robot' ? `<rect x="-5" y="-110" width="6" height="5" fill="#2ecc71"/><rect x="5" y="-110" width="6" height="5" fill="#2ecc71"/>` : mood === 'sleep' ? `<path d="M-4 -107Q-1 -104 2 -107M6 -107Q9 -104 12 -107" stroke="#222" stroke-width="1.6" fill="none"/>` : `<ellipse cx="-1" cy="-107" rx="${ey * .9}" ry="${ey}" fill="#222">${blink}</ellipse><ellipse cx="9" cy="-107" rx="${ey * .9}" ry="${ey}" fill="#222">${blink}</ellipse>`;
   const brows = {angry: 'M-6 -115L2 -111M14 -115L6 -111', sad: 'M-6 -111L2 -114M14 -111L6 -114', shock: 'M-6 -117Q-2 -119 2 -117M6 -117Q10 -119 14 -117', think: 'M-6 -113H2M6 -116L13 -114', happy: 'M-6 -114Q-2 -116 2 -114M6 -114Q10 -116 14 -114'}[mood] || 'M-5 -113H2M6 -113H13';
-  const mm = A.m === 'talk' ? `<ellipse cx="5" cy="-97" rx="3.6" ry="1"><animate attributeName="ry" values=".8;3.2;.8" dur=".28s" repeatCount="indefinite"/></ellipse>` : A.m === 'o' ? `<ellipse cx="5" cy="-96" rx="3" ry="4"/>` : A.m === 'laugh' || mood === 'happy' ? `<path d="M-1 -99Q5 -89 11 -99Z"/>` : A.m === 'sad' || mood === 'sad' ? `<path d="M0 -95Q5 -99 10 -95" stroke="#5a1f1f" stroke-width="2" fill="none"/>` : `<path d="M0 -97Q5 -95.5 10 -97" stroke="#5a1f1f" stroke-width="2" fill="none"/>`;
+  const mm = A.m === 'talk' ? `<ellipse cx="5" cy="-97" rx="3.6" ry="1"><animate attributeName="ry" values=".8;3.2;.8" dur=".28s" repeatCount="indefinite"/></ellipse>` : A.m === 'o' ? `<ellipse cx="5" cy="-96" rx="3" ry="4"/>` : (A.m === 'laugh' && !SOL) || mood === 'happy' ? `<path d="M-1 -99Q5 -89 11 -99Z"/>` : A.m === 'sad' || mood === 'sad' ? `<path d="M0 -95Q5 -99 10 -95" stroke="#5a1f1f" stroke-width="2" fill="none"/>` : `<path d="${SOL ? 'M1 -96.5H9' : 'M0 -97Q5 -95.5 10 -97'}" stroke="#5a1f1f" stroke-width="2" fill="none"/>`;
   const head = `<g transform="translate(0 -90) scale(1.28)"><g${rotA(A.hd)}>${rot(A.hd, A.hdd || 1.4)}<g transform="translate(0 90)">${C.cl === 'robot' ? '<rect x="-17" y="-122" width="34" height="32" rx="6" fill="#b8c2cc"/>' : `<circle cx="0" cy="-106" r="17" fill="${skin}"/><path d="M13 -106q4 3 0 6" stroke="#0003" stroke-width="2" fill="none"/>`}${beardSVG(C.beard, C.bc)}${hairSVG(C.hair, C.hc)}${eyes}<path d="${brows}" stroke="#222" stroke-width="2" stroke-linecap="round" fill="none"/>${C.glasses ? '<circle cx="-1" cy="-107" r="5" fill="none" stroke="#222" stroke-width="1.5"/><circle cx="10" cy="-107" r="5" fill="none" stroke="#222" stroke-width="1.5"/>' : ''}<g fill="#5a1f1f">${mm}</g>${A.tears ? '<path d="M-1 -103q-3 6 0 8q3-2 0-8z" fill="#7fc8ff"><animateTransform attributeName="transform" type="translate" values="0 0;0 14" dur="1s" repeatCount="indefinite"/></path>' : ''}${hatSVG(C.hat, C.hatc)}</g></g></g>`;
   const wings = C.wings ? `<path d="M-12 -84Q-50 -110 -44 -60Q-30 -70 -12 -64Z" fill="#fff" opacity=".9"><animateTransform attributeName="transform" type="rotate" values="0;-12;0" dur=".8s" repeatCount="indefinite"/></path>` : '';
   const back = C.cl === 'space' ? '<rect x="-24" y="-86" width="12" height="34" rx="3" fill="#ccc"/>' : '';
@@ -661,6 +683,9 @@ function actor(o, idx) {
   return {svg: `<g transform="${pos}"><ellipse cx="0" cy="0" rx="22" ry="4" fill="#0003"/><g filter="url(#olf)">${body}</g></g>`, b: (o.say ? bubble(x, headTop - 6, o.say, 0, .5 + idx * .5) : '') + (o.th ? bubble(x, headTop - 6, o.th, 1, .5 + idx * .5) : '')};
 }
 const BG = {
+  wall: () => `<rect x="0" y="0" width="320" height="186" fill="#8b929d"/><path d="M0 40H70V20H150V50H230V28H320V120H0Z" fill="#68666a"/><rect x="0" y="112" width="320" height="74" fill="#7c5a4c"/><path d="M0 130H320M0 148H320M0 166H320" stroke="#5d4237" stroke-width="2"/><path d="M0 104H320" stroke="#3a3d44" stroke-width="2"/>`,
+  ruins: () => `<rect x="0" y="0" width="320" height="200" fill="#231f24"/><path d="M0 186V84L30 78L44 96L80 88V186ZM96 186V104L130 96L142 112L176 100V186ZM190 186V74L224 82L236 66L276 78V186ZM284 186V108L320 98V186Z" fill="#121116"/>` + [[24, 112], [118, 128], [214, 104], [250, 132]].map(([x, y]) => `<rect x="${x}" y="${y}" width="9" height="14" fill="#b5622f"/>`).join(''),
+  cellar: () => `<rect x="0" y="0" width="320" height="200" fill="#35323a"/><path d="M130 0L60 186H260L190 0Z" fill="#f1dfa8" opacity=".1"/><path d="M160 0V22" stroke="#111" stroke-width="3"/><circle cx="160" cy="26" r="6" fill="#f1dfa8"/>`,
   hall: t => `<rect x="0" y="0" width="320" height="186" fill="#0000002e"/><path d="M0 0H44Q34 90 46 186H0Z" fill="#8e1b1b"/><path d="M320 0H276Q286 90 274 186H320Z" fill="#8e1b1b"/>` + (t ? `<rect x="80" y="10" width="160" height="26" rx="4" fill="#fff"/><text x="160" y="28" class="txd" style="font-size:13px"${rtl(t)}>${esc(iso(t))}</text>` : ''),
   street: () => [[0, 70, 50], [52, 40, 44], [98, 86, 40], [140, 56, 54], [196, 30, 46], [244, 76, 40], [286, 50, 34]].map(([x, h, w]) => `<rect x="${x}" y="${186 - h - 40}" width="${w}" height="${h + 40}" fill="#00000030"/><rect x="${x + 8}" y="${186 - h - 30}" width="8" height="10" fill="#ffffff30"/><rect x="${x + w - 16}" y="${186 - h - 30}" width="8" height="10" fill="#ffffff30"/>`).join(''),
   desert: () => `<circle cx="270" cy="40" r="22" fill="#ffd60a"/><path d="M0 150Q80 120 160 150T320 140V186H0Z" fill="#00000026"/>`,
@@ -768,9 +793,13 @@ const PY9 = {bird: 60, apple: 40, zzz: 60, sweat: 80, hearts: 60, boom: 90, ship
 const FL = 604; // the floor line of the portrait stage
 
 /* --- a character: local units, feet at (0,0), about 210 tall; head ≈ 40% of the height (avatar proportions) --- */
+// clips about the Holocaust are marked tone: 'solemn': serious faces, muted colours, no jump cuts, music, effects or prizes
+const solemn = v => !!v && v.tone === 'solemn';
+let SOL = false; // the clip being drawn now is solemn (set by scene9 / sceneHTML)
+const calm = m => SOL && m === 'happy' ? 'n' : m;
 function av(o, idx) {
   const C = {...(CH[o.w] || CH.man), ...o}, A = ACT[o.do || 'idle'] || ACT.idle, skin = SK[C.sk || 0], cc = C.cc || '#555';
-  const mood = o.mood || A.mood || 'n', cl = C.cl || 'shirt', dk = shade(cc, -.28), lt = shade(cc, .22), skD = shade(skin, -.16);
+  const mood = calm(o.mood || A.mood || 'n'), cl = C.cl || 'shirt', dk = shade(cc, -.28), lt = shade(cc, .22), skD = shade(skin, -.16);
   const long = ['robe', 'dress', 'stripes'].includes(cl);
   const pants = ['suit', 'uniform'].includes(cl) ? shade(cc, -.12) : cl === 'tunic' ? skin : cl === 'armor' ? '#7a5a1c' : cl === 'space' ? '#e8e8e8' : cl === 'robot' ? '#8a95a1' : cl === 'lab' ? '#34466e' : '#4f74ad';
   const shoe = ['suit', 'uniform'].includes(cl) ? '#222' : ['tunic', 'robe', 'armor', 'stripes'].includes(cl) ? '#8a5a2b' : cl === 'robot' ? '#666' : '#f4f4f4';
@@ -811,7 +840,7 @@ function av(o, idx) {
     if (C.blind) return `<path d="M${ex - 9} -170H${ex + 9}" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
     if (cl === 'robot') return `<rect x="${ex - 9}" y="-178" width="18" height="12" rx="3" fill="#2ecc71"${ol(2.4)}/>`;
     if (mood === 'sleep') return `<path d="M${ex - 9} -170Q${ex} -163 ${ex + 9} -170" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
-    if (A.m === 'laugh') return `<path d="M${ex - 9} -167Q${ex} -178 ${ex + 9} -167" fill="none" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/>`;
+    if (A.m === 'laugh' && !SOL) return `<path d="M${ex - 9} -167Q${ex} -178 ${ex + 9} -167" fill="none" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/>`;
     const big = mood === 'shock', ry = big ? 13.5 : 11.5, rx = big ? 12 : 10, pr = big ? 3.6 : 5.4;
     const inner = ex < 0 ? 1 : -1, top = -171 - ry - 3, xo = ex - inner * (rx + 3), xi = ex + inner * (rx + 3);
     const lid = mood === 'angry' ? `<path d="M${xo} ${top}H${xi}V${-171 - ry * .15}L${xo} ${-171 - ry * .8}Z" fill="${skin}"/><path d="M${xo} ${-171 - ry * .8}L${xi} ${-171 - ry * .15}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`
@@ -822,12 +851,12 @@ function av(o, idx) {
   const brow = {angry: 'M-25 -190L-7 -183M25 -190L7 -183', sad: 'M-24 -184L-7 -190M24 -184L7 -190', shock: 'M-24 -193Q-15 -198 -6 -193M6 -193Q15 -198 24 -193', think: 'M-24 -188H-7M7 -193L24 -189', happy: 'M-24 -189Q-15 -194 -6 -189M6 -189Q15 -194 24 -189'}[mood] || 'M-23 -188Q-15 -191 -7 -188M7 -188Q15 -191 23 -188';
   const mouth = A.m === 'talk' ? `<ellipse cx="2" cy="-146" rx="8" ry="2" fill="#5a1f1f"${ol(2.4)}><animate attributeName="ry" values="1.6;6;2.5;5;1.6" dur=".42s" repeatCount="indefinite"/></ellipse>`
     : A.m === 'o' ? `<ellipse cx="2" cy="-145" rx="6.5" ry="8" fill="#5a1f1f"${ol(2.4)}/>`
-    : A.m === 'laugh' || mood === 'happy' ? `<path d="M-11 -151Q2 -132 15 -151Z" fill="#5a1f1f"${ol(2.4)}/><path d="M-6 -143Q2 -138 10 -143" fill="none" stroke="#ff8a8a" stroke-width="3"/><path d="M-9 -150H13" stroke="#fff" stroke-width="3"/>`
+    : (A.m === 'laugh' && !SOL) || mood === 'happy' ? `<path d="M-11 -151Q2 -132 15 -151Z" fill="#5a1f1f"${ol(2.4)}/><path d="M-6 -143Q2 -138 10 -143" fill="none" stroke="#ff8a8a" stroke-width="3"/><path d="M-9 -150H13" stroke="#fff" stroke-width="3"/>`
     : A.m === 'sad' || mood === 'sad' ? `<path d="M-8 -141Q2 -150 12 -141" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`
     : mood === 'angry' ? `<path d="M-8 -145Q2 -149 12 -145" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`
-    : `<path d="M-8 -148Q2 -141 12 -148" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
+    : `<path d="${SOL ? 'M-6 -145Q2 -146.5 10 -145' : 'M-8 -148Q2 -141 12 -148'}" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
   const glasses = C.glasses ? `<g fill="none" stroke="${OL}" stroke-width="3"><circle cx="-15" cy="-171" r="14"/><circle cx="15" cy="-171" r="14"/><path d="M-1 -173H1M-29 -173L-38 -176M29 -173L38 -176"/></g>` : '';
-  const cheeks = mood === 'happy' || A.m === 'laugh' || (!C.beard && (C.s || 1) < .95) ? `<ellipse cx="-25" cy="-155" rx="6" ry="3.5" fill="#ff6b6b" opacity=".35"/><ellipse cx="27" cy="-155" rx="6" ry="3.5" fill="#ff6b6b" opacity=".35"/>` : '';
+  const cheeks = SOL ? '' : mood === 'happy' || A.m === 'laugh' || (!C.beard && (C.s || 1) < .95) ? `<ellipse cx="-25" cy="-155" rx="6" ry="3.5" fill="#ff6b6b" opacity=".35"/><ellipse cx="27" cy="-155" rx="6" ry="3.5" fill="#ff6b6b" opacity=".35"/>` : '';
   const tears = A.tears ? `<path d="M-15 -160q-4 8 0 11q4-3 0-11z" fill="#7fc8ff"${ol(1.4)}><animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="1s" repeatCount="indefinite"/></path>` : '';
   // hats / hair / beards of the old stage, scaled onto the new head (they keep every historical outfit)
   const old = s => s ? `<g data-olh transform="translate(0 -172) scale(2.3) translate(0 106)">${s}</g>` : '';
@@ -857,8 +886,8 @@ function av(o, idx) {
   const wings = C.wings ? `<path d="M-20 -124Q-86 -170 -76 -84Q-52 -100 -20 -92Z" fill="#fff"${ol()} opacity=".95"><animateTransform attributeName="transform" type="rotate" values="0;-10;0" dur=".9s" repeatCount="indefinite"/></path><path d="M20 -124Q86 -170 76 -84Q52 -100 20 -92Z" fill="#fff"${ol()} opacity=".95"><animateTransform attributeName="transform" type="rotate" values="0;10;0" dur=".9s" repeatCount="indefinite"/></path>` : '';
   const pack = cl === 'space' ? `<rect x="-36" y="-130" width="72" height="70" rx="10" fill="#cfd8e3"${ol()}/>` : '';
   let body = `${wings}${pack}${arm(-25, A.ba, A.bd)}${legs}${torso}${head}${arm(25, A.fa, A.fd, 1)}`;
-  if (A.jump || A.jump1) body = `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -22;0 0" dur="${A.jump || .5}s" repeatCount="${A.jump ? 'indefinite' : 1}"/>${body}</g>`;
-  if (A.shake) body = `<g><animateTransform attributeName="transform" type="rotate" values="-2;2;-2" dur=".25s" repeatCount="indefinite"/>${body}</g>`;
+  if ((A.jump || A.jump1) && !SOL) body = `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -22;0 0" dur="${A.jump || .5}s" repeatCount="${A.jump ? 'indefinite' : 1}"/>${body}</g>`;
+  if (A.shake && !SOL) body = `<g><animateTransform attributeName="transform" type="rotate" values="-2;2;-2" dur=".25s" repeatCount="indefinite"/>${body}</g>`;
   if (A.fall) body = `<g><animateTransform attributeName="transform" type="rotate" values="0;84" dur=".6s" begin=".5s" fill="freeze"/>${body}</g>`;
   // idle sway, so nobody stands frozen (each character a little out of step)
   else if (!A.lg && !A.jump && !A.shake) body = `<g><animateTransform attributeName="transform" type="rotate" values="-1;1;-1" dur="${(3.4 + idx * .6).toFixed(1)}s" repeatCount="indefinite"/>${body}</g>`;
@@ -913,6 +942,7 @@ function talk9(acts, lo, hi) {
 }
 // a jump cut: the next framing of the scene (wide, close-up on the speaker, wide, a closer close-up...)
 function cut9(card) {
+  if (card && card.classList.contains('solemn')) return;
   const pv = card && card.querySelector('.pv[data-cut]'), S = pv && pv._shots;
   if (!S || !S.length) {
     // a text card: a small punch in and out with each new sentence instead
@@ -963,7 +993,20 @@ const poster9 = (x, y, w, h, c, shape) => `<g transform="rotate(${x < 180 ? -3 :
 const sky9 = (a, b) => `<defs><linearGradient id="sk${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="0" y="0" width="360" height="${FL}" fill="url(#sk${a.slice(1)})"/>`;
 const cloud9 = (x, y, s = 1, d = 60) => `<g><animateTransform attributeName="transform" type="translate" values="0 0;${(24 * s).toFixed(0)} 0;0 0" dur="${d}s" repeatCount="indefinite"/><path d="M${x} ${y}q${8 * s} ${-22 * s} ${30 * s} ${-12 * s}q${16 * s} ${-18 * s} ${34 * s} ${-2 * s}q${20 * s} ${-2 * s} ${18 * s} ${14 * s}z" fill="#fff"${ol(3)}/></g>`;
 const bld9 = (x, w, h, c) => `<rect x="${x}" y="${FL - 40 - h}" width="${w}" height="${h}" fill="${c}"${ol(3.5)}/>` + Array.from({length: Math.floor((h - 20) / 34)}, (_, r) => Array.from({length: Math.max(1, Math.floor((w - 12) / 24))}, (_, k) => `<rect x="${x + 10 + k * 24}" y="${FL - 40 - h + 16 + r * 34}" width="14" height="20" rx="2" fill="#bfe6ff"${ol(2.4)}/>`).join('')).join('');
+const brick9 = (y, h, c, l) => `<rect x="-10" y="${y}" width="380" height="${h}" fill="${c}"/>` + Array.from({length: Math.ceil(h / 20)}, (_, r) => `<path d="M0 ${y + r * 20}H360" stroke="${l}" stroke-width="2.5"/>` + Array.from({length: 9}, (_, k) => `<path d="M${k * 44 + (r % 2) * 22} ${y + r * 20}V${Math.min(y + h, y + r * 20 + 20)}" stroke="${l}" stroke-width="2.5"/>`).join('')).join('');
+const smoke9 = (x, y, s, d) => `<g opacity=".5"><animateTransform attributeName="transform" type="translate" values="0 0;${(14 * s).toFixed(0)} -10;0 0" dur="${d}s" repeatCount="indefinite"/><path d="M${x} ${y}C${x - 26 * s} ${y - 70 * s} ${x + 34 * s} ${y - 120 * s} ${x - 4 * s} ${y - 210 * s}C${x + 60 * s} ${y - 190 * s} ${x + 66 * s} ${y - 90 * s} ${x + 24 * s} ${y}Z" fill="#6c6a70"/></g>`;
 const BG9 = {
+  // three quiet places for the clips about the Holocaust: the ghetto wall, a burnt street at night, a cellar
+  wall: () => sky9('#7f8896', '#bcc1c8') + [[-10, 120, 330], [104, 92, 280], [190, 84, 350], [268, 110, 300]].map(([x, w, h], i) => `<rect x="${x}" y="${FL - 40 - h}" width="${w}" height="${h}" fill="${['#6d6a68', '#7a7470', '#625f60', '#74706c'][i]}"${ol(3.5)}/>` + Array.from({length: Math.floor((h - 60) / 48)}, (_, r) => Array.from({length: Math.floor((w - 16) / 34)}, (_, k) => `<rect x="${x + 14 + k * 34}" y="${FL - 20 - h + r * 48}" width="17" height="27" fill="#2f3239"${ol(2.4)}/>`).join('')).join('')).join('') +
+    brick9(FL - 196, 156, '#7c5a4c', '#5d4237') + `<path d="M-10 ${FL - 196}H370" stroke="${OL}" stroke-width="4"/><path d="M-10 ${FL - 214}H370M-10 ${FL - 226}H370" stroke="#3a3d44" stroke-width="2.4"/>` + Array.from({length: 13}, (_, i) => `<path d="M${i * 30} ${FL - 219}l7 -10M${i * 30 + 7} ${FL - 219}l-7 -10" stroke="#3a3d44" stroke-width="2.4"/>`).join('') +
+    `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#8d9096"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>`,
+  ruins: () => `<defs><linearGradient id="rn9" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14161d"/><stop offset=".6" stop-color="#2a2428"/><stop offset="1" stop-color="#6b3b2a"/></linearGradient></defs><rect x="0" y="0" width="360" height="${FL}" fill="url(#rn9)"/>` + smoke9(70, 330, 1.2, 14) + smoke9(236, 300, 1.4, 18) + smoke9(310, 380, 1, 12) +
+    `<path d="M-10 ${FL}V330L18 318L30 344L58 336V300L84 306L92 350H120V${FL}Z" fill="#1c1b20"/><path d="M112 ${FL}V380L140 372L150 392L176 384V${FL}Z" fill="#232126"/><path d="M168 ${FL}V296L196 304L204 282L236 290V330L262 322V${FL}Z" fill="#1a191e"/><path d="M254 ${FL}V370L284 360L292 384L330 372L336 346L372 352V${FL}Z" fill="#211f24"/>` +
+    [[22, 392], [60, 440], [192, 352], [222, 420], [300, 430], [138, 440]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="16" height="26" fill="#b5622f"><animate attributeName="opacity" values=".85;.5;.85" dur="${3 + i % 3}s" repeatCount="indefinite"/></rect>`).join('') + [[84, 400], [250, 380], [330, 440], [28, 490], [216, 490]].map(([x, y]) => `<rect x="${x}" y="${y}" width="15" height="25" fill="#0d0d10"/>`).join('') +
+    `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#15141a"/><path d="M20 ${FL - 40}l16 -14l22 8l14 -12l26 18zM240 ${FL - 40}l20 -16l18 10l22 -12l24 18z" fill="#0f0e13"/>`,
+  cellar: () => brick9(0, FL - 40, '#3d3a40', '#2c2a2f') + `<path d="M130 0L20 ${FL}H340L230 0Z" fill="#f1dfa8" opacity=".09"/><path d="M180 0V84" stroke="#15141a" stroke-width="4"/><path d="M156 100Q180 66 204 100Z" fill="#15141a"/><circle cx="180" cy="104" r="9" fill="#f1dfa8"/>` +
+    `<rect x="-10" y="28" width="380" height="20" fill="#2a2320"${ol(3)}/><rect x="6" y="${FL - 118}" width="70" height="78" fill="#57483a"${ol(3.5)}/><path d="M6 ${FL - 92}H76M6 ${FL - 66}H76" stroke="#3b3027" stroke-width="4"/><rect x="292" y="${FL - 96}" width="66" height="56" fill="#4e4135"${ol(3.5)}/><path d="M292 ${FL - 68}H358" stroke="#3b3027" stroke-width="4"/>` +
+    `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#29262b"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>`,
   room: () => wall9('#7b5cd6', '#8a6ee0') + win9(136, 96, 104, 118) + poster9(30, 120, 64, 84, '#e84a4a', 'c') + poster9(276, 112, 60, 78, '#1fb5a8', 't') + clock9(300, 250) +
     `<rect x="230" y="${FL - 150}" width="124" height="12" rx="3" fill="#a8743f"${ol(3.5)}/><rect x="244" y="${FL - 138}" width="10" height="98" fill="#8a5a2b"${ol(3)}/><rect x="330" y="${FL - 138}" width="10" height="98" fill="#8a5a2b"${ol(3)}/><path d="M262 ${FL - 150}L270 ${FL - 196}H322L316 ${FL - 150}Z" fill="#3a8ee8"${ol(3)}/>` +
     `<rect x="-10" y="${FL - 132}" width="110" height="80" rx="10" fill="#9c88ff"${ol(3.5)}/><rect x="-10" y="${FL - 150}" width="40" height="34" rx="8" fill="#fff"${ol(3)}/>` + floor9('#b07a45', '#8f5e33'),
@@ -1025,7 +1068,8 @@ function pill9(t, x, y, c, big) {
 }
 
 /* --- the whole scene --- */
-function scene9(sc) {
+function scene9(sc, v) {
+  SOL = solemn(v);
   let c = sc.c;
   const k = sc.k ? `<span class="pill">${bdi(sc.k)}</span>` : '';
   if (!c) return text9(sc, k);
@@ -1035,7 +1079,7 @@ function scene9(sc) {
   const worldP = (c.p || []).filter(p => !panelP.includes(p) && !tagP.includes(p));
   const tags = tagP.map((p, i) => { const bg = p.c && p.c !== '#fff' ? p.c : ['#ffd60a', '#ff7ad9', '#5cf06b'][i % 3]; return `<span class="pill t2" style="--bg:${bg};--fg:${/^#(f|e|d|c)/i.test(bg) ? '#111' : '#fff'};--r:${i % 2 ? 3 : -2}deg;animation-delay:${(.3 + i * .25).toFixed(2)}s">${bdi(p.t)}</span>`; }).join('');
   const talk = (c.a || []).some(o => o.say || o.th), hasPanel = panelP.length > 0, A0 = hasPanel ? (talk ? 1 : 1.08) : 1.4;
-  if (hasPanel && !(c.a || []).length) c = {...c, a: [{w: 'host', x: 235, do: 'point', f: 1}]};
+  if (hasPanel && !(c.a || []).length) c = {...c, a: [SOL ? {w: 'teacher', x: 235, do: 'idle', it: ' ', f: 1} : {w: 'host', x: 235, do: 'point', f: 1}]};
   const n = (c.a || []).length, S = A0 * (n > 2 ? .72 : n > 1 ? .88 : 1);
   const xs = place9((c.a || []).map(o => o.x ?? 160), S * 50), Sp = S * 1.6;
   // the camera: a slow push-in on whoever speaks, a punch-in on a big reaction (gentle when others share the frame)
@@ -1048,7 +1092,7 @@ function scene9(sc) {
   const main = acts[mi], foc = acts[ci];
   const fx = foc ? foc.X : 180, fy = foc ? foc.headY : 380;
   // bubbles stay on screen at the camera's closest point (a 20:9 phone shows x 36..324)
-  const cuts = !hasPanel && acts.length > 0; // jump cuts between close-ups and the wide shot (layout9 picks the shots)
+  const cuts = !hasPanel && acts.length > 0 && !SOL; // jump cuts between close-ups and the wide shot (layout9 picks the shots)
   const z = {' punch': 1.24, ' punch2': 1.12, ' kb2': 1.03}[cam] || (cuts ? 1.3 : 1.08), blo = fx + (42 - fx) / z, bhi = fx + (318 - fx) / z;
   acts.forEach(a => { a.bubble = a.say ? bubble9(a.X, a.top - 8, a.say, a.think, a.d, 48 * a.s, blo, bhi, talk9(acts, blo, bhi).get(a)) : ''; });
   const prop = p => {
@@ -1081,7 +1125,7 @@ function text9(sc, k) {
   let m;
   switch (sc.t) {
     case 'year': m = `<div class="box9"><small>${sc.k ? bdi(sc.k) : 'השנה'}</small><b class="year">${bdi(sc.from)}</b></div>`; k = ''; break;
-    case 'num': m = `<div class="box9"><small>${sc.k ? bdi(sc.k) : '&nbsp;'}</small><b class="num${String(sc.big).length > 12 ? ' long' : ''}">${bdi(sc.big)}</b></div>`; k = ''; break;
+    case 'num': m = `<div class="box9"><small>${sc.k ? bdi(sc.k) : '&nbsp;'}</small><b class="num${String(sc.big).length > 12 ? ' long' : String(sc.big).length > 8 ? ' mid' : ''}"${heFirst(sc.big) ? ' style="direction:rtl"' : ''}>${bdi(sc.big)}</b></div>`; k = ''; break;
     case 'vs': m = `<div class="vs9"><div>${bdi(sc.a)}</div><i>VS</i><div>${bdi(sc.b)}</div></div>`; break;
     case 'list': m = `<ol class="rows9">${sc.items.map((x, i) => `<li style="--d:${(i * .55).toFixed(2)}s"><b>${i + 1}</b><span>${bdi(x)}</span></li>`).join('')}</ol>`; break;
     case 'play': return `${sun}<div class="pv t9">${k}${playHTML(sc)}${sc.big ? `<h3 class="hl sm">${bdi(sc.big)}</h3>` : ''}</div>`;
@@ -1514,7 +1558,8 @@ function openFeed(sub, topic) {
 /* ---------- feed render ---------- */
 function cardHTML(v) {
   const s = SUB[v.sub];
-  return `<section class="card" data-id="${esc(v.id)}" style="--c:${s.c}" aria-label="${esc(v.title)}">
+  const sol = solemn(v);
+  return `<section class="card${sol ? ' solemn' : ''}" data-id="${esc(v.id)}" style="--c:${sol ? '#2b2e36' : s.c}" aria-label="${esc(v.title)}">
     <div class="deco"><i></i><i></i></div>
     <div class="bars">${v.s.map(() => '<i><b></b></i>').join('')}</div>
     <div class="hud"><div><small>סצנה</small><b class="hs">1/${v.s.length}</b></div><div><small>התקדמות</small><b class="hp">0%</b></div></div>
@@ -1528,7 +1573,7 @@ function cardHTML(v) {
       <button class="rep" aria-label="מההתחלה">${svg(ICON.replay)}</button>
     </div>
     <div class="quiz">
-      <span class="k">בוחן על הסרטון · ‎+15 XP לכל תשובה נכונה</span>
+      <span class="k">בוחן על הסרטון${sol ? '' : ' · ‎+15 XP לכל תשובה נכונה'}</span>
       <span class="qn"></span>
       <h3></h3>
       <div class="opts" style="display:grid;gap:10px"></div>
@@ -1545,18 +1590,19 @@ function render() {
   feed.scrollTop = 0;
   feed.querySelectorAll('.card').forEach(c => io.observe(c));
 }
-function sceneHTML(sc) {
+function sceneHTML(sc, v) {
+  SOL = solemn(v);
   const k = sc.k ? `<span class="k">${bdi(sc.k)}</span>` : '';
   let m;
   switch (sc.t) {
     case 'year': m = `<div class="year">${bdi(sc.from)}</div>`; break;
-    case 'num': m = `<div class="num${String(sc.big).length > 14 ? ' long' : ''}">${bdi(sc.big)}</div>`; break;
+    case 'num': m = `<div class="num${String(sc.big).length > 14 ? ' long' : ''}"${heFirst(sc.big) ? ' style="direction:rtl"' : ''}>${bdi(sc.big)}</div>`; break;
     case 'vs': m = `<div class="vs"><div>${bdi(sc.a)}</div><em>מול</em><div>${bdi(sc.b)}</div></div>`; break;
     case 'list': m = `<ol class="list">${sc.items.map((x, i) => `<li style="--d:${i * .6}s">${bdi(x)}</li>`).join('')}</ol>`; break;
     case 'play': return playHTML(sc) + (sc.k || sc.big ? `<div class="txt">${k}${sc.big ? `<h3 class="big" style="font-size:clamp(20px,5.6vw,28px)">${bdi(sc.big)}</h3>` : ''}</div>` : '');
     default: {
       // words pop in one by one; in Hebrew lines, a run of math/Latin words stays together left-to-right
-      const s = String(sc.big), he = heFirst(s), ch = [];
+      const s = String(sc.big ?? ''), he = heFirst(s), ch = [];
       s.split(' ').forEach(w => { const lat = !/[\u0590-\u05FF]/.test(w); if (he && lat && ch.length && ch[ch.length - 1].lat) ch[ch.length - 1].w += ' ' + w; else ch.push({w, lat}); });
       m = `<h3 class="big"${he ? '' : ' dir="ltr"'}>${ch.map((c, i) => `<span style="--i:${i}"${he ? (c.lat && /[A-Za-z0-9\u0370-\u03FF]/.test(c.w) ? ' dir="ltr"' : '') : (c.lat ? '' : ' dir="rtl"')}>${esc(c.w)}</span>`).join(' ')}</h3>`;
     }
@@ -1681,7 +1727,7 @@ function synthInto(m) {
   m.out.gain.linearRampToValueAtTime(musicLevel() * .9, AC.currentTime + 2.5);
 }
 function musicStart() {
-  if (!musicOn || mus || view !== 'feed' || muted) return;
+  if (!musicOn || mus || view !== 'feed' || muted || (cur && solemn(vid))) return; // no music under a solemn clip
   try {
     ac();
     const out = AC.createGain(), m = {out, style: musicStyle};
@@ -1775,6 +1821,7 @@ function capRun(cap, text, ms, times) {
     w.forEach((x, i) => { if (len(x) > len(w[hi])) hi = i; });
     const col = /\d/.test(w[hi]) ? ' class="g"' : '';
     cap.innerHTML = w.map((x, i) => i === hi && len(x) >= 2 ? `<em${col}>${esc(x)}</em>` : esc(x)).join(' ');
+    if (card.classList.contains('solemn')) { if (cap.animate) cap.animate([{opacity: 0}, {opacity: 1}], {duration: 260}); return; }
     if (cap.animate) cap.animate([{opacity: 0, transform: 'scale(.55) rotate(-2deg)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {transform: 'none'}], {duration: 220, easing: 'ease-out'});
   };
   const tick = () => {
@@ -1788,10 +1835,11 @@ function capRun(cap, text, ms, times) {
 }
 function drawScene() {
   const sc = vid.s[si], st = cur.querySelector('.stage'), cap = cur.querySelector('.cap');
-  sfx(si ? 'whoosh' : 'pop');
+  const sol = solemn(vid);
+  if (!sol) sfx(si ? 'whoosh' : 'pop');
   const ms = sceneMs(si);
   st.style.setProperty('--dur', Math.round(ms + 600) + 'ms');
-  st.innerHTML = scene9(sc);
+  st.innerHTML = scene9(sc, vid);
   layout9(st, cap);
   cur.classList.toggle('txs', !sc.c);
   const n = vid.s.length, hs = cur.querySelector('.hs'), hp = cur.querySelector('.hp');
@@ -1804,7 +1852,8 @@ function drawScene() {
     b.style.transform = i < si ? 'scaleX(1)' : 'scaleX(0)';
     if (i === si) { void b.offsetWidth; b.style.animation = `fill ${ms}ms linear forwards`; }
   });
-  if (sc.t === 'year') countUp(st.querySelector('.year'), sc.from, sc.big, tok);
+  const yr = sc.t === 'year' && st.querySelector('.year');
+  if (yr) { if (sol) yr.textContent = sc.big; else countUp(yr, sc.from, sc.big, tok); }
 }
 function startFrom(i) {
   const t = ++tok;
@@ -1812,7 +1861,7 @@ function startFrom(i) {
   si = i;
   cur.classList.remove('paused', 'quizzing');
   drawScene();
-  if (!muted) { musicStart(); musicLevelFix(); } else musicStop();
+  if (!muted && !solemn(vid)) { musicStart(); musicLevelFix(); } else musicStop();
   if (engine() === 'audio') playClipAudio(t, i);
   else if (engine() === 'tts') {
     const lines = vid.s.slice(i).map((s, j) => ({text: s.say, voice: VOICE, language: 'he', id: vid.id + '|' + (i + j)}));
@@ -1845,7 +1894,7 @@ function quiz() {
   cur.classList.add('quizzing');
   cur.querySelectorAll('.bars b').forEach(b => { b.style.animation = 'none'; b.style.transform = 'scaleX(1)'; });
   cur.querySelector('.cap').textContent = ''; clearInterval(capT);
-  if (!done.has(vid.id)) { done.add(vid.id); store.set('done', [...done]); addXp(10, 'צפיתם עד הסוף'); }
+  if (!done.has(vid.id)) { done.add(vid.id); store.set('done', [...done]); addXp(10, 'צפיתם עד הסוף', solemn(vid)); }
   if (!session.includes(vid.id)) session.push(vid.id);
   dispatchEvent(new CustomEvent('galgelet:done', {detail: {id: vid.id}}));
   cur.dataset.score = 0;
@@ -1872,18 +1921,19 @@ function answer(card, btn) {
   card.dataset.locked = 1;
   const v = byId[card.dataset.id], Q = qs(v), n = +card.dataset.qi, q = Q[n], i = +btn.dataset.i, ok = i === q.c;
   card.querySelectorAll('.opt').forEach(o => { const j = +o.dataset.i; o.classList.toggle('right', j === q.c); o.classList.toggle('wrong', j === i && !ok); });
-  sfx(ok ? 'ok' : 'no');
+  const sol = solemn(v), yes = sol ? 'נכון.' : 'נכון!';
+  if (!sol) sfx(ok ? 'ok' : 'no');
   if (ok) card.dataset.score = +card.dataset.score + 1;
   const last = n === Q.length - 1;
-  card.querySelector('.fb').textContent = (ok ? 'נכון!' : 'לא בדיוק.') + (last ? ` · ${card.dataset.score} מתוך ${Q.length}` : '');
+  card.querySelector('.fb').textContent = (ok ? yes : 'לא בדיוק.') + (last ? ` · ${card.dataset.score} מתוך ${Q.length}` : '');
   card.querySelector('.why').innerHTML = bdi(q.why || (ok ? '' : `התשובה: ${q.a[q.c]}`));
   card.querySelector('.nq').hidden = last; card.querySelector('.nx').hidden = !last; card.querySelector('.rp').hidden = !last;
   const key = v.id + '#' + n;
-  if (!answered.has(key)) { answered.add(key); store.set('answered', [...answered]); if (ok) addXp(15, 'תשובה נכונה'); }
+  if (!answered.has(key)) { answered.add(key); store.set('answered', [...answered]); if (ok) addXp(15, 'תשובה נכונה', sol); }
   dispatchEvent(new CustomEvent('galgelet:answer', {detail: {id: v.id, n, ok}}));
   const AQ = engine() === 'audio' && card === cur && audQuiz(v);
-  if (AQ && q.why && AQ.q[n * 2 + 1]) { const w = AQ.q[n * 2 + 1]; playSeg(ok ? '_ok.mp3' : '_no.mp3', 0, 30, () => playSeg(v.id + '.q.mp3', w[0], w[1])); }
-  else if (engine() !== 'timer' && card === cur && q.why) { if (engine() === 'tts') tts.speak((ok ? 'נכון! ' : 'לא בדיוק. ') + q.why, {language: 'he', voice: VOICE, rate}).catch(() => {}); else speakWeb((ok ? 'נכון! ' : 'לא בדיוק. ') + q.why, () => {}); }
+  if (AQ && q.why && AQ.q[n * 2 + 1]) { const w = AQ.q[n * 2 + 1]; if (sol) playSeg(v.id + '.q.mp3', w[0], w[1]); else playSeg(ok ? '_ok.mp3' : '_no.mp3', 0, 30, () => playSeg(v.id + '.q.mp3', w[0], w[1])); }
+  else if (engine() !== 'timer' && card === cur && q.why) { if (engine() === 'tts') tts.speak((ok ? yes + ' ' : 'לא בדיוק. ') + q.why, {language: 'he', voice: VOICE, rate}).catch(() => {}); else speakWeb((ok ? yes + ' ' : 'לא בדיוק. ') + q.why, () => {}); }
 }
 function togglePause() {
   if (!cur || !vid || cur.classList.contains('quizzing')) return;
@@ -1906,7 +1956,7 @@ function togglePause() {
     else { tok++; clearTimeout(timer); if (synth) synth.cancel(); }
   }
 }
-function addXp(n, why) { sfx('xp'); xp += n; store.set('xp', xp); drawXp(); toast(`‎+${n} XP · ${why}`); }
+function addXp(n, why, quiet) { xp += n; store.set('xp', xp); drawXp(); if (quiet) return; sfx('xp'); toast(`‎+${n} XP · ${why}`); } // quiet: counted, but no prize sound or message (solemn clips)
 function drawXp() { xpEl.textContent = `${xp} XP`; }
 let toastT = 0;
 function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2000); }
@@ -1914,7 +1964,7 @@ function setLike(card, on) {
   const id = card.dataset.id, b = card.querySelector('.like');
   on ? liked.add(id) : liked.delete(id);
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); store.set('liked', [...liked]);
-  if (on) sfx('like');
+  if (on && !card.classList.contains('solemn')) sfx('like');
 }
 function burst(x, y) {
   const r = $('#app').getBoundingClientRect();
@@ -1952,7 +2002,7 @@ feed.addEventListener('click', e => {
   }
   if (card.classList.contains('quizzing') || card.classList.contains('end')) return;
   const now = Date.now();
-  if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; setLike(card, true); burst(e.clientX, e.clientY); }
+  if (now - lastTap < 300) { clearTimeout(tapT); lastTap = 0; setLike(card, true); if (!card.classList.contains('solemn')) burst(e.clientX, e.clientY); }
   else { lastTap = now; tapT = setTimeout(togglePause, 300); }
 });
 function pickGrade(e) {
@@ -2027,7 +2077,7 @@ window.Galgelet = {
   VIDEOS, SUB, GRADES, byId, store, esc, bdi, qs, sceneHTML, scene9, fitPanels, layout9, cut9, initPlay, toast, sfx,
   // what is playing now (for tests): clip, scene, which voice, is the recording sounding
   get now() { return {id: vid ? vid.id : null, si, engine: vid ? engine() : null, audio: !au.paused && auMode === 'clip', t: +au.currentTime.toFixed(2)}; },
-  addXp: (n, why) => addXp(n, why),
+  addXp: (n, why, quiet) => addXp(n, why, quiet), solemn,
   get grade() { return grade; }, get view() { return view; }, get done() { return done; }, get saved() { return saved; }, get savedAt() { return savedAt; },
   get narration() { return narr; },
   setNarration(m) { narr = ['auto', 'phone', 'captions'].includes(m) ? m : 'auto'; store.set('narration', narr); drawSnd(); musicLevelFix(); if (cur && vid && view === 'feed' && !cur.classList.contains('quizzing')) { stop(); startFrom(si); } },
@@ -2049,6 +2099,8 @@ async function selfTest() {
   for (const v of VIDEOS) {
     if (!v.title || !v.topic) err(`${v.id}: missing title or topic`);
     if (!Array.isArray(v.g) || !v.g.length || v.g.some(g => !GRADES[g])) err(`${v.id}: bad grades ${JSON.stringify(v.g)}`);
+    if (/השואה/.test(v.topic) && !solemn(v)) err(`${v.id}: a clip about the Holocaust needs tone:'solemn'`);
+    if (solemn(v)) v.s.forEach((sc, i) => { const c = sc.c || {}; (c.a || []).forEach(a => { if (['cheer', 'laugh', 'wave', 'give'].includes(a.do) || a.mood === 'happy') err(`${v.id} scene ${i + 1}: "${a.do || a.mood}" does not belong in a solemn clip`); }); [...(c.p || []), ...(c.pf || [])].forEach(p => { if (['boom', 'hearts', 'zzz', 'sweat'].includes(p.p)) err(`${v.id} scene ${i + 1}: "${p.p}" does not belong in a solemn clip`); }); });
     const Q = qs(v);
     if (Q.length !== 3) warn(`${v.id}: ${Q.length} quiz questions (3 expected)`);
     Q.forEach((q, n) => { if (!q || !q.q || !Array.isArray(q.a) || q.a.length < 2) return err(`${v.id} question ${n + 1}: needs a question and 2+ answers`); if (!(q.c >= 0 && q.c < q.a.length)) err(`${v.id} question ${n + 1}: the right answer (c) is out of range`); if (!q.why) warn(`${v.id} question ${n + 1}: no explanation (why)`); });
@@ -2066,8 +2118,8 @@ async function selfTest() {
       if (sc.t === 'vs' && (sc.a == null || sc.b == null)) err(`${at}: vs needs a and b`);
       if (sc.t === 'year' && (sc.from == null || sc.big == null)) err(`${at}: year needs from and big`);
       if (sc.t === 'play' && !PLAY[sc.w]) err(`${at}: unknown interactive widget "${sc.w}"`);
-      try { const h = sceneHTML(sc); if (/\bNaN\b|>undefined</.test(h)) warn(`${at}: the drawing shows NaN/undefined`); } catch (e) { err(`${at}: drawing failed: ${e.message}`); }
-      try { const h = scene9(sc); if (/\bNaN\b|>undefined<|="undefined"/.test(h)) warn(`${at}: the portrait drawing shows NaN/undefined`); } catch (e) { err(`${at}: portrait drawing failed: ${e.message}`); }
+      try { const h = sceneHTML(sc, v); if (/\bNaN\b|>undefined</.test(h)) warn(`${at}: the drawing shows NaN/undefined`); } catch (e) { err(`${at}: drawing failed: ${e.message}`); }
+      try { const h = scene9(sc, v); if (/\bNaN\b|>undefined<|="undefined"/.test(h)) warn(`${at}: the portrait drawing shows NaN/undefined`); } catch (e) { err(`${at}: portrait drawing failed: ${e.message}`); }
     });
     const a = AUD[v.id];
     if (a) { if (audFor(v)) R.recorded++; else R.staleAudio.push(v.id); }
