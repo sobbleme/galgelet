@@ -1692,7 +1692,6 @@ function openFeed(sub, topic) {
   render();
   show('feed');
   play(feed.querySelector('.card'));
-  setTimeout(() => { if (view === 'feed' && engine() === 'timer' && !muted) toast('אין כאן קול, אז מציגים כתוביות'); }, 2500);
 }
 
 /* ---------- feed render ---------- */
@@ -1932,6 +1931,7 @@ function play(card) {
   if (card.classList.contains('end')) { vid = null; stop(); return; }
   vid = byId[card.dataset.id];
   startFrom(0);
+  dispatchEvent(new CustomEvent('galgelet:play', {detail: {id: vid.id, engine: engine(), recorded: !!audFor(vid), wantsVoice: !muted && narr !== 'captions'}}));
 }
 /* captions: a few words at a time, the key word highlighted (short-form video style) */
 let capT = 0;

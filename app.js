@@ -41,8 +41,11 @@ st.textContent = `
 #browse header h1{flex-basis:100%}
 #browse .ab{order:5;margin-inline-start:auto}
 #start .ph{top:calc(max(14px,env(safe-area-inset-top)) + 66px);width:min(40%,190px)}
-#start .vhint{position:relative;border:0;text-align:start;background:#0000004d;border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;color:#fff}
-#start .vhint b{color:var(--y)}
+#vhint{position:absolute;z-index:8;inset-inline:12px;top:calc(max(14px,env(safe-area-inset-top)) + 118px);display:flex;align-items:center;gap:6px;background:#1d2340f5;border:3px solid #1b1b1b;border-radius:16px;padding-block:6px;padding-inline:14px 6px;font-weight:700;font-size:15px;line-height:1.3;color:#fff;box-shadow:0 5px 0 #0006}
+#vhint span{flex:1}
+#vhint button{border:0;border-radius:99px;min-height:44px;font-weight:800;flex:none}
+#vhint .how{background:none;color:var(--y);padding:0;min-height:36px;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#vhint .x{background:#ffffff26;color:#fff;width:44px;font-size:17px}
 .newb{display:inline-block;margin-inline-start:8px;background:var(--y);color:#111;font-style:normal;font-size:12px;font-weight:900;border-radius:99px;padding:1px 9px;transform:rotate(-3deg);vertical-align:2px}
 #mixBtn .newb{background:#111;color:var(--y)}
 #sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:#000b;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -485,15 +488,24 @@ function settings() {
     <h3>במצב לא מקוון</h3>
     <p>כל הסרטונים שמורים בטלפון ועובדים גם בטיסה, ברכבת ובלי חבילת גלישה.</p>`, 'הגדרות');
 }
-// first time in the app with no Hebrew voice (and most clips not recorded): one friendly hint on the start screen
-setTimeout(() => {
-  const G = window.Galgelet, recorded = G ? G.audioCount() / Math.max(1, G.VIDEOS.length) : 0;
-  if (!synth || heVoices().length || recorded >= .5 || ls.get('vhint', false)) return;
-  const b = document.createElement('button');
-  b.className = 'vhint'; b.innerHTML = '🔇 אין קול עברי בטלפון. <b>איך מוסיפים?</b>';
-  b.addEventListener('click', () => { ls.set('vhint', true); b.remove(); voiceHelp(); });
-  $('#start h2')?.before(b);
-}, 2500);
+// no Hebrew voice on this device: said only when a clip that has no recording opens (once per visit), never on the start screen
+let vhintShown = false;
+const vhintOff = () => $('#vhint')?.remove();
+addEventListener('galgelet:play', e => {
+  vhintOff();
+  const {recorded, wantsVoice, id} = e.detail;
+  if (recorded || !wantsVoice || vhintShown || ls.get('vhint', false)) return;
+  setTimeout(() => { // the phone's list of voices can arrive late
+    const G = window.Galgelet;
+    if (vhintShown || !G || !G.now || G.now.id !== id || G.now.engine !== 'timer' || heVoices().length) return;
+    vhintShown = true;
+    const b = document.createElement('div'); b.id = 'vhint'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span>🔇 לסרטון הזה אין עדיין הקלטה, ובמכשיר אין קול עברי.<br><button class="how">איך מוסיפים קול?</button></span><button class="x" aria-label="סגירה">✕</button>';
+    b.addEventListener('click', ev => { ev.stopPropagation(); const t = ev.target.closest('button'); if (!t) return; ls.set('vhint', true); vhintOff(); if (t.classList.contains('how')) voiceHelp(); });
+    $('#app').appendChild(b); setTimeout(vhintOff, 9000);
+  }, 1200);
+});
+addEventListener('galgelet:browse', vhintOff);
 
 /* ---------- Android back button, status bar colour, screen awake ---------- */
 const inFeed = () => $('#start').hidden && $('#browse').hidden;
