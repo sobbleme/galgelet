@@ -1517,7 +1517,7 @@ function cardHTML(v) {
   return `<section class="card" data-id="${esc(v.id)}" style="--c:${s.c}" aria-label="${esc(v.title)}">
     <div class="deco"><i></i><i></i></div>
     <div class="bars">${v.s.map(() => '<i><b></b></i>').join('')}</div>
-    <div class="hud"><div><small>סצנה</small><b class="hs">1/${v.s.length}</b></div><div><small>הבנה</small><b class="hp">0%</b></div></div>
+    <div class="hud"><div><small>סצנה</small><b class="hs">1/${v.s.length}</b></div><div><small>התקדמות</small><b class="hp">0%</b></div></div>
     <div class="stage p9"></div>
     <div class="cap" aria-live="polite"></div>
     <div class="pz">${svg(ICON.play)}</div>
