@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">גלגלת</string>
+    <string name="widget_name">גלגלת: הסרטון של היום</string>
+    <string name="widget_desc">הרצף, היעד היומי והסרטון של היום</string>
 </resources>

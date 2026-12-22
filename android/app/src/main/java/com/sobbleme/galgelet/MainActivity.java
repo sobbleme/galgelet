@@ -2,6 +2,9 @@ package com.sobbleme.galgelet;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -48,7 +51,10 @@ import java.util.regex.Pattern;
  * גלגלת: the whole app is one full-screen WebView.
  * - The clips ship inside the APK (assets/site), so the app works offline from the first launch.
  * - The ⟳ button downloads newer clips into files/site; those win over the bundled copy when newer.
- * - Narration uses Android's own text-to-speech (Hebrew), exposed to the page as window.GalgeletNative.
+ * - Narration: the recorded narrator (audio/*.mp3 in the site) or Android's own Hebrew text-to-speech,
+ *   exposed to the page as window.GalgeletNative.
+ * - 2.0: updates download only the files whose fingerprint changed (update2), a daily reminder
+ *   (Reminders + ReminderReceiver) and a home-screen widget with the clip of the day (ClipWidget).
  */
 public class MainActivity extends Activity {
     static final String HOST = "appassets.androidplatform.net";
@@ -60,6 +66,7 @@ public class MainActivity extends Activity {
     volatile boolean useDownloaded = false;
     volatile boolean updating = false;
     File siteDir;
+    volatile String pendingClip = "";
     final Handler ui = new Handler(Looper.getMainLooper());
 
     @Override
@@ -69,6 +76,7 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(0xFF000000);
         siteDir = new File(getFilesDir(), "site");
         chooseSource();
+        pendingClip = clipOf(getIntent());
 
         web = new WebView(this);
         web.setBackgroundColor(0xFFA8231B);
@@ -203,6 +211,9 @@ public class MainActivity extends Activity {
         if (n.endsWith(".png")) return "image/png";
         if (n.endsWith(".svg")) return "image/svg+xml";
         if (n.endsWith(".css")) return "text/css";
+        if (n.endsWith(".mp3")) return "audio/mpeg";
+        if (n.endsWith(".ogg") || n.endsWith(".opus")) return "audio/ogg";
+        if (n.endsWith(".woff2")) return "font/woff2";
         return "application/octet-stream";
     }
 
@@ -214,6 +225,13 @@ public class MainActivity extends Activity {
         File vf = new File(getFilesDir(), "site.version");
         if (vf.isFile()) try (InputStream in = new FileInputStream(vf)) { down = readAll(in).trim(); } catch (IOException ignored) { }
         useDownloaded = down != null && siteDir.isDirectory() && compare(down, bundled) > 0;
+        // a 2.0 update keeps only the files that differ from this APK's copy: if the APK changed since, start fresh
+        if (useDownloaded) {
+            try (InputStream in = new FileInputStream(new File(siteDir, "version.json"))) {
+                String base = new JSONObject(readAll(in)).optString("base", "");
+                if (!base.isEmpty() && !base.equals(bundled)) useDownloaded = false;
+            } catch (Exception ignored) { }
+        }
     }
 
     static String versionOf(String json) {
@@ -301,6 +319,110 @@ public class MainActivity extends Activity {
                 updating = false;
             }
         }).start();
+    }
+
+    static void copyFile(File from, File to) throws IOException {
+        File dir = to.getParentFile();
+        if (dir != null) dir.mkdirs();
+        try (InputStream in = new FileInputStream(from); OutputStream os = new FileOutputStream(to)) {
+            byte[] b = new byte[65536];
+            int k;
+            while ((k = in.read(b)) > 0) os.write(b, 0, k);
+        }
+    }
+
+    static void fetchTo(String url, File out) throws IOException {
+        File dir = out.getParentFile();
+        if (dir != null) dir.mkdirs();
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setUseCaches(false);
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(30000);
+        try {
+            if (c.getResponseCode() != 200) throw new IOException(url + " " + c.getResponseCode());
+            try (InputStream in = c.getInputStream(); OutputStream os = new FileOutputStream(out)) {
+                byte[] b = new byte[65536];
+                int k;
+                while ((k = in.read(b)) > 0) os.write(b, 0, k);
+            }
+        } finally { c.disconnect(); }
+    }
+
+    /**
+     * 2.0 update: list = [[file, fingerprint], ...]. A file identical to the APK's copy is not stored at all
+     * (serve() falls back to the APK), one identical to the current download is copied, only the rest is downloaded.
+     */
+    void download2(String base, String listJson, String version) {
+        if (updating) return;
+        updating = true;
+        new Thread(() -> {
+            File tmp = new File(getFilesDir(), "site_tmp");
+            try {
+                if (!base.startsWith("https://")) throw new IOException("bad base");
+                deleteAll(tmp);
+                tmp.mkdirs();
+                JSONArray list = new JSONArray(listJson);
+                if (list.length() == 0) throw new IOException("empty");
+                String bundled = "";
+                JSONObject inApk = new JSONObject(), inSite = new JSONObject();
+                try (InputStream in = getAssets().open("site/version.json")) {
+                    JSONObject j = new JSONObject(readAll(in));
+                    bundled = j.optString("v", "");
+                    JSONObject s = j.optJSONObject("sums");
+                    if (s != null) inApk = s;
+                } catch (Exception ignored) { }
+                if (useDownloaded) try (InputStream in = new FileInputStream(new File(siteDir, "version.json"))) {
+                    JSONObject s = new JSONObject(readAll(in)).optJSONObject("sums");
+                    if (s != null) inSite = s;
+                } catch (Exception ignored) { }
+                JSONObject sums = new JSONObject();
+                List<String> get = new ArrayList<>();
+                for (int i = 0; i < list.length(); i++) {
+                    JSONArray it = list.getJSONArray(i);
+                    String rel = it.getString(0), h = it.getString(1);
+                    if (rel.contains("..") || rel.startsWith("/") || rel.equals("version.json")) throw new IOException("bad path");
+                    sums.put(rel, h);
+                    if (h.equals(inApk.optString(rel, null))) continue;
+                    File have = new File(siteDir, rel);
+                    if (useDownloaded && have.isFile() && h.equals(inSite.optString(rel, null))) { copyFile(have, new File(tmp, rel)); continue; }
+                    get.add(rel);
+                }
+                String q = "?v=" + URLEncoder.encode(version, "UTF-8");
+                int n = get.size();
+                for (int i = 0; i < n; i++) {
+                    fetchTo(base + get.get(i) + q, new File(tmp, get.get(i)));
+                    js("window.__nativeProgress && window.__nativeProgress(" + (i + 1) + "," + n + ")");
+                }
+                if (n == 0) js("window.__nativeProgress && window.__nativeProgress(1,1)");
+                JSONObject vj = new JSONObject();
+                vj.put("v", version);
+                vj.put("base", bundled);
+                vj.put("sums", sums);
+                try (OutputStream os = new FileOutputStream(new File(tmp, "version.json"))) {
+                    os.write(vj.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                File old = new File(getFilesDir(), "site_old");
+                deleteAll(old);
+                if (siteDir.exists() && !siteDir.renameTo(old)) throw new IOException("swap");
+                if (!tmp.renameTo(siteDir)) { old.renameTo(siteDir); throw new IOException("swap"); }
+                try (OutputStream os = new FileOutputStream(new File(getFilesDir(), "site.version"))) {
+                    os.write(version.getBytes(StandardCharsets.UTF_8));
+                }
+                deleteAll(old);
+                useDownloaded = true;
+                ui.post(() -> web.reload());
+            } catch (Exception e) {
+                deleteAll(tmp);
+                js("window.__nativeUpdateFailed && window.__nativeUpdateFailed()");
+            } finally {
+                updating = false;
+            }
+        }).start();
+    }
+
+    static String clipOf(Intent i) {
+        String c = i == null ? null : i.getStringExtra("clip");
+        return c != null && c.matches("[A-Za-z0-9_-]{1,60}") ? c : "";
     }
 
     /* ---------- helpers ---------- */
@@ -419,12 +541,53 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void update2(String base, String listJson, String version) {
+            download2(base, listJson, version);
+        }
+
+        /** Daily reminder at h:m (only if today's goal is not met yet). */
+        @JavascriptInterface
+        public void setReminder(boolean on, int h, int m) {
+            SharedPreferences.Editor e = Reminders.prefs(MainActivity.this).edit();
+            e.putBoolean("remOn", on).putInt("remH", Math.max(0, Math.min(23, h))).putInt("remM", Math.max(0, Math.min(59, m))).apply();
+            if (on && Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                ui.post(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7));
+            }
+            Reminders.schedule(MainActivity.this);
+        }
+
+        /** The page's streak / goal / clip of the day, for the widget and the reminder text. */
+        @JavascriptInterface
+        public void setWidget(String json) {
+            if (json == null || json.length() > 4000) return;
+            Reminders.prefs(MainActivity.this).edit().putString("widget", json).apply();
+            ClipWidget.refresh(MainActivity.this);
+        }
+
+        /** A clip the app was opened for (from the widget or the reminder), once. */
+        @JavascriptInterface
+        public String pendingClip() {
+            String c = pendingClip;
+            pendingClip = "";
+            return c;
+        }
+
+        @JavascriptInterface
         public void openUrl(String url) {
             if (url != null && url.startsWith("https://")) ui.post(() -> openExternal(url));
         }
     }
 
     /* ---------- lifecycle ---------- */
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String c = clipOf(intent);
+        if (!c.isEmpty()) js("window.__openClip && window.__openClip('" + c + "')");
+    }
 
     @Override
     public void onBackPressed() {

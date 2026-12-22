@@ -1,4 +1,4 @@
-# Builds the גלגלת Android app on every push and puts it at
+# On every push: checks the site, then builds the גלגלת Android app and puts it at
 # https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk
 name: Android app
 
@@ -19,6 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # the same check deploy.sh runs before pushing: files, every clip and scene, recordings, screens, learning tools
+      - name: Check the site
+        run: python3 tools/check.py .
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,22 +36,46 @@ jobs:
         run: |
           S=android/app/src/main/assets/site
           rm -rf "$S"; mkdir -p "$S"
-          cp -r index.html app.js native.js manifest.webmanifest version.json data icons "$S/"
+          cp -r index.html app.js learn.js native.js manifest.webmanifest version.json data icons "$S/"
+          if [ -d audio ]; then cp -r audio "$S/"; fi
 
-      # Signed with Android's standard debug key for now. A permanent release key (secrets
-      # KEYSTORE_B64 + KS_PASS, assembleRelease) would let future app versions install over old ones.
+      # The permanent release key (secrets KEYSTORE_B64 + KS_PASS): every new app version installs over the
+      # previous one. Without the secrets the app is signed with the standard debug key.
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KEYSTORE_B64" | base64 -d -i > android/app/release.jks
+            keytool -list -v -keystore android/app/release.jks -storepass "$KS_PASS" | grep -i "SHA256:" || true
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            echo "no release key: building with the debug key"
+          fi
+
       - name: Build
-        run: gradle -p android assembleDebug --no-daemon --stacktrace
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          if [ "$SIGNED" = 1 ]; then
+            gradle -p android assembleRelease --no-daemon --stacktrace
+            cp android/app/build/outputs/apk/release/app-release.apk galgelet.apk
+          else
+            gradle -p android assembleDebug --no-daemon --stacktrace
+            cp android/app/build/outputs/apk/debug/app-debug.apk galgelet.apk
+          fi
+          rm -f android/app/release.jks
+          ls -la galgelet.apk
 
       - name: Publish the download
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk galgelet.apk
           V=$(sed -n 's/.*"v":"\([^"]*\)".*/\1/p' version.json)
+          N="גלגלת לאנדרואיד · סרטונים בגרסה $V. מורידים את galgelet.apk ומתקינים. סרטונים חדשים מגיעים דרך כפתור ⟳ באפליקציה."
           if ! gh release view app >/dev/null 2>&1; then
-            gh release create app --title "גלגלת לאנדרואיד" --notes "מורידים את galgelet.apk ומתקינים. סרטונים חדשים מגיעים דרך כפתור ⟳ באפליקציה." --latest
+            gh release create app --title "גלגלת לאנדרואיד" --notes "$N" --latest
           fi
           gh release upload app galgelet.apk --clobber
-          gh release edit app --notes "גלגלת לאנדרואיד · סרטונים בגרסה $V. מורידים את galgelet.apk ומתקינים. סרטונים חדשים מגיעים דרך כפתור ⟳ באפליקציה."
-
+          gh release edit app --notes "$N"

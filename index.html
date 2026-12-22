@@ -46,8 +46,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 
 .bars{position:absolute;top:max(64px,calc(env(safe-area-inset-top) + 58px));inset-inline:14px;display:flex;gap:4px;z-index:3}
 .bars i{flex:1;height:3px;border-radius:2px;background:#ffffff40;overflow:hidden}
-.bars b{display:block;height:100%;width:0;background:#fff}
-@keyframes fill{from{width:0}to{width:100%}}
+.bars b{display:block;height:100%;width:100%;background:#fff;transform:scaleX(0);transform-origin:right;will-change:transform}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .card.paused .bars b,.card.paused .vis *{animation-play-state:paused!important}
 
 .stage{position:absolute;inset:82px 16px 200px;padding-inline-end:58px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px}
@@ -169,8 +169,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .quiz .opt.wrong{background:#c0392b;border-color:#c0392b}
 .quiz .fb{min-height:1.5em;font-weight:800;font-size:18px}
 .quiz .row{display:flex;gap:10px;flex-wrap:wrap}
-.quiz .nx,.quiz .rp{border:0;border-radius:99px;padding:12px 20px;font-weight:800;min-height:48px}
-.quiz .nx{background:var(--y);color:#111}
+.quiz .nx,.quiz .rp,.quiz .nq{border:0;border-radius:99px;padding:12px 20px;font-weight:800;min-height:48px}
+.quiz .nx,.quiz .nq{background:var(--y);color:#111}
 .quiz .rp{background:#ffffff26}
 
 .end{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px;padding:24px;background:#141210}
@@ -230,10 +230,25 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .cap{background:none;inset-inline:10px 66px;bottom:96px;padding:0 4px;text-align:center;font-size:clamp(22px,6.6vw,30px);font-weight:900;line-height:1.22;color:#fff;text-shadow:2px 2px 0 #111,-2px 2px 0 #111,2px -2px 0 #111,-2px -2px 0 #111,0 3px 0 #111,3px 0 0 #111,0 -3px 0 #111,-3px 0 0 #111,0 6px 10px #0009}
 .cap em{font-style:normal;color:var(--y)}
 .big,.year,.num{text-shadow:2px 2px 0 #111,-2px 2px 0 #111,2px -2px 0 #111,-2px -2px 0 #111,0 4px 0 #111}
+/* interactive scenes (t:'play'): drag the sliders and watch the graph change */
+.play{width:calc(100% + 58px);margin-inline-end:-58px;background:#0000002e;border:3px solid #151515;border-radius:18px;padding:6px 10px 10px;box-shadow:0 6px 0 #00000059}
+.play svg{width:100%;height:auto;max-height:28vh;display:block;direction:ltr}
+.play .eq{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:clamp(16px,4.6vw,21px);color:var(--y);margin:2px 0;text-shadow:1px 1px 0 #111}
+.play .note{text-align:center;font-weight:700;font-size:14px;min-height:1.4em}
+.play label{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-top:2px}
+.play label i{font-style:normal;min-width:1.6em;direction:ltr;text-align:center}
+.play label b{min-width:3.6em;direction:ltr;text-align:center;font-variant-numeric:tabular-nums;background:#0006;border-radius:8px;padding:1px 4px}
+.play input[type=range]{flex:1;accent-color:var(--y);height:30px;touch-action:none}
+.play .tap{font-size:12px;opacity:.8;text-align:center}
+.play .gl{stroke:#ffffff1f;stroke-width:1}.play .ax{stroke:#ffffff8c;stroke-width:2}
+.play .cv{fill:none;stroke:var(--y);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.play .cv2{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+.end .sum{background:#fff}
 </style>
 </head>
 <body>
 <div id="app">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="olf" x="-30%" y="-20%" width="160%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.7" result="d"/><feFlood flood-color="#151515"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
   <header id="top">
     <button id="back" aria-label="חזרה לנושאים"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <span id="lbl"></span>
@@ -274,6 +289,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 <script src="data/g12.js"></script>
 <script src="data/lashon.js"></script>
 <script src="data/lit.js"></script>
+<script src="data/audio.js"></script>
+<script src="data/practice.js"></script>
 <script>
 {
 /* ============ CONTENT — subjects here; clips live in data/g10.js, g11.js, g12.js ============ */
@@ -645,7 +662,68 @@ function stage(c) {
   const acts = (c.a || []).map(actor);
   const props = (c.p || []).map(p => PR[p.p] ? PR[p.p](p) : '');
   const front = (c.pf || []).map(p => PR[p.p] ? PR[p.p](p) : '');
-  return `<div class="vis stg" aria-hidden="true"><svg viewBox="0 0 320 200"><defs><filter id="olf" x="-30%" y="-20%" width="160%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.7" result="d"/><feFlood flood-color="#151515"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${bg}<path d="M0 186H320" stroke="#ffffff40" stroke-width="2"/>${props.join('')}${acts.map(a => a.svg).join('')}${front.join('')}${acts.map(a => a.b).join('')}</svg></div>`;
+  return `<div class="vis stg" aria-hidden="true"><svg viewBox="0 0 320 200">${bg}<path d="M0 186H320" stroke="#ffffff40" stroke-width="2"/>${props.join('')}${acts.map(a => a.svg).join('')}${front.join('')}${acts.map(a => a.b).join('')}</svg></div>`;
+}
+
+/* ---------- interactive scenes: scene {t:'play', w: widget, o: {start values}} ----------
+   Sliders change a live graph. Touching a slider pauses the clip so you can play with it. */
+const fx = n => { const r = Math.round(n * 100) / 100; return (Object.is(r, -0) ? 0 : r).toString(); };
+const sgn = n => (n < 0 ? '− ' : '+ ') + fx(Math.abs(n));
+const PX = x => 160 + x * 20, PY = y => 100 - y * 20;
+function grid() { let o = ''; for (let x = -7; x <= 7; x++) o += `<path d="M${PX(x)} 0V200" class="gl"/>`; for (let y = -4; y <= 4; y++) o += `<path d="M0 ${PY(y)}H320" class="gl"/>`; return o + `<path d="M0 100H320M160 0V200" class="ax"/>`; }
+function curve(f, x0 = -8, x1 = 8, cls = 'cv', X = PX, Y = PY) { let d = '', pen = false; for (let x = x0; x <= x1 + 1e-9; x += .05) { const y = f(x), ok = isFinite(y) && Math.abs(y) < 12; if (ok) { d += `${pen ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`; pen = true; } else pen = false; } return `<path d="${d}" class="${cls}"/>`; }
+const dot = (x, y, c = '#fff', r = 6) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${c}" stroke="#111" stroke-width="2"/>`;
+const PLAY = {
+  parab: {s: [['a', -3, 3, .5, 1], ['p', -4, 4, .5, 0], ['k', -4, 4, .5, -2]],
+    eq: v => `y = ${fx(v.a)}(x ${sgn(-v.p)})² ${sgn(v.k)}`,
+    draw(v) { const a = v.a || .0001, f = x => a * (x - v.p) ** 2 + v.k, D = -v.k / a; let o = grid() + curve(f) + dot(PX(v.p), PY(v.k), '#ffd60a', 7); if (D >= 0) [v.p - Math.sqrt(D), v.p + Math.sqrt(D)].forEach(x => { o += dot(PX(x), PY(0)); }); return o; },
+    note(v) { const D = -v.k / (v.a || .0001); return v.a === 0 ? 'a = 0: זאת כבר לא פרבולה, זה ישר!' : `קודקוד (${fx(v.p)}, ${fx(v.k)}) · ${v.a > 0 ? 'מחייכת' : 'עצובה'} · ${D > 0 ? 'שני שורשים' : D === 0 ? 'שורש אחד' : 'אין שורשים'}`; }},
+  line: {s: [['m', -3, 3, .5, 1], ['b', -4, 4, .5, 1]],
+    eq: v => `y = ${fx(v.m)}x ${sgn(v.b)}`,
+    draw(v) { return grid() + curve(x => v.m * x + v.b) + dot(PX(0), PY(v.b), '#ffd60a', 7) + `<path d="M${PX(1)} ${PY(v.m + v.b)}H${PX(2)}V${PY(2 * v.m + v.b)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/>`; },
+    note: v => v.m === 0 ? 'שיפוע 0: ישר אופקי' : `צעד אחד ימינה = ${v.m > 0 ? 'עולים' : 'יורדים'} ${fx(Math.abs(v.m))}`},
+  sine: {s: [['A', .5, 3, .5, 2], ['B', .5, 3, .5, 1]],
+    eq: v => `y = ${fx(v.A)}·sin(${fx(v.B)}x)`,
+    draw(v) { return grid() + `<path d="M0 ${PY(v.A)}H320M0 ${PY(-v.A)}H320" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5"/>` + curve(x => v.A * Math.sin(v.B * x)); },
+    note: v => `משרעת ${fx(v.A)} · מחזור 2π/${fx(v.B)} ≈ ${fx(2 * Math.PI / v.B)}`},
+  deriv: {s: [['x₀', -3, 3, .25, -2]],
+    eq: v => { const x = v['x₀'], m = .75 * x * x - 2; return `f′(${fx(x)}) = ${fx(m)}`; },
+    draw(v) { const f = x => .25 * x ** 3 - 2 * x, x0 = v['x₀'], m = .75 * x0 * x0 - 2, y0 = f(x0), c = Math.abs(m) < .15 ? '#ffd60a' : m > 0 ? '#2ecc71' : '#ff5a5f'; return grid() + curve(f, -8, 8, 'cv2') + `<path d="M${PX(x0 - 3)} ${PY(y0 - 3 * m)}L${PX(x0 + 3)} ${PY(y0 + 3 * m)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/>` + dot(PX(x0), PY(y0), c, 7); },
+    note(v) { const m = .75 * v['x₀'] ** 2 - 2; return Math.abs(m) < .15 ? 'שיפוע אפס: נקודת קיצון!' : m > 0 ? 'שיפוע חיובי: הפונקציה עולה' : 'שיפוע שלילי: הפונקציה יורדת'; }},
+  unit: {s: [['θ', 0, 360, 15, 30]],
+    eq: v => { const r = v['θ'] * Math.PI / 180; return `sin ${v['θ']}° = ${fx(Math.sin(r))} · cos ${v['θ']}° = ${fx(Math.cos(r))}`; },
+    draw(v) { const r = v['θ'] * Math.PI / 180, R = 80, cx = 160, cy = 100, x = cx + R * Math.cos(r), y = cy - R * Math.sin(r); return `<path d="M60 100H260M160 10V190" class="ax"/><circle cx="160" cy="100" r="${R}" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M${cx} ${cy}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#fff" stroke-width="3"/><path d="M${cx} ${cy}H${x.toFixed(1)}" stroke="#ffd60a" stroke-width="6" stroke-linecap="round"/><path d="M${x.toFixed(1)} ${cy}V${y.toFixed(1)}" stroke="#2ecc71" stroke-width="6" stroke-linecap="round"/>` + dot(x, y, '#fff', 7) + `<text x="300" y="30" class="tx" style="font-size:13px;fill:#ffd60a;text-anchor:end">צהוב = cos</text><text x="300" y="48" class="tx" style="font-size:13px;fill:#2ecc71;text-anchor:end">ירוק = sin</text>`; },
+    note: v => { const t = v['θ'] % 360, q = t < 90 ? 1 : t < 180 ? 2 : t < 270 ? 3 : 4; return `רביע ${q}: sin ${q <= 2 ? 'חיובי' : 'שלילי'}, cos ${q === 1 || q === 4 ? 'חיובי' : 'שלילי'}`; }},
+  expo: {s: [['a', .25, 3, .25, 2]],
+    eq: v => `y = ${fx(v.a)}ˣ`,
+    draw(v) { return grid() + curve(x => Math.pow(v.a, x)) + dot(PX(0), PY(1), '#ffd60a', 7); },
+    note: v => v.a === 1 ? 'a = 1: קו ישר, אין גדילה' : v.a > 1 ? 'a > 1: גדילה מעריכית' : '0 < a < 1: דעיכה מעריכית'},
+  area: {s: [['b', .25, 3, .25, 2]],
+    eq: v => `∫₀^${fx(v.b)} x² dx = ${fx(v.b ** 3 / 3)}`,
+    draw(v) { const X = x => 40 + x * 75, Y = y => 185 - y * 18; let poly = `M${X(0)} ${Y(0)}`; for (let x = 0; x <= v.b + 1e-9; x += .05) poly += `L${X(x).toFixed(1)} ${Y(x * x).toFixed(1)}`; poly += `L${X(v.b)} ${Y(0)}Z`; return `<path d="M20 ${Y(0)}H310M${X(0)} 195V5" class="ax"/><path d="${poly}" fill="#ffd60a55"/>` + curve(x => x * x, -.4, 3.3, 'cv', X, Y) + `<path d="M${X(v.b)} ${Y(0)}V${Y(v.b * v.b)}" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>`; },
+    note: v => `השטח הצהוב = b³/3 = ${fx(v.b ** 3 / 3)}`},
+  proj: {s: [['θ°', 15, 75, 5, 45], ['v', 10, 30, 2, 20]],
+    eq: v => { const r = v['θ°'] * Math.PI / 180; return `R = v²·sin2θ / g = ${fx(v.v ** 2 * Math.sin(2 * r) / 10)} m`; },
+    draw(v) { const r = v['θ°'] * Math.PI / 180, g = 10, vx = v.v * Math.cos(r), vy = v.v * Math.sin(r), T = 2 * vy / g, S = 3.4, X = x => 20 + x * S, Y = y => 185 - y * S; let d = ''; for (let t = 0; t <= T + 1e-9; t += T / 60) d += `${t ? 'L' : 'M'}${X(vx * t).toFixed(1)} ${Y(vy * t - g * t * t / 2).toFixed(1)}`; const H = vy * vy / (2 * g); return `<path d="M10 185H312" class="ax"/><path d="${d}" class="cv"/>` + dot(X(vx * T / 2), Y(H), '#fff', 6) + `<path d="M20 185l${(30 * Math.cos(r)).toFixed(1)} ${(-30 * Math.sin(r)).toFixed(1)}" stroke="#ff5a5f" stroke-width="4" stroke-linecap="round"/>`; },
+    note: v => { const r = v['θ°'] * Math.PI / 180; return `גובה מרבי ${fx((v.v * Math.sin(r)) ** 2 / 20)} m${v['θ°'] === 45 ? ' · 45°: הטווח הכי ארוך!' : ''}`; }}
+};
+function playHTML(sc) {
+  const W = PLAY[sc.w]; if (!W) return '';
+  const o = sc.o || {}, v = Object.fromEntries(W.s.map(([k, , , , d]) => [k, o[k] ?? d]));
+  return `<div class="play" data-w="${esc(sc.w)}" data-v="${esc(JSON.stringify(v))}"><div class="eq">${esc(W.eq(v))}</div><svg viewBox="0 0 320 200">${W.draw(v)}</svg><div class="note">${esc(W.note(v))}</div>` +
+    W.s.map(([k, mn, mx, st]) => `<label><i>${esc(k)}</i><input type="range" min="${mn}" max="${mx}" step="${st}" value="${v[k]}" data-k="${esc(k)}" aria-label="${esc(k)}"><b>${fx(v[k])}</b></label>`).join('') + `<div class="tap">גררו את הסליידרים 👆</div></div>`;
+}
+function initPlay(root, onTouch) {
+  root.querySelectorAll('.play').forEach(el => {
+    const W = PLAY[el.dataset.w]; if (!W) return;
+    let v = {}; try { v = JSON.parse(el.dataset.v); } catch (e) {}
+    el.addEventListener('input', e => {
+      const r = e.target.closest('input[data-k]'); if (!r) return;
+      v[r.dataset.k] = +r.value; r.nextElementSibling.textContent = fx(+r.value);
+      el.querySelector('svg').innerHTML = W.draw(v); el.querySelector('.eq').textContent = W.eq(v); el.querySelector('.note').textContent = W.note(v);
+      onTouch && onTouch();
+    });
+  });
 }
 
 /* ---------- state ---------- */
@@ -658,8 +736,10 @@ const store = {
 };
 let xp = store.get('xp', 0), grade = store.get('grade', 0), muted = store.get('muted', false), rate = store.get('rate', 1);
 const liked = new Set(store.get('liked', [])), saved = new Set(store.get('saved', [])), done = new Set(store.get('done', [])), answered = new Set(store.get('answered', []));
+const savedAt = store.get('savedAt', {}); // clip id -> the scene you saved it at
 const RATES = [1, 1.15, 1.3, 0.9];
 let view = 'start', curList = [];
+let cur = null, vid = null, si = 0, tok = 0, timer = 0;
 
 const ICON = {
   heart: '<path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 4.5 7 4.5c2.1 0 3.7 1.2 5 3 1.3-1.8 2.9-3 5-3 3.7 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/>',
@@ -671,8 +751,21 @@ const ICON = {
 };
 const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${p}</svg>`;
 
-/* ---------- voice: Claude voice first, then the browser's Hebrew voice, else subtitles only ---------- */
+/* ---------- voice: the recorded narrator first (audio/), then the Claude voice, then the phone's Hebrew voice, else captions ----------
+   ONE KEY: the setting 'narration' (galgelet:narration) = auto | phone | captions. auto = recorded voice whenever the clip has it.
+   The recordings and their scene timings come from data/audio.js (made by galgelet-tts/record.py). A clip whose text changed after
+   it was recorded (hash mismatch) is not played with the old recording: it falls back to the next voice. */
 let tts = null, ttsOff = false, voice = null, webBroken = false, webFails = 0;
+const AUDIO_DIR = 'audio/', AUD = window.GALGELET_AUDIO || {};
+let narr = store.get('narration', 'auto');
+const audBad = new Set(), hashMemo = new Map();
+// 32-bit FNV-1a over UTF-16 code units (same as record.py)
+const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
+const quizText = v => qs(v).flatMap(q => [q.q || '', q.why || '']).join('\n');
+function hashOf(v) { if (!hashMemo.has(v.id)) hashMemo.set(v.id, [fnv(v.s.map(x => x.say || '').join('\n')), fnv(quizText(v))]); return hashMemo.get(v.id); }
+function audFor(v) { const a = v && AUD[v.id]; return a && !audBad.has(v.id) && Array.isArray(a.c) && a.c.length === v.s.length && a.h === hashOf(v)[0] ? a : null; }
+const audQuiz = v => { const a = audFor(v); return a && a.qh === hashOf(v)[1] && Array.isArray(a.q) ? a : null; };
+const hasAnyAudio = () => narr !== 'phone' && Object.keys(AUD).length > 0;
 const synth = window.speechSynthesis || null;
 // one narrator only: the male Claude voice; in a plain browser, prefer a male Hebrew voice (Asaf, Avri)
 function pickVoice() { if (!synth) return; const he = synth.getVoices().filter(v => /^(he|iw)/i.test(v.lang)), want = store.get('voiceName', ''); voice = (want && he.find(v => v.name === want)) || he.find(v => /asaf|avri|david|male/i.test(v.name)) || he[0] || null; drawSnd(); }
@@ -690,9 +783,13 @@ try {
     drawSnd();
   }).catch(() => {});
 } catch (e) {}
-function engine() { return muted ? 'timer' : (tts && !ttsOff) ? 'tts' : (voice && !webBroken) ? 'web' : 'timer'; }
+function engine(v = vid) {
+  if (muted || narr === 'captions') return 'timer';
+  if (narr !== 'phone' && audFor(v)) return 'audio';
+  return (tts && !ttsOff) ? 'tts' : (voice && !webBroken) ? 'web' : 'timer';
+}
 function drawSnd() {
-  const on = engine() !== 'timer';
+  const on = !muted && narr !== 'captions' && (engine() !== 'timer' || (!vid && (hasAnyAudio() || tts || voice)));
   sndBtn.innerHTML = svg(on ? ICON.on : ICON.off);
   sndBtn.setAttribute('aria-label', on ? 'השתקה' : 'הפעלת קול');
   spdBtn.textContent = '×' + rate;
@@ -725,6 +822,80 @@ function speakWeb(text, onEnd) {
 }
 addEventListener('galgelet:voice', () => { webBroken = false; webFails = 0; drawSnd(); });
 
+/* recorded narration: one shared <audio> (never two voices at once). Files are fetched into memory (blob),
+   so jumping to a scene works the same on the web, inside Claude and inside the Android app. */
+const au = new Audio(); au.preload = 'auto';
+let auSrc = '', auMode = null, auTok = -1, segEnd = 0, segThen = null, auIv = 0;
+const blobs = new Map();
+async function audioUrl(file) {
+  if (blobs.has(file)) return blobs.get(file);
+  const a = AUD[file.split('.')[0]], ver = a ? (/\.q\./.test(file) ? a.qh : a.h) : '1'; // a new recording gets a new address (no stale cache)
+  const r = await fetch(AUDIO_DIR + file + '?v=' + ver);
+  if (!r.ok) throw new Error(file + ' ' + r.status);
+  const u = URL.createObjectURL(new Blob([await r.arrayBuffer()], {type: 'audio/mpeg'}));
+  blobs.set(file, u);
+  if (blobs.size > 8) { const [k, x] = blobs.entries().next().value; if (x !== auSrc) { URL.revokeObjectURL(x); blobs.delete(k); } }
+  return u;
+}
+function setSrc(u) { if (auSrc !== u) { auSrc = u; au.src = u; } }
+function whenReady(fn) { if (au.readyState >= 1) fn(); else au.addEventListener('loadedmetadata', fn, {once: true}); }
+function audFail(t, id) {
+  audBad.add(id); auMode = null; au.pause();
+  if (t === tok && vid && vid.id === id) startFrom(si);
+}
+function playClipAudio(t, i) {
+  const A = audFor(vid), id = vid.id;
+  audioUrl(id + '.mp3').then(u => {
+    if (t !== tok) return;
+    setSrc(u);
+    whenReady(() => {
+      if (t !== tok) return;
+      auTok = t; auMode = 'clip'; au.playbackRate = rate;
+      try { au.currentTime = A.c[i]; } catch (e) {}
+      au.play().catch(err => {
+        if (t !== tok) return;
+        if (err && err.name === 'NotAllowedError') { cur.classList.add('paused'); musicStop(); toast('נגיעה במסך מפעילה את הקול'); }
+        else audFail(t, id);
+      });
+      auTick();
+    });
+  }).catch(() => audFail(t, id));
+  // get the next clip's voice ready, so there is no wait when you scroll
+  const nx = cur && cur.nextElementSibling, nv = nx && byId[nx.dataset.id];
+  if (nv && audFor(nv)) audioUrl(nv.id + '.mp3').catch(() => {});
+}
+function auTick() {
+  clearInterval(auIv);
+  auIv = setInterval(() => {
+    if (au.paused) return;
+    if (auMode === 'clip' && auTok === tok && vid) {
+      const A = audFor(vid); if (!A) return;
+      const tm = au.currentTime;
+      while (si + 1 < vid.s.length && tm >= A.c[si + 1] - .04) { si++; drawScene(); }
+    } else if (auMode === 'seg' && au.currentTime >= segEnd) { au.pause(); auMode = null; const f = segThen; segThen = null; f && f(); }
+  }, 80);
+}
+au.addEventListener('ended', () => {
+  if (auMode === 'clip' && auTok === tok && vid && cur) { auMode = null; quiz(); }
+  else if (auMode === 'seg') { auMode = null; const f = segThen; segThen = null; f && f(); }
+});
+au.addEventListener('error', () => { if (auMode === 'clip' && vid) audFail(tok, vid.id); });
+// play a piece of a file (a quiz question, an explanation, "correct!")
+function playSeg(file, start, end, then) {
+  const t = tok;
+  audioUrl(file).then(u => {
+    if (t !== tok) return;
+    setSrc(u);
+    whenReady(() => {
+      if (t !== tok) return;
+      auMode = 'seg'; segEnd = end; segThen = then || null; au.playbackRate = rate;
+      try { au.currentTime = start; } catch (e) {}
+      au.play().catch(() => { auMode = null; });
+      auTick();
+    });
+  }).catch(() => {});
+}
+
 /* ---------- screens ---------- */
 function show(v) {
   view = v;
@@ -748,6 +919,19 @@ function drawBrowse() {
   const keys = Object.keys(SUB), core = keys.filter(k => SUB[k].core).map(block).join(''), elec = keys.filter(k => !SUB[k].core).map(block).join('');
   const html = (core ? `<h2 class="sec">מקצועות חובה<span>מה שכולם ניגשים אליו בבגרות</span></h2>${core}` : '') + (elec ? `<h2 class="sec">מגמות בחירה<span>המקצועות המורחבים שבוחרים</span></h2>${elec}` : '');
   $('#subs').innerHTML = html || `<p class="empty">עוד אין סרטונים לכיתה הזאת. בקרוב.</p>`;
+  dispatchEvent(new Event('galgelet:browse'));
+}
+// any list of clips (search results, saved clips, review, the daily plan), optionally from clip n at scene sc
+function playList(ids, label, n = 0, sc = 0) {
+  curList = ids.map(id => byId[id]).filter(Boolean);
+  if (!curList.length) return;
+  session = [];
+  $('#lbl').textContent = label || 'גלגלת';
+  render(); show('feed');
+  const card = feed.children[Math.min(n, curList.length - 1)];
+  card.scrollIntoView({behavior: 'instant', block: 'start'});
+  play(card);
+  if (sc > 0 && sc < vid.s.length) startFrom(sc);
 }
 function mix(list) {
   const groups = {}; list.forEach(v => (groups[v.sub] = groups[v.sub] || []).push(v));
@@ -755,8 +939,10 @@ function mix(list) {
   while (out.length < list.length) keys.forEach(k => groups[k].length && out.push(groups[k].shift()));
   return out;
 }
+let session = []; // clips watched to the end since this feed opened (for the summary)
 function openFeed(sub, topic) {
   const vids = VIDEOS.filter(v => v.g.includes(grade));
+  session = [];
   curList = topic ? vids.filter(v => v.sub === sub && v.topic === topic) : mix(vids);
   $('#lbl').textContent = topic ? `${SUB[sub].n} · ${topic}` : `בשבילך · כיתה ${GRADES[grade]}`;
   render();
@@ -794,7 +980,7 @@ function cardHTML(v) {
 function render() {
   stop(); cur = null;
   feed.innerHTML = curList.map(cardHTML).join('') +
-    `<section class="card end"><h2>סיימתם את הנושא הזה</h2><p>עוד סרטונים בדרך. בינתיים אפשר לבחור נושא אחר או לעבור על הכול שוב.</p><button class="topics">לבחירת נושא</button><button class="again">מההתחלה</button></section>`;
+    `<section class="card end"><h2>סיימתם את הנושא הזה</h2><p>הדרך הכי טובה לזכור: לסכם במילים שלכם. גלגלת בודקת מה צדקתם ומה שכחתם.</p><button class="sum">📝 לכתוב סיכום ולבדוק אותו</button><button class="topics">לבחירת נושא</button><button class="again">מההתחלה</button></section>`;
   feed.scrollTop = 0;
   feed.querySelectorAll('.card').forEach(c => io.observe(c));
 }
@@ -806,6 +992,7 @@ function sceneHTML(sc) {
     case 'num': m = `<div class="num${String(sc.big).length > 14 ? ' long' : ''}">${bdi(sc.big)}</div>`; break;
     case 'vs': m = `<div class="vs"><div>${bdi(sc.a)}</div><em>מול</em><div>${bdi(sc.b)}</div></div>`; break;
     case 'list': m = `<ol class="list">${sc.items.map((x, i) => `<li style="--d:${i * .6}s">${bdi(x)}</li>`).join('')}</ol>`; break;
+    case 'play': return playHTML(sc) + (sc.k || sc.big ? `<div class="txt">${k}${sc.big ? `<h3 class="big" style="font-size:clamp(20px,5.6vw,28px)">${bdi(sc.big)}</h3>` : ''}</div>` : '');
     default: {
       // words pop in one by one; in Hebrew lines, a run of math/Latin words stays together left-to-right
       const s = String(sc.big), he = heFirst(s), ch = [];
@@ -818,8 +1005,9 @@ function sceneHTML(sc) {
 }
 
 /* ---------- player ---------- */
-let cur = null, vid = null, si = 0, tok = 0, timer = 0;
 const est = sc => Math.max(2800, sc.say.length * 75 / rate);
+// how long scene i lasts: the recording's real length when the recorded voice plays, else an estimate from the text
+function sceneMs(i) { const A = engine() === 'audio' && audFor(vid); return A ? Math.max(600, ((A.c[i + 1] ?? A.d) - A.c[i]) * 1000 / rate) : est(vid.s[i]); }
 /* ---------- sound: chill background music + soft effects, all made live with WebAudio (no files, works offline) ----------
    music styles: lofi (beat + warm keys + vinyl crackle) · rain (rain + soft pad) · calm (pad + bells) · off
    It stays far under the narration, and a little louder when there is no voice (captions only). */
@@ -934,13 +1122,15 @@ function sfx(kind) {
   } catch (e) {}
 }
 function stop() {
-  tok++; clearTimeout(timer);
+  tok++; clearTimeout(timer); clearInterval(capT);
+  if (!au.paused) au.pause(); auMode = null; segThen = null;
   if (synth) synth.cancel();
   if (tts && tts.active()) tts.stop().catch(() => {});
 }
 function play(card) {
   if (!card || card === cur) return;
-  if (cur) { cur.classList.remove('paused', 'quizzing'); cur.querySelector('.cap') && (cur.querySelector('.cap').textContent = ''); }
+  // the clip you scrolled away from: clear its drawing, so its animations stop using the phone's power
+  if (cur) { cur.classList.remove('paused', 'quizzing'); const c = cur.querySelector('.cap'), st = cur.querySelector('.stage'); if (c) c.textContent = ''; if (st) st.innerHTML = ''; }
   cur = card;
   if (card.classList.contains('end')) { vid = null; stop(); return; }
   vid = byId[card.dataset.id];
@@ -960,7 +1150,7 @@ function capRun(cap, text, ms) {
     const w = ch[n++]; let hi = 0;
     w.forEach((x, i) => { if (len(x) > len(w[hi])) hi = i; });
     cap.innerHTML = w.map((x, i) => i === hi ? `<em>${esc(x)}</em>` : esc(x)).join(' ');
-    cap.style.animation = 'none'; void cap.offsetWidth; cap.style.animation = '';
+    if (cap.animate) cap.animate([{opacity: 0, transform: 'scale(.6)'}, {opacity: 1, transform: 'none'}], {duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.3)'});
   };
   show();
   capT = setInterval(show, Math.max(700, ms / Math.max(1, ch.length)));
@@ -969,22 +1159,25 @@ function drawScene() {
   const sc = vid.s[si], st = cur.querySelector('.stage'), cap = cur.querySelector('.cap');
   sfx(si ? 'whoosh' : 'pop');
   st.innerHTML = sceneHTML(sc);
-  capRun(cap, sc.say, est(sc));
+  if (sc.t === 'play') initPlay(st, () => { if (cur && !cur.classList.contains('paused') && !cur.classList.contains('quizzing')) { togglePause(); toast('עצרנו כדי שתשחקו. נגיעה במסך ממשיכה ▶'); } });
+  const ms = sceneMs(si);
+  capRun(cap, sc.say, ms);
   cur.querySelectorAll('.bars b').forEach((b, i) => {
     b.style.animation = 'none';
-    b.style.width = i < si ? '100%' : '0';
-    if (i === si) { void b.offsetWidth; b.style.animation = `fill ${est(sc)}ms linear forwards`; }
+    b.style.transform = i < si ? 'scaleX(1)' : 'scaleX(0)';
+    if (i === si) { void b.offsetWidth; b.style.animation = `fill ${ms}ms linear forwards`; }
   });
   if (sc.t === 'year') countUp(st.querySelector('.year'), sc.from, sc.big, tok);
 }
 function startFrom(i) {
   const t = ++tok;
-  clearTimeout(timer); if (synth) synth.cancel();
+  clearTimeout(timer); if (synth) synth.cancel(); if (!au.paused) au.pause(); auMode = null;
   si = i;
   cur.classList.remove('paused', 'quizzing');
   drawScene();
   if (!muted) { musicStart(); musicLevelFix(); } else musicStop();
-  if (engine() === 'tts') {
+  if (engine() === 'audio') playClipAudio(t, i);
+  else if (engine() === 'tts') {
     const lines = vid.s.slice(i).map((s, j) => ({text: s.say, voice: VOICE, language: 'he', id: vid.id + '|' + (i + j)}));
     tts.speak(lines, {language: 'he', voice: VOICE, rate}).then(() => { if (t === tok) quiz(); }).catch(err => {
       if (t !== tok) return;
@@ -1013,9 +1206,11 @@ function countUp(el, a, b, t) {
 }
 function quiz() {
   cur.classList.add('quizzing');
-  cur.querySelectorAll('.bars b').forEach(b => { b.style.animation = 'none'; b.style.width = '100%'; });
-  cur.querySelector('.cap').textContent = '';
+  cur.querySelectorAll('.bars b').forEach(b => { b.style.animation = 'none'; b.style.transform = 'scaleX(1)'; });
+  cur.querySelector('.cap').textContent = ''; clearInterval(capT);
   if (!done.has(vid.id)) { done.add(vid.id); store.set('done', [...done]); addXp(10, 'צפיתם עד הסוף'); }
+  if (!session.includes(vid.id)) session.push(vid.id);
+  dispatchEvent(new CustomEvent('galgelet:done', {detail: {id: vid.id}}));
   cur.dataset.score = 0;
   drawQ(cur, 0);
 }
@@ -1030,8 +1225,9 @@ function drawQ(card, n) {
   card.querySelector('.fb').textContent = ''; card.querySelector('.why').textContent = '';
   card.querySelector('.nq').hidden = true; card.querySelector('.nx').hidden = true; card.querySelector('.rp').hidden = true;
   if (card !== cur) return;
-  const e = engine();
-  if (e === 'tts') tts.speak(q.q, {language: 'he', voice: VOICE, rate}).catch(() => {});
+  const e = engine(), AQ = e === 'audio' && audQuiz(v);
+  if (AQ && AQ.q[n * 2]) playSeg(v.id + '.q.mp3', AQ.q[n * 2][0], AQ.q[n * 2][1]);
+  else if (e === 'tts') tts.speak(q.q, {language: 'he', voice: VOICE, rate}).catch(() => {});
   else if (e === 'web') speakWeb(q.q, () => {});
 }
 function answer(card, btn) {
@@ -1047,11 +1243,21 @@ function answer(card, btn) {
   card.querySelector('.nq').hidden = last; card.querySelector('.nx').hidden = !last; card.querySelector('.rp').hidden = !last;
   const key = v.id + '#' + n;
   if (!answered.has(key)) { answered.add(key); store.set('answered', [...answered]); if (ok) addXp(15, 'תשובה נכונה'); }
-  if (engine() !== 'timer' && card === cur && q.why) { if (engine() === 'tts') tts.speak((ok ? 'נכון! ' : 'לא בדיוק. ') + q.why, {language: 'he', voice: VOICE, rate}).catch(() => {}); else speakWeb((ok ? 'נכון! ' : 'לא בדיוק. ') + q.why, () => {}); }
+  dispatchEvent(new CustomEvent('galgelet:answer', {detail: {id: v.id, n, ok}}));
+  const AQ = engine() === 'audio' && card === cur && audQuiz(v);
+  if (AQ && q.why && AQ.q[n * 2 + 1]) { const w = AQ.q[n * 2 + 1]; playSeg(ok ? '_ok.mp3' : '_no.mp3', 0, 30, () => playSeg(v.id + '.q.mp3', w[0], w[1])); }
+  else if (engine() !== 'timer' && card === cur && q.why) { if (engine() === 'tts') tts.speak((ok ? 'נכון! ' : 'לא בדיוק. ') + q.why, {language: 'he', voice: VOICE, rate}).catch(() => {}); else speakWeb((ok ? 'נכון! ' : 'לא בדיוק. ') + q.why, () => {}); }
 }
 function togglePause() {
   if (!cur || !vid || cur.classList.contains('quizzing')) return;
   const ttsOn = engine() === 'tts';
+  if (engine() === 'audio' && auMode === 'clip' && auTok === tok) {
+    // the recording keeps its place: pause and continue from the same word
+    const p = cur.classList.toggle('paused');
+    cur.querySelectorAll('.stage svg').forEach(s => { try { p ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) {} });
+    if (p) { au.pause(); musicStop(); } else { musicStart(); au.play().catch(() => startFrom(si)); }
+    return;
+  }
   cur.querySelectorAll('.stage svg').forEach(s => { try { cur.classList.contains('paused') ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {} });
   if (cur.classList.contains('paused')) {
     cur.classList.remove('paused');
@@ -1087,12 +1293,20 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 let lastTap = 0, tapT = 0;
 feed.addEventListener('click', e => {
   const card = e.target.closest('.card'); if (!card) return;
+  if (e.target.closest('.play')) return; // sliders in an interactive scene
   const b = e.target.closest('button');
   if (b) {
     if (b.classList.contains('again')) { render(); play(feed.querySelector('.card')); return; }
     if (b.classList.contains('topics')) { drawBrowse(); show('browse'); return; }
     if (b.classList.contains('like')) setLike(card, !liked.has(card.dataset.id));
-    else if (b.classList.contains('sv')) { const id = card.dataset.id, on = !saved.has(id); on ? saved.add(id) : saved.delete(id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); store.set('saved', [...saved]); toast(on ? 'נשמר' : 'הוסר מהשמורים'); }
+    else if (b.classList.contains('sv')) {
+      const id = card.dataset.id, on = !saved.has(id);
+      on ? saved.add(id) : saved.delete(id);
+      if (on) savedAt[id] = card === cur && !card.classList.contains('quizzing') ? si : 0; else delete savedAt[id];
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); store.set('saved', [...saved]); store.set('savedAt', savedAt);
+      toast(on ? '⭐ נשמר ברגע הזה. חוזרים אליו מ״שמורים״' : 'הוסר מהשמורים');
+    }
+    else if (b.classList.contains('sum')) dispatchEvent(new CustomEvent('galgelet:summary', {detail: {ids: session.length ? session.slice() : curList.map(v => v.id), label: $('#lbl').textContent}}));
     else if (b.classList.contains('rep') || b.classList.contains('rp')) { stop(); if (card !== cur) play(card); else startFrom(0); }
     else if (b.classList.contains('opt')) answer(card, b);
     else if (b.classList.contains('nq')) { stop(); drawQ(card, +card.dataset.qi + 1); }
@@ -1115,7 +1329,8 @@ $('#mixBtn').addEventListener('click', () => openFeed());
 $('#subs').addEventListener('click', e => { const b = e.target.closest('button[data-topic]'); if (b) openFeed(b.dataset.sub, b.dataset.topic); });
 $('#back').addEventListener('click', () => { drawBrowse(); show('browse'); });
 sndBtn.addEventListener('click', () => {
-  if (!tts && !voice) { toast('אין כאן קול. הכתוביות מוצגות תמיד.'); return; }
+  if (!tts && !voice && !hasAnyAudio()) { toast('אין כאן קול. הכתוביות מוצגות תמיד.'); return; }
+  if (narr === 'captions') { narr = 'auto'; store.set('narration', narr); }
   muted = !muted; store.set('muted', muted); if (muted) musicStop();
   if (!muted) { ttsOff = false; webBroken = false; webFails = 0; }
   drawSnd();
@@ -1148,6 +1363,7 @@ musBtn.addEventListener('click', () => {
 });
 spdBtn.addEventListener('click', () => {
   rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]; store.set('rate', rate);
+  au.playbackRate = rate;
   tts?.setRate?.(rate)?.catch?.(() => {});
   drawSnd(); toast(`מהירות קריינות ×${rate}`);
 });
@@ -1164,11 +1380,101 @@ addEventListener('claude:export', e => e.detail.setRows('#feed', VIDEOS.map(v =>
   'מקצוע': SUB[v.sub].n, 'נושא': v.topic, 'כיתות': v.g.map(g => GRADES[g]).join(', '), 'כותרת': v.title, 'תסריט': v.s.map(s => s.say).join(' '), 'שאלות': qs(v).map(q => q.q + ' → ' + q.a[q.c]).join(' | ')
 }))));
 
+/* ---------- for learn.js (summaries, review, streaks, search, plan) and for the post-update check ---------- */
+window.Galgelet = {
+  VIDEOS, SUB, GRADES, byId, store, esc, bdi, qs, sceneHTML, initPlay, toast, sfx,
+  addXp: (n, why) => addXp(n, why),
+  get grade() { return grade; }, get view() { return view; }, get done() { return done; }, get saved() { return saved; }, get savedAt() { return savedAt; },
+  get narration() { return narr; },
+  setNarration(m) { narr = ['auto', 'phone', 'captions'].includes(m) ? m : 'auto'; store.set('narration', narr); drawSnd(); musicLevelFix(); if (cur && vid && view === 'feed' && !cur.classList.contains('quizzing')) { stop(); startFrom(si); } },
+  audioCount: () => VIDEOS.filter(v => audFor(v)).length,
+  engine: () => engine(), // which voice is speaking now: audio | tts | web | timer
+  audioState: () => ({src: auSrc ? 1 : 0, paused: au.paused, t: +au.currentTime.toFixed(2), mode: auMode, scene: si}),
+  play: playList,
+  browse() { drawBrowse(); show('browse'); },
+  unsave(id) { saved.delete(id); delete savedAt[id]; store.set('saved', [...saved]); store.set('savedAt', savedAt); }
+};
+/* post-update check: open index.html?selftest=1 — every clip is drawn, every name it uses exists, the recordings match
+   their text, and the main screens work. The result is written into the page (appsrc/tools/check.py reads it). */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function selfTest() {
+  const R = {errors: [], warnings: [], clips: VIDEOS.length, scenes: 0, recorded: 0, staleAudio: []};
+  const err = m => R.errors.push(m), warn = m => R.warnings.push(m);
+  const ids = new Set();
+  (window.GALGELET || []).forEach((v, i) => { if (!v || !v.id) return err(`clip #${i + 1}: no id`); if (ids.has(v.id)) err(`${v.id}: the same id twice`); ids.add(v.id); if (!SUB[v.sub]) err(`${v.id}: unknown subject "${v.sub}"`); if (!Array.isArray(v.s) || !v.s.length) err(`${v.id}: no scenes`); });
+  for (const v of VIDEOS) {
+    if (!v.title || !v.topic) err(`${v.id}: missing title or topic`);
+    if (!Array.isArray(v.g) || !v.g.length || v.g.some(g => !GRADES[g])) err(`${v.id}: bad grades ${JSON.stringify(v.g)}`);
+    const Q = qs(v);
+    if (Q.length !== 3) warn(`${v.id}: ${Q.length} quiz questions (3 expected)`);
+    Q.forEach((q, n) => { if (!q || !q.q || !Array.isArray(q.a) || q.a.length < 2) return err(`${v.id} question ${n + 1}: needs a question and 2+ answers`); if (!(q.c >= 0 && q.c < q.a.length)) err(`${v.id} question ${n + 1}: the right answer (c) is out of range`); if (!q.why) warn(`${v.id} question ${n + 1}: no explanation (why)`); });
+    v.s.forEach((sc, i) => {
+      R.scenes++;
+      const at = `${v.id} scene ${i + 1}`;
+      if (!sc.say) err(`${at}: no narration (say)`);
+      if (sc.v && !VIS[sc.v[0]]) err(`${at}: unknown picture "${sc.v[0]}"`);
+      if (sc.c) {
+        if (sc.c.bg && !BG[sc.c.bg]) err(`${at}: unknown background "${sc.c.bg}"`);
+        (sc.c.a || []).forEach(a => { if (a.w && !CH[a.w]) err(`${at}: unknown character "${a.w}"`); if (a.do && !ACT[a.do]) err(`${at}: unknown action "${a.do}"`); });
+        [...(sc.c.p || []), ...(sc.c.pf || [])].forEach(p => { if (!PR[p.p]) err(`${at}: unknown prop "${p.p}"`); });
+      }
+      if (sc.t === 'list' && !Array.isArray(sc.items)) err(`${at}: list without items`);
+      if (sc.t === 'vs' && (sc.a == null || sc.b == null)) err(`${at}: vs needs a and b`);
+      if (sc.t === 'year' && (sc.from == null || sc.big == null)) err(`${at}: year needs from and big`);
+      if (sc.t === 'play' && !PLAY[sc.w]) err(`${at}: unknown interactive widget "${sc.w}"`);
+      try { const h = sceneHTML(sc); if (/\bNaN\b|>undefined</.test(h)) warn(`${at}: the drawing shows NaN/undefined`); } catch (e) { err(`${at}: drawing failed: ${e.message}`); }
+    });
+    const a = AUD[v.id];
+    if (a) { if (audFor(v)) R.recorded++; else R.staleAudio.push(v.id); }
+  }
+  if (R.staleAudio.length) warn(`${R.staleAudio.length} clips changed after they were recorded (they use the phone voice until re-recorded): ${R.staleAudio.join(', ')}`);
+  // the recordings are really there
+  if (/^https?:/.test(location.protocol)) {
+    const files = (Object.keys(AUD).length ? ['_ok.mp3', '_no.mp3'] : []).concat(VIDEOS.filter(v => AUD[v.id]).flatMap(v => [v.id + '.mp3', v.id + '.q.mp3']));
+    for (const f of files) { try { const r = await fetch(AUDIO_DIR + f, {method: 'HEAD'}); if (!r.ok) err(`audio/${f} is missing (${r.status})`); } catch (e) { err(`audio/${f} could not be read`); } }
+  }
+  // the screens: start → grade → topics → a clip → its quiz → back
+  try {
+    muted = true; // a silent test (not saved)
+    if ($('#start').hidden) err('the start screen is not showing');
+    const gb = $('#sGrades button[data-g="10"]') || $('#sGrades button');
+    if (!gb) throw new Error('no grade buttons');
+    gb.click(); await sleep(50);
+    if ($('#browse').hidden) throw new Error('picking a grade did not open the topics');
+    const tb = $('#subs button[data-topic]');
+    if (!tb) throw new Error('no topics listed');
+    tb.click(); await sleep(400);
+    if (view !== 'feed' || !cur) throw new Error('a topic did not open the clips');
+    if (!cur.querySelector('.stage').innerHTML.trim()) err('the first scene did not draw');
+    if (!cur.querySelector('.cap').textContent.trim()) err('no captions on the first scene');
+    quiz(); await sleep(50);
+    const right = cur.querySelector(`.opt[data-i="${qs(vid)[0].c}"]`);
+    if (!right) throw new Error('the quiz did not show its answers');
+    right.click(); await sleep(50);
+    if (!cur.querySelector('.opt.right')) err('answering did not mark the right answer');
+    if (!cur.querySelector('.fb').textContent.trim()) err('no feedback after answering');
+    $('#back').click(); await sleep(50);
+    if ($('#browse').hidden) err('the back button did not return to the topics');
+    for (const v of VIDEOS.filter(x => x.s.some(sc => sc.t === 'play')).slice(0, 4)) { playList([v.id], 'בדיקה', 0, v.s.findIndex(sc => sc.t === 'play')); await sleep(80); if (!cur || !cur.querySelector('.play input')) err(`${v.id}: the interactive scene has no sliders`); }
+    drawBrowse(); show('browse');
+  } catch (e) { err('screens: ' + e.message); }
+  if (window.GalgeletLearn && GalgeletLearn.selfTest) { try { const L = await GalgeletLearn.selfTest(); L.errors.forEach(err); L.warnings.forEach(warn); R.learn = L.info; } catch (e) { err('learning tools: ' + e.message); } }
+  R.ok = !R.errors.length;
+  return R;
+}
+window.__galgeletSelfTest = selfTest;
+if (/[?&]selftest=1/.test(location.search)) setTimeout(async () => {
+  let R; try { R = await selfTest(); } catch (e) { R = {ok: false, errors: ['self-test crashed: ' + e.message], warnings: []}; }
+  const pre = document.createElement('pre'); pre.id = 'selftest-out'; pre.textContent = 'SELFTEST' + JSON.stringify(R) + 'END';
+  document.body.appendChild(pre);
+}, 300);
+
 /* ---------- boot ---------- */
 $('#sGrades').innerHTML = gradeBtns();
 drawXp(); drawSnd();
 }
 </script>
+<script src="learn.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

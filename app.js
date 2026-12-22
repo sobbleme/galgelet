@@ -2,7 +2,7 @@
    Offline cache, install button, update button, narrator voice picker, "new" badges, Android back button, screen awake. */
 (() => {
 'use strict';
-const INFO = {"v":"2026.12.21-4","date":"2026-12-21","clips":95,"notes":["מוזיקת רקע רגועה: לו־פיי, גשם ופסנתר או אווירה שקטה (לוחצים על ♪ להחלפה, או בהגדרות ⚙)","צלילים קטנים במעברים, בחידון ובלייקים","כפתור העדכון: מהיר יותר, מנסה שוב לבד, והנקודה האדומה לא נתקעת"],"apk":2,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","files":["app.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","manifest.webmanifest","native.js"]}; // {v, date, clips, notes[], files[], apk, apkUrl} written by build.sh
+const INFO = {"v":"2026.12.22-1","date":"2026-12-22","clips":95,"notes":["🎙️ קריין מוקלט: הסרטונים הראשונים כבר עם קול אמיתי, ועוד מגיעים","📝 סיכום ובדיקה: כותבים מה למדתם, וגלגלת בודקת מה נכון ומה שכחתם","🔁 חזרה על טעויות · 🔥 רצף ויעד יומי · 🔍 חיפוש · ⭐ שמורים","📅 תוכנית לבגרות · 🧮 כרטיסיות נוסחאות · ✍️ תרגול בסגנון בגרות","📱 אפליקציה 2.0: תזכורת יומית, ווידג׳ט ועדכונים מהירים"],"apk":3,"apkUrl":"https://github.com/sobbleme/galgelet/releases/latest/download/galgelet.apk","audio":10,"files":["app.js","data/audio.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","data/practice.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","learn.js","manifest.webmanifest","native.js"],"sums":{"audio/_no.mp3":"ee80ae9ec53a","audio/_ok.mp3":"1ed313cb0876","audio/nationalism.mp3":"1bb78e1e60ff","audio/nationalism.q.mp3":"8c62f51acef1","audio/necklace1.mp3":"0670fe5b4e71","audio/necklace1.q.mp3":"085bf905802f","audio/presperfect.mp3":"7063f2938b72","audio/presperfect.q.mp3":"f8a9efdd4b75","audio/sarajevo.mp3":"4dc8f09ebe85","audio/sarajevo.q.mp3":"0035cfe13a37","data/audio.js":"b52c4bf9732a","data/g10.js":"415a07e2a4ce","data/g11.js":"0ae5c46af155","data/g12.js":"9d2a5946c184","data/lashon.js":"93f257634954","data/lit.js":"b6a843dcd03c","data/practice.js":"7521d5d5a660","icons/icon-180.png":"5e5cb73eda6c","icons/icon-192.png":"054f365801e7","icons/icon-512.png":"fa66e4fb363a","icons/maskable-192.png":"ced29ed6cd69","icons/maskable-512.png":"075dc55e6469","index.html":"42d55b75de84","learn.js":"7e415b4aeba6","manifest.webmanifest":"b510eb6a7905","native.js":"31e07a826096","app.js":"2026.12.22-1"}}; // {v, date, clips, notes[], files[], sums{}, audio, apk, apkUrl} written by build.sh
 // inside the Android app (window.GalgeletNative) the page is served from the APK, so updates come from the live site
 const NATIVE = window.GalgeletNative || null;
 const REMOTE = 'https://sobbleme.github.io/galgelet/';
@@ -113,6 +113,7 @@ sheet.addEventListener('click', e => {
 sheet.addEventListener('change', e => {
   const m = e.target.closest('input[name=music]'); if (m) { SND && SND.setStyle(m.value); return; }
   const fx = e.target.closest('input[name=sfx]'); if (fx) { SND && SND.setEffects(fx.checked); return; }
+  const nr = e.target.closest('input[name=narr]'); if (nr) { window.Galgelet && window.Galgelet.setNarration(nr.value); return; }
   const r = e.target.closest('input[name=voice]'); if (!r) return;
   ls.set('voiceName', r.value);
   dispatchEvent(new Event('galgelet:voice'));
@@ -210,7 +211,9 @@ function updateSheet(info) {
     <button class="sbtn" data-go>לעדכן עכשיו</button>
     <p class="note">העדכון לוקח כמה שניות. ההתקדמות, ה־XP והשמורים נשארים.</p>` : ''}
     ${apkNewer(info) ? `<h3>גרסה חדשה של האפליקציה עצמה</h3>
-    <p>${content ? 'זה לא חובה: הסרטונים מתעדכנים בכפתור למעלה. ' : 'הסרטונים כבר מעודכנים ✓ '}יש גם גרסה חדשה של האפליקציה עצמה. אם מתקינים אותה והטלפון כותב ״האפליקציה לא הותקנה״, מוחקים קודם את גלגלת הישנה ואז מתקינים.</p>
+    ${+NI.versionCode < 3 && +info.apk >= 3 ? `<p>גלגלת 2.0: קול קריין מוקלט, תזכורת יומית, ווידג׳ט ״הסרטון של היום״, ועדכונים מהירים יותר.</p>
+    <p style="background:#ffd60a26;border-radius:12px;padding:10px 12px;opacity:1"><b>פעם אחת בלבד:</b> לפני ההתקנה מוחקים את גלגלת הישנה (לחיצה ארוכה על הסמל ← הסרה). מכאן והלאה כל גרסה תותקן ישר מעל הקודמת.<br>כדי לשמור XP, רצף ושמורים: קודם ״לעדכן עכשיו״ למעלה, ואז 🔥 ← ״יצירת קוד גיבוי״, מעתיקים, ואחרי ההתקנה ״שחזור מקוד״.</p>` :
+    `<p>${content ? 'זה לא חובה: הסרטונים מתעדכנים בכפתור למעלה. ' : 'הסרטונים כבר מעודכנים ✓ '}יש גם גרסה חדשה של האפליקציה עצמה.</p>`}
     <button class="sbtn${content ? ' alt' : ''}" data-apk>להורדת האפליקציה החדשה</button>` : ''}`, 'עדכון');
 }
 async function applyUpdate() {
@@ -229,9 +232,15 @@ async function applyUpdate() {
     const info = lastInfo;
     if (!info || !Array.isArray(info.files) || !info.files.length) { fail(); return; }
     // the app needs only the page, the code and the clips (icons and manifest are for the website)
-    const files = info.files.filter(f => !/^icons\/|manifest/.test(f));
+    const skip = f => /^icons\/|manifest/.test(f);
+    const files = info.files.filter(f => !skip(f));
     let tries = 0;
-    const run = () => { tries++; NATIVE.update(REMOTE, JSON.stringify(files), info.v); };
+    let run = () => { tries++; NATIVE.update(REMOTE, JSON.stringify(files), info.v); };
+    // app 2.0+: only files whose fingerprint changed are downloaded (the recordings are big)
+    if (info.sums && typeof info.sums === 'object' && +NI.versionCode >= 3 && typeof NATIVE.update2 === 'function') {
+      const list = Object.keys(info.sums).filter(f => !skip(f)).map(f => [f, String(info.sums[f])]);
+      run = () => { tries++; NATIVE.update2(REMOTE, JSON.stringify(list), info.v); };
+    }
     // a dropped connection gets 2 automatic retries before asking the user
     window.__nativeUpdateFailed = () => { if (tries < 3) { if (s) s.textContent = 'החיבור נקטע, מנסה שוב…'; setTimeout(run, 1500 * tries); } else fail(); };
     run();
@@ -359,6 +368,14 @@ function voiceHelp() {
     </ol>
     <p class="note">השמות המדויקים בתפריטים יכולים להשתנות קצת בין דגמים. גם בלי קול, הכתוביות תמיד מוצגות.</p>`, 'קול עברי');
 }
+// the one setting for sound: recorded narrator → the phone's voice → captions only
+function narrList() {
+  const G = window.Galgelet; if (!G) return '';
+  const n = G.narration, rec = G.audioCount(), all = G.VIDEOS.length;
+  const opts = [['auto', 'קול גלגלת', rec ? `הקריין המוקלט (${rec} מתוך ${all} סרטונים). בשאר: הקול של הטלפון` : 'הקריין המוקלט, כשיש הקלטה. בשאר: הקול של הטלפון'],
+    ['phone', 'הקול של הטלפון', 'מנוע הדיבור העברי של הטלפון, בכל הסרטונים'], ['captions', 'כתוביות בלבד', 'בלי קריינות: מוזיקה וכתוביות']];
+  return `<div class="vl">${opts.map(([k, t, d]) => `<label><input type="radio" name="narr" value="${k}"${k === n ? ' checked' : ''}><span>${t}<small>${d}</small></span></label>`).join('')}</div>`;
+}
 function settings() {
   const vs = heVoices(), want = ls.get('voiceName', '');
   const has = vs.some(v => v.name === want);
@@ -372,8 +389,9 @@ function settings() {
     ${SND ? `<h3>מוזיקה וצלילים</h3>
     <div class="vl">${SND.order.map(k => `<label><input type="radio" name="music" value="${k}"${k === SND.style ? ' checked' : ''}><span>${SND.names[k]}</span></label>`).join('')}
       <label><input type="checkbox" name="sfx"${SND.effects ? ' checked' : ''}><span>צלילים קטנים (מעברים, חידון, לייקים)</span></label></div>` : ''}
-    <h3>קול הקריין</h3>${list}
-    <p class="note">הקול של Claude זמין רק בגלגלת שבתוך Claude. באפליקציה מקריין הקול העברי של הטלפון.</p>
+    <h3>קריינות</h3>${narrList()}
+    <h3>הקול של הטלפון</h3>
+    <p class="note">משמש בסרטונים שעוד לא הוקלטו, וכשבוחרים ״הקול של הטלפון״.</p>${list}
     <h3>עדכונים</h3>
     <div class="stat"><span>סרטונים: גרסה ${esc(INFO.v)}</span><span>${INFO.clips} סרטונים</span><span>עודכן ב־${esc(fmtDate(INFO.date))}</span>${NATIVE ? `<span>אפליקציה ${esc(NI.versionName)}</span>` : ''}</div>
     <button class="sbtn" data-upd>⟳ בדיקת עדכונים</button>
@@ -381,9 +399,10 @@ function settings() {
     <h3>במצב לא מקוון</h3>
     <p>כל הסרטונים שמורים בטלפון ועובדים גם בטיסה, ברכבת ובלי חבילת גלישה.</p>`, 'הגדרות');
 }
-// first time in the app with no Hebrew voice: one friendly hint on the start screen
+// first time in the app with no Hebrew voice (and most clips not recorded): one friendly hint on the start screen
 setTimeout(() => {
-  if (!synth || heVoices().length || ls.get('vhint', false)) return;
+  const G = window.Galgelet, recorded = G ? G.audioCount() / Math.max(1, G.VIDEOS.length) : 0;
+  if (!synth || heVoices().length || recorded >= .5 || ls.get('vhint', false)) return;
   const b = document.createElement('button');
   b.className = 'vhint'; b.innerHTML = '🔇 אין קול עברי בטלפון. <b>איך מוסיפים?</b>';
   b.addEventListener('click', () => { ls.set('vhint', true); b.remove(); voiceHelp(); });
