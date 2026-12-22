@@ -228,6 +228,26 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #start small{position:relative;opacity:.8;font-size:13px}
 @media (max-height:660px){#start .ph{width:38%;top:3%}#start p{font-size:16px}}
 
+/* wide windows (tablet, computer): the start and topics screens use the whole width; the clips stay in a phone-shaped column */
+@media (min-width:700px){
+#app{--side:max(24px,calc((100vw - 1140px) / 2))}
+#browse{position:fixed;padding-inline:var(--side)}
+#app #browse header h1{flex-basis:auto}
+#subs{columns:2;column-gap:16px}
+.sb{break-inside:avoid}
+.sec,.empty{column-span:all}
+.tl button:hover,#tools .more:hover{filter:brightness(1.12)}
+}
+@media (min-width:900px) and (min-height:560px){
+#start{position:fixed;justify-content:center;padding-inline:max(40px,calc((100vw - 900px) / 2))}
+#start h1{font-size:clamp(90px,12vw,140px)}
+#start p{font-size:21px}
+#start .grades{max-width:460px}
+#app #start .ph{top:50%;margin-top:-235px;inset-inline-end:max(56px,calc((100vw - 860px) / 2));width:250px}
+#start .ph b{font-size:32px}
+}
+@media (min-width:1020px){#subs{columns:3}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.lit{scale:none!important}}
 /* art style (cartoon TikTok look): sunburst cards, sticker-outlined characters, tag pills, big outlined captions */
 .card{background:repeating-conic-gradient(from 4deg at 50% 36%,#ffffff12 0 8deg,#0000 8deg 16deg),radial-gradient(circle at 50% 36%,#ffffff30,#0000 62%),var(--c)}

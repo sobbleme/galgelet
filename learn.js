@@ -48,6 +48,7 @@ css.textContent = `
 #tools .more b{font-size:16px;font-weight:900;white-space:nowrap}#tools .more small{flex:1;font-size:13px;opacity:.8;line-height:1.3}
 #tools .more i{width:10px;height:10px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s;flex:none}#tools .more[aria-expanded=true] i{transform:translateY(3px) rotate(225deg)}
 #tlMore{margin-top:10px}
+@media (min-width:700px){.tl{grid-template-columns:repeat(4,1fr)}.tl button.wide{grid-column:span 2;min-height:86px}#tlMore{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}#qres{grid-template-columns:1fr 1fr}#lp .lp{max-width:640px;padding-inline:28px}}
 .tl .cnt{position:absolute;top:10px;inset-inline-end:10px;background:#ff3b30;color:#fff;font-weight:900;font-size:13px;border-radius:99px;padding:1px 8px}
 .tl .pb{height:6px;border-radius:3px;background:#ffffff33;overflow:hidden}.tl .pb i{display:block;height:100%;background:#ff6b2c;border-radius:3px}
 .tl button.hot .pb{background:#0002}
