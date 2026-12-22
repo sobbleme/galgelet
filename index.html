@@ -221,7 +221,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #start small{position:relative;opacity:.8;font-size:13px}
 @media (max-height:660px){#start .ph{width:38%;top:3%}#start p{font-size:16px}}
 
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.lit{scale:none!important}}
 /* art style (cartoon TikTok look): sunburst cards, sticker-outlined characters, tag pills, big outlined captions */
 .card{background:repeating-conic-gradient(from 4deg at 50% 36%,#ffffff12 0 8deg,#0000 8deg 16deg),radial-gradient(circle at 50% 36%,#ffffff30,#0000 62%),var(--c)}
 .deco{display:none}
@@ -305,6 +305,15 @@ svg.measure *{animation:none!important}
 .big9{margin:0;font-weight:900;font-size:clamp(32px,9.5vw,50px);line-height:1.08;color:#fff;text-shadow:var(--ol),0 7px 12px #0008;text-wrap:balance}
 .big9 span{display:inline-block;animation:rise .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i)*70ms)}
 .pv.t9 .play{width:100%;margin:0}
+/* beats: lines that wait for the voice, the line being told, the panel that comes forward */
+.pv .w8{opacity:0!important;animation:none!important}
+.pnl{transform-origin:50% 0;transition:scale .28s cubic-bezier(.2,.9,.3,1.2)}.pv.t9 .pnl{transform-origin:50% 40%}.pv.t9,.pv.t9 .big9,.pv.t9 .box9,.pv.t9 .vs9{transition:scale .28s cubic-bezier(.2,.9,.3,1.2)}
+[data-u]{transition:opacity .25s}
+.rows9 li{transition:background .2s,scale .2s}.rows9 li.lit{background:#ffd60a;scale:1.03}.rows9 li.lit b{background:#fff}
+.vs9 div{transition:scale .2s,opacity .2s}.vs9 div.lit{scale:1.05;box-shadow:0 0 0 4px #ffffffb0,0 6px 0 #0006}
+.pnl g.lit text{fill:#ffd60a!important}
+.hl.lit,.big9.lit{color:#ffd60a;scale:1.07}.hl,.pv.t9 .big9{transition:scale .22s,color .22s}
+.sun9.alt{background:var(--s1);filter:hue-rotate(24deg)}.sun9.alt i{background:repeating-conic-gradient(var(--s2) 0 8deg,var(--s1) 8deg 16deg)}
 /* captions: 1-3 big outlined words over the character, the key word coloured, in time with the voice */
 .cap{top:69%;bottom:auto;inset-inline:54px 54px;font-size:clamp(28px,8.2vw,42px);line-height:1.06;text-shadow:var(--ol),0 7px 12px #0009;letter-spacing:-.01em;transform-origin:center}
 .card.txs .cap{top:auto;bottom:max(120px,calc(env(safe-area-inset-bottom) + 108px));font-size:clamp(28px,8.4vw,40px)}
@@ -712,7 +721,7 @@ const BG = {
 const PR = {
   desk: ({x = 210, sig}) => `<rect x="${x - 52}" y="138" width="104" height="8" rx="2" fill="#7a4a24"/><rect x="${x - 46}" y="146" width="6" height="40" fill="#5a3a1a"/><rect x="${x + 40}" y="146" width="6" height="40" fill="#5a3a1a"/><path d="M${x - 30} 138L${x - 20} 128H${x + 26}L${x + 18} 138Z" fill="#fff"/>` + (sig ? `<path d="M${x - 16} 134q4-6 8 0t8 0t8-2" class="st dr" pathLength="1" style="stroke:#1a1a8a;stroke-width:2;--d:.6s"/>` : ''),
   podium: ({x = 160}) => `<path d="M${x - 24} 186L${x - 18} 130H${x + 18}L${x + 24} 186Z" fill="#7a4a24"/><rect x="${x - 26}" y="124" width="52" height="8" rx="2" fill="#5a3a1a"/><path d="M${x + 8} 124L${x + 16} 104" stroke="#333" stroke-width="2.5"/><circle cx="${x + 17}" cy="102" r="4" fill="#333"/>`,
-  board: ({x = 10, w, lines = []}) => { w = w || Math.min(300, Math.max(196, Math.max(1, ...lines.map(l => String(l).length)) * 8.6 + 22)); const he = heFirst; const fs = Math.min(17, (w - 22) / (Math.max(1, ...lines.map(l => String(l).length)) * .55)); return `<rect x="${x}" y="8" width="${w}" height="112" rx="4" fill="#1e3a2e" stroke="#7a4a24" stroke-width="5"/>` + lines.map((l, i) => { return `<g class="ap" style="--d:${(.3 + i * 1.1).toFixed(1)}s"><text x="${he(l) ? x + w - 11 : x + 11}" y="${34 + i * Math.min(26, 96 / Math.max(1, lines.length))}" style="font:700 ${fs.toFixed(1)}px Rubik,system-ui,sans-serif;fill:#f4f4f4;text-anchor:start"${rtl(l)}>${esc(iso(l))}</text></g>`; }).join(''); },
+  board: ({x = 10, w, lines = []}) => { w = w || Math.min(300, Math.max(196, Math.max(1, ...lines.map(l => String(l).length)) * 8.6 + 22)); const he = heFirst; const fs = Math.min(17, (w - 22) / (Math.max(1, ...lines.map(l => String(l).length)) * .55)); return `<rect x="${x}" y="8" width="${w}" height="112" rx="4" fill="#1e3a2e" stroke="#7a4a24" stroke-width="5"/>` + lines.map((l, i) => { return `<g class="ap" data-u style="--d:${(.3 + i * 1.1).toFixed(1)}s"><text x="${he(l) ? x + w - 11 : x + 11}" y="${34 + i * Math.min(26, 96 / Math.max(1, lines.length))}" style="font:700 ${fs.toFixed(1)}px Rubik,system-ui,sans-serif;fill:#f4f4f4;text-anchor:start"${rtl(l)}>${esc(iso(l))}</text></g>`; }).join(''); },
   paper: ({x = 200, y = 60, lines = []}) => `<g class="ap"><rect x="${x - 50}" y="${y}" width="100" height="${24 + lines.length * 16}" rx="4" fill="#fdf6e3"/>${lines.map((l, i) => `<text x="${x}" y="${y + 20 + i * 16}" class="txd" style="font-size:12px"${rtl(l)}>${esc(iso(l))}</text>`).join('')}</g>`,
   sign: ({x = 250, y = 70, t = '', c = '#fff'}) => { const w = Math.max(100, String(t).length * 7.4 + 20); x = Math.min(318 - w / 2, Math.max(2 + w / 2, x)); return `<g class="ap" style="--d:.2s"><path d="M${x} ${y + 30}V186" stroke="#5a3a1a" stroke-width="5"/><rect x="${x - w / 2}" y="${y}" width="${w}" height="32" rx="6" fill="${c}"/><text x="${x}" y="${y + 21}" class="txd" style="font-size:13px"${rtl(t)}>${esc(iso(t))}</text></g>`; },
   label: ({x = 160, y = 30, t = '', size = 16, c = '#fff'}) => (size = Math.min(size, 300 / (String(t).length * .62)), x = Math.min(316 - String(t).length * size * .3, Math.max(4 + String(t).length * size * .3, x)), `<g class="ap" style="--d:${'.3'}s"><text x="${x}" y="${y}" style="font:900 ${size}px Rubik,system-ui,sans-serif;fill:${c};text-anchor:middle;paint-order:stroke;stroke:#0006;stroke-width:3px"${rtl(t)}>${esc(iso(t))}</text></g>`),
@@ -846,7 +855,7 @@ function av(o, idx) {
   }
   // the head (frontal, eyes looking the way the character faces)
   const blinkD = (3.2 + idx * .8).toFixed(1);
-  const lookX = mood === 'think' ? -3 : 3, lookY = mood === 'think' ? -4 : 1;
+  const lookX = (mood === 'think' ? -3 : 3) * (o.lk ? -1 : 1), lookY = mood === 'think' ? -4 : 1;
   const eye = ex => {
     if (C.blind) return `<path d="M${ex - 9} -170H${ex + 9}" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
     if (cl === 'robot') return `<rect x="${ex - 9}" y="-178" width="18" height="12" rx="3" fill="#2ecc71"${ol(2.4)}/>`;
@@ -919,11 +928,11 @@ function avatarAt(o, idx, S, X) {
   const {body, A, C, hat} = av(o, idx);
   const s = S * (o.s || C.s || 1);
   const flip = o.f ? -s : s;
-  let g = `<g transform="translate(${X.toFixed(1)} ${FL}) scale(${flip.toFixed(3)} ${s.toFixed(3)})"><ellipse cx="0" cy="3" rx="44" ry="8" fill="#0000002e"/>${body}</g>`;
+  let g = `<g data-av="${idx}" transform="translate(${X.toFixed(1)} ${FL}) scale(${flip.toFixed(3)} ${s.toFixed(3)})"><ellipse cx="0" cy="3" rx="44" ry="8" fill="#0000002e"/>${body}</g>`;
   if (A.lg && o.mv !== 0 && (o.mv || A === ACT.walk || A === ACT.run)) g = `<g><animateTransform attributeName="transform" type="translate" values="${((o.mv ?? -90) * 1.4).toFixed(0)} 0;0 0" dur="${A === ACT.run ? 1 : 1.8}s" fill="freeze"/>${g}</g>`;
   const headY = FL - 172 * s, top = FL - (hat ? 250 : 222) * s;
   const say = o.say || o.th;
-  return {svg: g, X, headY, top, s, say, think: !!o.th, d: .45 + idx * .5};
+  return {svg: g, body, X, headY, top, s, say, think: !!o.th, d: .45 + idx * .5, o, idx, S};
 }
 
 /* two or more people talking at once: their bubbles (a little more compact) side by side in the speakers' order, or,
@@ -951,22 +960,134 @@ function talk9(acts, lo, hi) {
   }
   return out;
 }
+/* ---------- beats: the picture changes every 3-5 seconds, in time with the voice ----------
+   plan9 decides when: lines of a board or a list appear when the voice gets to them, and the rest of the scene is filled
+   with beats on sentence starts (else on a comma, else on any caption). beat9 decides what: another framing, another face
+   or gesture, a question mark, a panel that comes forward. Nothing here runs in the clips about the Holocaust or in a
+   scene marked calm: 1, and with prefers-reduced-motion only faces and highlights change, without any movement. */
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const GAP9 = 4.6; // seconds a picture may stay the same
+const FIN9 = {'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ'}, SUB9 = '₀₁₂₃₄₅₆₇₈₉', SUP9 = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const STOP9 = new Set('של את על עם אל או גם כי לא זה זו זאת הוא היא הם הן אבל רק כל יש אין מה מי איך למה כמו אם בין אחרי לפני היה היו הייתה עד אז כן יותר פחות אחד אחת שני שתי ולא וגם שלא אבל עכשיו'.split(' '));
+const words9 = t => String(t).replace(/[\u0591-\u05C7]/g, '').replace(/[₀-₉⁰¹²³⁴-⁹]/g, c => ' ' + (SUB9.indexOf(c) >= 0 ? SUB9.indexOf(c) : SUP9.indexOf(c))).split(/[^\u05D0-\u05EAA-Za-z0-9.%]+|\.(?!\d)/).filter(Boolean).map(w => w.replace(/[ךםןףץ]/g, c => FIN9[c]).toLowerCase());
+const bare9 = w => { const o = [w]; let x = w; for (let i = 0; i < 2 && x.length > 3 && /^[והבלכמש]/.test(x); i++) o.push(x = x.slice(1)); return o; };
+const same9 = (a, b) => {
+  if (a === b) return true;
+  if (/\d/.test(a + b) || !/[א-ת]/.test(a) || !/[א-ת]/.test(b)) return false;
+  return bare9(a).some(x => bare9(b).some(y => { const n = Math.min(x.length, y.length); if (n < 3 || Math.abs(x.length - y.length) > 2) return x === y; let k = 0; while (k < n && x[k] === y[k]) k++; return k >= (n > 3 ? n - 1 : n); }));
+};
+// the captions of a text: words, and the groups of 1-3 words shown together
+const wlen = w => w.replace(/[^\u0590-\u05FFA-Za-z0-9]/g, '').length;
+function chunks9(text) {
+  const ws = String(text).split(/\s+/).filter(Boolean), len = wlen;
+  // chunks of 1-3 words (about 13 letters at most), ending at punctuation where possible
+  const ch = []; let c = [], letters = 0;
+  ws.forEach((w, i) => {
+    c.push(i); letters += len(w);
+    const nx = ws[i + 1] ? len(ws[i + 1]) : 0;
+    if (c.length >= 3 || letters >= 11 || letters + nx > 12 || /[.!?]["”׳']?$/.test(w) || (/[,:;]$/.test(w) && letters >= 5)) { ch.push(c); c = []; letters = 0; }
+  });
+  if (c.length) { const pl = ch.length && ws[ch[ch.length - 1].slice(-1)[0]]; if (pl && !/[.!?]["”׳']?$/.test(pl) && c.length === 1 && len(ws[c[0]]) <= 3 && ch[ch.length - 1].length < 3) ch[ch.length - 1].push(c[0]); else ch.push(c); }
+  return {ws, ch};
+}
+const estStarts9 = (ws, ch, ms) => { const total = ws.reduce((a, w) => a + wlen(w) + 1, 0) || 1; let acc = 0; const e = ws.map(w => { const s0 = acc; acc += wlen(w) + 1; return s0 / total * ms * .95; }); return ch.map(k => e[k[0]]); };
+// the lines that appear one by one while the scene is told
+const units9 = sc => sc.t === 'list' ? sc.items : sc.t === 'vs' ? [sc.a, sc.b] : ((sc.c && sc.c.p || []).find(p => p.p === 'board') || {}).lines || [];
+/* starts: when each caption starts, end: the length of the scene (seconds). Returns the changes in order: {t, u} line u appears
+   (or lights up), {t, q} a beat (q: how the sentence ends), {t, head: 1} the words of the headline are being said. */
+function plan9(sc, ws, ch, starts, end, sol) {
+  const out = [], still = sol || sc.calm, U = units9(sc), at = k => starts[k];
+  if (U.length) {
+    const W = U.map(u => words9(u).filter(w => !STOP9.has(w))), capW = ch.map(k => k.flatMap(i => words9(ws[i])));
+    const first = W.map((mine, i) => {
+      for (let k = 0; k < ch.length; k++) {
+        let sum = 0;
+        mine.forEach(w => { if (!capW[k].some(x => same9(x, w))) return; const shared = W.filter(o => o.some(x => same9(x, w))).length; sum += (/^[\d.]+$/.test(w) && w.length < 2 ? .34 : w.length < 3 ? .5 : 1) / shared; });
+        if (sum >= 1) return at(k);
+      }
+      return null;
+    });
+    // keep the longest run of mentions that is in the order of the lines; the other lines are spread between them
+    const best = first.map((t, i) => { if (t === null) return []; return [i]; });
+    first.forEach((t, i) => { if (t === null) return; for (let j = 0; j < i; j++) if (first[j] !== null && first[j] < t && best[j].length + 1 > best[i].length) best[i] = [...best[j], i]; });
+    const keep = new Set(best.reduce((a, b) => b.length > a.length ? b : a, []));
+    const last = Math.max(1, Math.min(end * .8, end - 1.6)), T = U.map((_, i) => keep.has(i) ? Math.max(.35, Math.min(last, first[i] - .2)) : null);
+    if (T[0] === null || (sc.t !== 'vs' && T[0] > 1.6)) T[0] = .4; // never an empty board
+    if (T[U.length - 1] === null) { const p = T.reduce((a, t, i) => t === null ? a : i, 0); T[U.length - 1] = Math.min(last, T[p] + Math.min(GAP9 - .8, (last - T[p]) / (U.length - 1 - p) ) * (U.length - 1 - p)); }
+    for (let i = 1; i < T.length; i++) if (T[i] === null) { let j = i; while (T[j] === null) j++; const a = T[i - 1], step = (T[j] - a) / (j - i + 1); for (let k = i; k < j; k++) T[k] = a + step * (k - i + 1); }
+    T.forEach((t, u) => out.push({t, u}));
+  }
+  if (still) return out;
+  // the beats, in the gaps between the lines
+  const kind = k => { const p = k ? ws[ch[k - 1][ch[k - 1].length - 1]] : ''; return /[.!?:]["”׳']?$/.test(p) ? 2 : /[,;]$/.test(p) ? 1 : 0; };
+  const mark = k => { for (let i = ch[k][0]; i < ws.length; i++) { const m = ws[i].match(/([.!?])["”׳']?$/); if (m) return m[1]; } return '.'; };
+  const fixed = out.map(x => x.t).sort((a, b) => a - b);
+  let lastT = 0;
+  for (let guard = 0; guard < 60; guard++) {
+    const nextFix = fixed.find(t => t > lastT + .05) ?? end, isEnd = nextFix === end;
+    const cand = starts.map((t, k) => ({t, k, s: kind(k)})).filter(x => x.t > lastT + 2.3 && x.t < nextFix - (isEnd ? 1.3 : 1.8));
+    const inGap = cand.filter(x => x.t <= lastT + GAP9), need = nextFix - lastT > GAP9;
+    const pick = need ? (inGap.length ? inGap : cand.slice(0, 1)).sort((p, q) => q.s - p.s || Math.abs(p.t - lastT - 3.6) - Math.abs(q.t - lastT - 3.6))[0] : inGap.find(x => x.s === 2);
+    if (pick) { out.push({t: pick.t, q: pick.s === 2 ? mark(pick.k) : ''}); lastT = pick.t; }
+    else if (isEnd) break; else lastT = nextFix;
+  }
+  // the headline gives a small beat when its words are said
+  const H = sc.big && sc.t !== 'year' && sc.t !== 'num' ? words9(sc.big).filter(w => !STOP9.has(w) && w.length > 2) : [];
+  if (H.length) { let lt = 1.2; ch.forEach((k, i) => { if (at(i) > lt + 3 && k.some(j => words9(ws[j]).some(x => H.some(h => same9(x, h))))) { out.push({t: at(i), head: 1}); lt = at(i); } }); }
+  return out.sort((a, b) => a.t - b.t);
+}
 // a jump cut: the next framing of the scene (wide, close-up on the speaker, wide, a closer close-up...)
 function cut9(card) {
-  if (card && card.classList.contains('solemn')) return;
-  const pv = card && card.querySelector('.pv[data-cut]'), S = pv && pv._shots;
-  if (!S || !S.length) {
-    // a text card: a small punch in and out with each new sentence instead
-    const t = card && card.querySelector('.pv.t9'); if (!t || t.querySelector('.play')) return; // (a slider stays put under the finger)
-    const n = +t.dataset.n || 0; t.dataset.n = n + 1; t.style.scale = ['1.04', '', '1.06', ''][n % 4];
-  } else {
-    const n = +pv.dataset.n || 0, s = S[n % S.length];
-    pv.dataset.n = n + 1;
+  const pv = card && card.querySelector('.pv'); if (!pv || card.classList.contains('solemn')) return;
+  const S = pv.hasAttribute('data-cut') && pv._shots, pnl = pv.querySelector('.pnl'), n = +pv.dataset.n || 0;
+  pv.dataset.n = n + 1;
+  if (S && S.length) {
+    const s = pv._cur = S[n % S.length];
     // a hard cut: the slow camera move stops and the frame jumps to the next shot
     pv.querySelectorAll('.camw').forEach(e => { e.style.animation = 'none'; e.style.transformOrigin = s.o; e.style.transform = s.z === 1 ? 'none' : `scale(${s.z})`; });
-  }
+    if (pnl) pnl.style.scale = s.p;
+  } else if (pv.classList.contains('t9')) {
+    // a text card: a small punch in and out instead, and the picture comes forward
+    if (pv.querySelector('.play')) return; // (a slider stays put under the finger)
+    const hd = pv.querySelector('.big9,.box9,.vs9');
+    if (pnl) { pnl.style.scale = n % 2 ? '1.05' : '.86'; if (hd) hd.style.scale = n % 2 ? '' : '1.12'; } // the picture forward, then the words forward
+    else pv.style.scale = ['1.05', '', '1.08', ''][n % 4];
+    const sun = card.querySelector('.sun9'); if (sun) sun.classList.toggle('alt', n % 2 === 0);
+  } else if (pnl) pnl.style.scale = n % 2 ? '1.04' : '.88';
   // the cap card text pops again with the cut, like an edit
-  const cap = card.querySelector('.cap'); if (cap && cap.animate) cap.animate([{transform: 'scale(1.12)'}, {transform: 'none'}], {duration: 160});
+  const cap = card.querySelector('.cap'); if (cap && cap.animate && !RM.matches) cap.animate([{transform: 'scale(1.12)'}, {transform: 'none'}], {duration: 160});
+}
+// another face: the character looks the other way, changes between talking and pointing, or reacts to a question
+function face9(card, q) {
+  const pv = card.querySelector('.pv'), L = pv && pv._a; if (!L || !L.acts.length) return;
+  pv.querySelectorAll('.mk9').forEach(e => e.remove());
+  const n = pv._f = (pv._f || 0) + 1, A = L.acts, a = q === '?' || q === '!' ? A[L.mi] : A[(L.mi + n - 1) % A.length], d = a.o.do || 'idle';
+  const neutral = (a.o.mood || (ACT[d] || ACT.idle).mood || 'n') === 'n', g = pv.querySelector(`[data-av="${a.idx}"]`);
+  if (g && !['sleep', 'fall', 'cry', 'pray', 'walk', 'run'].includes(d)) {
+    const o = {...a.o, mv: 0};
+    a.alt = !a.alt; if (a.alt) { o.lk = 1; if (d === 'point') o.do = 'talk'; else if (d === 'talk') o.do = 'point'; }
+    if (neutral && q === '?') o.mood = 'think'; else if (neutral && q === '!') o.mood = 'shock';
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'g'); SOL = false; t.innerHTML = avatarAt(o, a.idx, a.S, a.X).svg;
+    const nw = t.querySelector('[data-av]'); if (nw) g.innerHTML = nw.innerHTML;
+  }
+  // a question mark or an exclamation mark beside the speaker's head, on the roomier side
+  if ((q === '?' || q === '!') && !a.say) {
+    const free = x => Math.min(...A.filter(b => b !== a).map(b => Math.abs(b.X - x)), 999), l = a.X - 62 * a.s, r = a.X + 62 * a.s;
+    const x = r > 316 || (l >= 44 && free(l) > free(r)) ? l : r, {z = 1, u = [180, 380]} = pv._cur || {}, lim = (pv._lim || [0, 0])[z > 1 ? 1 : 0], svg = pv.querySelector('.w9');
+    const y = Math.max(a.headY - 26 * a.s, u[1] + (lim + 8 - u[1]) / z + 42 * a.s), vx = u[0] + (x - u[0]) * z; // (below the panel, also in a close-up)
+    if (vx >= 50 && vx <= 310 && free(x) > 46 && y < a.headY + 50 * a.s && svg) svg.insertAdjacentHTML('beforeend', `<g class="mk9"><g class="ap"><text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" style="font:900 ${(54 * Math.min(1.2, a.s)).toFixed(0)}px Rubik,system-ui,sans-serif;fill:${q === '?' ? '#ffd60a' : '#ff7ad9'};stroke:#1b1b1b;stroke-width:7;paint-order:stroke;stroke-linejoin:round">${q}</text></g></g>`);
+  }
+}
+function beat9(card, b) {
+  const pv = card.querySelector('.pv'); if (!pv) return;
+  if (b.u !== undefined) {
+    const el = pv.querySelectorAll('[data-u]'); if (!el[b.u]) return;
+    el[b.u].classList.remove('w8'); el[b.u].style.setProperty('--d', '0s');
+    if (!card.classList.contains('solemn')) el.forEach((e, i) => e.classList.toggle('lit', i === b.u));
+  } else if (b.head) {
+    const h = pv.querySelector('.hl,.big9'); if (!h) return;
+    h.classList.add('lit'); setTimeout(() => h.classList.remove('lit'), 1100);
+  } else { if (!RM.matches) cut9(card); face9(card, b.q); }
 }
 /* --- where the characters stand: the old stage's x order and spacing, squeezed into the part of the stage every phone shows
    (a 20:9 phone shows x 36..324 of the 360-wide stage) --- */
@@ -1079,8 +1200,9 @@ function pill9(t, x, y, c, big) {
 }
 
 /* --- the whole scene --- */
+let LAST9 = null; // the characters of the scene drawn last (face9 redraws them in place)
 function scene9(sc, v) {
-  SOL = solemn(v);
+  SOL = solemn(v); LAST9 = null;
   let c = sc.c;
   const k = sc.k ? `<span class="pill">${bdi(sc.k)}</span>` : '';
   if (!c) return text9(sc, k);
@@ -1097,13 +1219,14 @@ function scene9(sc, v) {
   const EMO = ['shock', 'angry', 'cry', 'fall', 'facepalm', 'cheer'], A = c.a || [];
   const ei = A.findIndex(o => EMO.includes(o.do));
   let mi = A.findIndex(o => o.say || o.th); if (mi < 0) mi = ei >= 0 ? ei : A.findIndex(o => ['talk', 'point', 'laugh', 'think'].includes(o.do)); if (mi < 0) mi = 0;
-  const ci = ei >= 0 ? ei : mi, cam = hasPanel ? ' kb2' : ei < 0 ? '' : n === 1 ? ' punch' : ' punch2'; // under a panel the camera stays almost still
+  const still = SOL || sc.calm; // no fast camera, faces or marks in a scene about a killing
+  const ci = ei >= 0 ? ei : mi, cam = still ? '' : hasPanel ? ' kb2' : ei < 0 ? '' : n === 1 ? ' punch' : ' punch2'; // under a panel the camera stays almost still
   const acts = A.map((o, i) => avatarAt(o, i, S, xs[i]));
   const near = x => acts.reduce((b, a) => !b || Math.abs(a.X - x) < Math.abs(b.X - x) ? a : b, null);
   const main = acts[mi], foc = acts[ci];
   const fx = foc ? foc.X : 180, fy = foc ? foc.headY : 380;
   // bubbles stay on screen at the camera's closest point (a 20:9 phone shows x 36..324)
-  const cuts = !hasPanel && acts.length > 0 && !SOL; // jump cuts between close-ups and the wide shot (layout9 picks the shots)
+  const cuts = acts.length > 0 && !still; // jump cuts between close-ups and the wide shot (layout9 picks the shots)
   const z = {' punch': 1.24, ' punch2': 1.12, ' kb2': 1.03}[cam] || (cuts ? 1.3 : 1.08), blo = fx + (42 - fx) / z, bhi = fx + (318 - fx) / z;
   acts.forEach(a => { a.bubble = a.say ? bubble9(a.X, a.top - 8, a.say, a.think, a.d, 48 * a.s, blo, bhi, talk9(acts, blo, bhi).get(a)) : ''; });
   const prop = p => {
@@ -1126,6 +1249,7 @@ function scene9(sc, v) {
   const head = sc.big ? `<h3 class="hl${String(sc.big).length > 22 ? ' sm' : ''}">${bdi(sc.big)}</h3>` : '';
   const cy = main ? FL - 92 * main.s : 470;
   const ac = cuts ? ` data-cut data-cam="${cam.trim()}" data-mi="${mi}" data-ci="${ci}" data-ac="${acts.map(a => `${a.X.toFixed(0)},${a.headY.toFixed(0)},${a.top.toFixed(0)},${(a.headY + 48 * a.s).toFixed(0)}`).join(';')}"` : '';
+  LAST9 = {acts, mi};
   return `<div class="pv s9${talk && hasPanel ? ' talk' : ''}" data-cy="${cy.toFixed(0)}"${ac} aria-hidden="true">${world}<div class="pvtop">${k}${tags}${head}${panel}</div>${bubbles}</div>`;
 }
 // text scenes: a sunburst card with the content in the middle
@@ -1137,8 +1261,8 @@ function text9(sc, k) {
   switch (sc.t) {
     case 'year': m = `<div class="box9"><small>${sc.k ? bdi(sc.k) : 'השנה'}</small><b class="year">${bdi(sc.from)}</b></div>`; k = ''; break;
     case 'num': m = `<div class="box9"><small>${sc.k ? bdi(sc.k) : '&nbsp;'}</small><b class="num${String(sc.big).length > 12 ? ' long' : String(sc.big).length > 8 ? ' mid' : ''}"${heFirst(sc.big) ? ' style="direction:rtl"' : ''}>${bdi(sc.big)}</b></div>`; k = ''; break;
-    case 'vs': m = `<div class="vs9"><div>${bdi(sc.a)}</div><i>VS</i><div>${bdi(sc.b)}</div></div>`; break;
-    case 'list': m = `<ol class="rows9">${sc.items.map((x, i) => `<li style="--d:${(i * .55).toFixed(2)}s"><b>${i + 1}</b><span>${bdi(x)}</span></li>`).join('')}</ol>`; break;
+    case 'vs': m = `<div class="vs9"><div data-u>${bdi(sc.a)}</div><i>VS</i><div data-u>${bdi(sc.b)}</div></div>`; break;
+    case 'list': m = `<ol class="rows9">${sc.items.map((x, i) => `<li data-u style="--d:${(i * .55).toFixed(2)}s"><b>${i + 1}</b><span>${bdi(x)}</span></li>`).join('')}</ol>`; break;
     case 'play': return `${sun}<div class="pv t9">${k}${playHTML(sc)}${sc.big ? `<h3 class="hl sm">${bdi(sc.big)}</h3>` : ''}</div>`;
     default: {
       const s = String(sc.big ?? ''), he = heFirst(s), ch = [];
@@ -1223,7 +1347,10 @@ function shots9(pv, m, pr, zs, cap) {
   if (!A.length) return;
   const toUx = px => (px - m.e) / m.a, toU = py => (py - m.f) / m.d;
   const top = pv.querySelector('.pvtop'), tb = top ? top.getBoundingClientRect().bottom : pr.top + pr.height * .14;
-  const V = [toUx(pr.left) + 4, toU(tb) + 4, toUx(pr.right) - 4, toU(pr.bottom - pr.height * .04)];
+  // under a panel, the close-ups shrink the panel (kept at its top edge) and give the face that room
+  const pnl = top && top.querySelector('.pnl'), SH = .84, less = pnl ? pnl.getBoundingClientRect().height * (1 - SH) : 0;
+  const V = [toUx(pr.left) + 4, toU(tb - less) + 4, toUx(pr.right) - 4, toU(pr.bottom - pr.height * .04)];
+  pv._lim = [toU(tb), toU(tb - less)]; pv._cur = null;
   // the top of a two-line caption: a close-up keeps the face above it
   let capU = 1e9;
   if (cap && cap.style.top) { const cr = cap.getBoundingClientRect(); if (cr.height) capU = toU(cr.top + cr.height / 2 - 42 * zs); }
@@ -1246,13 +1373,15 @@ function shots9(pv, m, pr, zs, cap) {
   // a close-up of character a, zoomed z times: the chin stays where it was (just above the caption), the face grows
   // upward and moves part of the way toward the middle
   const close = (a, want, pull = .4) => {
-    for (let z = want; z >= 1.1; z -= .06) {
-      const tx = a[0] + (180 - a[0]) * pull, ty = a[3] - (a[3] - a[1]) * z, ox = (a[0] * z - tx) / (z - 1), oy = (a[1] * z - ty) / (z - 1);
-      if (fits(ox, oy, z, a)) return {o: px(ox, oy), z: +z.toFixed(2)};
+    for (let z = pnl ? 1.46 : want; z >= 1.1; z -= .06) {
+      // (under a panel the whole character may also move up, to clear the caption, as far as the picture still fills the frame)
+      const raise = pnl ? Math.max(0, Math.min(a[3] - capU + 3, (toU(pr.bottom) - a[3]) * (z - 1))) : 0;
+      const tx = a[0] + (180 - a[0]) * pull, ty = a[3] - raise - (a[3] - a[1]) * z, ox = (a[0] * z - tx) / (z - 1), oy = (a[1] * z - ty) / (z - 1);
+      if (fits(ox, oy, z, a)) return {o: px(ox, oy), u: [ox, oy], z: +z.toFixed(2), p: pnl ? SH : 1};
     }
     return null;
   };
-  const [wx, wy] = (pv.querySelector('.camw')?.dataset.o || '180 380').split(' ').map(Number), wide = {o: px(wx, wy), z: 1};
+  const [wx, wy] = (pv.querySelector('.camw')?.dataset.o || '180 380').split(' ').map(Number), wide = {o: px(wx, wy), z: 1, p: pnl && !boxes.length ? 1.04 : 1};
   const mi = Math.min(A.length - 1, +pv.dataset.mi || 0), ci = Math.min(A.length - 1, +pv.dataset.ci || 0);
   // close-ups in turn (the speaker first, then the others), each followed by the wide shot; a looser shot of the
   // speaker when there is only one close-up
@@ -1808,32 +1937,22 @@ function play(card) {
 let capT = 0;
 function capRun(cap, text, ms, times) {
   clearInterval(capT);
-  const ws = String(text).split(/\s+/).filter(Boolean), card = cap.closest('.card');
-  const len = w => w.replace(/[^\u0590-\u05FFA-Za-z0-9]/g, '').length;
-  // chunks of 1-3 words (about 13 letters at most), ending at punctuation where possible
-  const ch = []; let c = [], letters = 0;
-  ws.forEach((w, i) => {
-    c.push(i); letters += len(w);
-    const nx = ws[i + 1] ? len(ws[i + 1]) : 0;
-    if (c.length >= 3 || letters >= 11 || letters + nx > 12 || /[.!?]["”׳']?$/.test(w) || (/[,:;]$/.test(w) && letters >= 5)) { ch.push(c); c = []; letters = 0; }
-  });
-  if (c.length) { const pl = ch.length && ws[ch[ch.length - 1].slice(-1)[0]]; if (pl && !/[.!?]["”׳']?$/.test(pl) && c.length === 1 && len(ws[c[0]]) <= 3 && ch[ch.length - 1].length < 3) ch[ch.length - 1].push(c[0]); else ch.push(c); }
-  // when each chunk starts: the recording's real word times when there are any, else spread over the scene by length
-  const total = ws.reduce((a, w) => a + len(w) + 1, 0) || 1;
-  let acc = 0; const est = ws.map(w => { const s0 = acc; acc += len(w) + 1; return s0 / total * ms * .95; });
+  const {ws, ch} = chunks9(text), card = cap.closest('.card'), len = wlen;
   const useAud = Array.isArray(times) && times.length === ws.length && engine() === 'audio';
   const A = useAud ? audFor(vid) : null, base = A ? A.c[si] : 0;
-  const starts = ch.map(k => useAud ? times[k[0]] : est[k[0]]);
-  let n = -1, last = performance.now(), el = 0, lastCut = 0;
+  const starts = useAud ? ch.map(k => times[k[0]]) : estStarts9(ws, ch, ms); // seconds of the recording, or milliseconds
+  // the changes of the picture (their times in the same unit); lines that are still to come wait hidden
+  const un = useAud ? 1 : 1000, sc = vid.s[si], sol = solemn(vid), end = useAud ? (A.c[si + 1] ?? A.d) - base : ms / 1000;
+  const plan = plan9(sc, ws, ch, starts.map(t => t / un), end, sol); let bi = 0;
+  if (sc.t !== 'vs' && !RM.matches) { const U = cur.querySelectorAll('.pv [data-u]'); plan.forEach(b => { if (b.u !== undefined && U[b.u]) U[b.u].classList.add('w8'); }); }
+  let n = -1, last = performance.now(), el = 0;
   const show = k => {
-    const prev = k > 0 ? ws[ch[k - 1][ch[k - 1].length - 1]] : '';
-    if (k > 0 && /[.!?:]["”׳']?$/.test(prev) && el - lastCut > 2400) { lastCut = el; cut9(card); }
     const w = ch[k].map(i => ws[i]); let hi = 0;
     w.forEach((x, i) => { if (len(x) > len(w[hi])) hi = i; });
     const col = /\d/.test(w[hi]) ? ' class="g"' : '';
     cap.innerHTML = w.map((x, i) => i === hi && len(x) >= 2 ? `<em${col}>${esc(x)}</em>` : esc(x)).join(' ');
     if (card.classList.contains('solemn')) { if (cap.animate) cap.animate([{opacity: 0}, {opacity: 1}], {duration: 260}); return; }
-    if (cap.animate) cap.animate([{opacity: 0, transform: 'scale(.55) rotate(-2deg)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {transform: 'none'}], {duration: 220, easing: 'ease-out'});
+    if (cap.animate && !RM.matches) cap.animate([{opacity: 0, transform: 'scale(.55) rotate(-2deg)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {transform: 'none'}], {duration: 220, easing: 'ease-out'});
   };
   const tick = () => {
     if (!card || !card.isConnected || card.classList.contains('quizzing')) return clearInterval(capT);
@@ -1841,6 +1960,7 @@ function capRun(cap, text, ms, times) {
     const t = useAud && auMode === 'clip' ? au.currentTime - base : useAud ? -1 : el;
     let k = 0; for (let j = 0; j < starts.length; j++) if (t >= starts[j] - (useAud ? .05 : 0)) k = j;
     if (k !== n && ch.length) { n = k; show(k); }
+    while (bi < plan.length && t >= plan[bi].t * un) beat9(card, plan[bi++]);
   };
   tick(); capT = setInterval(tick, 50);
 }
@@ -1851,6 +1971,8 @@ function drawScene() {
   const ms = sceneMs(si);
   st.style.setProperty('--dur', Math.round(ms + 600) + 'ms');
   st.innerHTML = scene9(sc, vid);
+  { const pv = st.querySelector('.pv'); if (pv) pv._a = LAST9; }
+  if (RM.matches) st.querySelectorAll('svg').forEach(e => { try { e.setCurrentTime(4); e.pauseAnimations(); } catch (x) {} });
   layout9(st, cap);
   cur.classList.toggle('txs', !sc.c);
   const n = vid.s.length, hs = cur.querySelector('.hs'), hp = cur.querySelector('.hp');
@@ -1864,7 +1986,7 @@ function drawScene() {
     if (i === si) { void b.offsetWidth; b.style.animation = `fill ${ms}ms linear forwards`; }
   });
   const yr = sc.t === 'year' && st.querySelector('.year');
-  if (yr) { if (sol) yr.textContent = sc.big; else countUp(yr, sc.from, sc.big, tok); }
+  if (yr) { if (sol || RM.matches) yr.textContent = sc.big; else countUp(yr, sc.from, sc.big, tok); }
 }
 function startFrom(i) {
   const t = ++tok;
@@ -1978,11 +2100,11 @@ function togglePause() {
   if (engine() === 'audio' && auMode === 'clip' && auTok === tok) {
     // the recording keeps its place: pause and continue from the same word
     const p = cur.classList.toggle('paused');
-    cur.querySelectorAll('.stage svg').forEach(s => { try { p ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) {} });
+    if (!RM.matches) cur.querySelectorAll('.stage svg').forEach(s => { try { p ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) {} });
     if (p) { au.pause(); musicStop(); } else { musicStart(); au.play().catch(() => startFrom(si)); }
     return;
   }
-  cur.querySelectorAll('.stage svg').forEach(s => { try { cur.classList.contains('paused') ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {} });
+  if (!RM.matches) cur.querySelectorAll('.stage svg').forEach(s => { try { cur.classList.contains('paused') ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {} });
   if (cur.classList.contains('paused')) {
     cur.classList.remove('paused');
     musicStart();
@@ -2113,7 +2235,7 @@ addEventListener('claude:export', e => e.detail.setRows('#feed', VIDEOS.map(v =>
 
 /* ---------- for learn.js (summaries, review, streaks, search, plan) and for the post-update check ---------- */
 window.Galgelet = {
-  VIDEOS, SUB, GRADES, byId, store, esc, bdi, qs, sceneHTML, scene9, fitPanels, layout9, cut9, initPlay, toast, sfx,
+  VIDEOS, SUB, GRADES, byId, store, esc, bdi, qs, sceneHTML, scene9, fitPanels, layout9, cut9, beat9, chunks9, estStarts9, plan9, get last9() { return LAST9; }, initPlay, toast, sfx,
   // what is playing now (for tests): clip, scene, which voice, is the recording sounding
   get now() { return {id: vid ? vid.id : null, si, engine: vid ? engine() : null, audio: !au.paused && auMode === 'clip', t: +au.currentTime.toFixed(2)}; },
   addXp: (n, why, quiet) => addXp(n, why, quiet), solemn,
@@ -2157,6 +2279,13 @@ async function selfTest() {
       if (sc.t === 'vs' && (sc.a == null || sc.b == null)) err(`${at}: vs needs a and b`);
       if (sc.t === 'year' && (sc.from == null || sc.big == null)) err(`${at}: year needs from and big`);
       if (sc.t === 'play' && !PLAY[sc.w]) err(`${at}: unknown interactive widget "${sc.w}"`);
+      { // the picture changes every few seconds, except in the quiet scenes
+        const {ws, ch} = chunks9(sc.say), ms = est(sc), P = plan9(sc, ws, ch, estStarts9(ws, ch, ms).map(t => t / 1000), ms / 1000, solemn(v)), T = [0, ...P.map(b => b.t), ms / 1000];
+        const still = solemn(v) || sc.calm, gap = Math.max(...T.slice(1).map((t, k) => t - T[k]));
+        if (!still && gap > 5.6) warn(`${at}: ${gap.toFixed(1)} seconds without a change in the picture`);
+        if (still && P.some(b => b.u === undefined)) err(`${at}: a quiet scene must not have fast changes`);
+        if (P.filter(b => b.u !== undefined).length !== units9(sc).length || P.some(b => b.t > ms / 1000)) err(`${at}: a line of the board never appears`);
+      }
       if (sc.guess) { // a guess question comes before the scene that tells the answer
         const g = sc.guess;
         if (!i) err(`${at}: a guess cannot come before the first scene`);
