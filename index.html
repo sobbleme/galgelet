@@ -31,7 +31,11 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #top #mus.off{opacity:.4;text-decoration:line-through}
 #top button{flex:none;border:0;background:#ffffff26;border-radius:99px;min-width:40px;height:40px;display:grid;place-items:center;padding:0 10px;font-weight:800;font-size:14px}
 #top svg{width:22px;height:22px}
-#lbl{flex:1;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lbl{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.2;text-shadow:0 1px 3px #000;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#lbl.sm{font-size:12.5px}
+/* the streak and the points sit under the bar, across from the scene boxes, so that the name of the topic has room */
+#stats{position:absolute;top:calc(var(--bt) + 12px);inset-inline-end:12px;display:flex;align-items:center;gap:6px}
+#top #stats #fire{background:#1d2340eb;min-height:44px}
 #xp{flex:none;background:var(--y);color:#111;font-weight:800;border-radius:99px;padding:8px 12px;font-size:14px;white-space:nowrap}
 
 /* feed */
@@ -323,7 +327,7 @@ svg.measure *{animation:none!important}
 .cap em.p{color:#ff7ad9}
 /* the quiz: an end card on a purple sunburst with numbered white answers */
 .quiz{background:repeating-conic-gradient(from 3deg at 50% 26%,#ffffff12 0 9deg,#0000 9deg 18deg),radial-gradient(circle at 50% 26%,#8b5cf6,#4c1d95 72%);padding:calc(var(--bt) + 16px) 18px 30px;justify-content:flex-start;gap:12px;overflow-y:auto}
-.quiz .k{align-self:center;background:#1d2340;border:3px solid #1b1b1b;color:#fff;transform:rotate(-2deg)}
+.quiz .k{align-self:flex-start;max-width:calc(100% - 136px);background:#1d2340;border:3px solid #1b1b1b;color:#fff;transform:rotate(-2deg)}
 .quiz .qn{align-self:center;opacity:1;font-weight:900;color:var(--y);text-shadow:var(--ol);font-size:16px}
 .quiz h3{text-align:center;color:#fff;text-shadow:var(--ol),0 6px 10px #0007;font-size:clamp(24px,7vw,34px);line-height:1.15}
 .quiz .opts{counter-reset:o}
@@ -380,10 +384,10 @@ svg.measure *{animation:none!important}
   <header id="top">
     <button id="back" aria-label="חזרה לנושאים"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     <span id="lbl"></span>
-    <span id="xp" aria-live="polite">0 XP</span>
     <button id="spd" aria-label="מהירות הקריינות">×1</button>
     <button id="mus" aria-label="מוזיקת רקע">♪</button>
     <button id="snd" aria-label="קול"></button>
+    <div id="stats"><span id="xp" aria-live="polite">0 XP</span></div>
   </header>
   <main id="feed" aria-label="סרטונים"></main>
 
@@ -1671,12 +1675,13 @@ function drawBrowse() {
   $('#subs').innerHTML = html ? html + (none.length ? `<p class="empty">עוד אין סרטונים לכיתה ${GRADES[grade]} ב: ${none.join(', ')}.</p>` : '') : `<p class="empty">עוד אין סרטונים לכיתה הזאת.</p>`;
   dispatchEvent(new Event('galgelet:browse'));
 }
+const setLbl = t => { $('#lbl').textContent = t; $('#lbl').classList.toggle('sm', t.length > 34); }; // two lines at most, a little smaller when the name is long
 // any list of clips (search results, saved clips, review, the daily plan), optionally from clip n at scene sc
 function playList(ids, label, n = 0, sc = 0) {
   curList = ids.map(id => byId[id]).filter(Boolean);
   if (!curList.length) return;
   session = [];
-  $('#lbl').textContent = label || 'גלגלת';
+  setLbl(label || 'גלגלת');
   render(); show('feed');
   const card = feed.children[Math.min(n, curList.length - 1)];
   card.scrollIntoView({behavior: 'instant', block: 'start'});
@@ -1694,7 +1699,7 @@ function openFeed(sub, topic) {
   const vids = VIDEOS.filter(v => v.g.includes(grade));
   session = [];
   curList = topic ? vids.filter(v => v.sub === sub && v.topic === topic) : mix(vids);
-  $('#lbl').textContent = topic ? `${SUB[sub].n} · ${topic}` : `בשבילך · כיתה ${GRADES[grade]}`;
+  setLbl(topic ? `${SUB[sub].n} · ${topic}` : `בשבילך · כיתה ${GRADES[grade]}`);
   render();
   show('feed');
   play(feed.querySelector('.card'));
@@ -1718,7 +1723,7 @@ function cardHTML(v) {
       <button class="rep" aria-label="מההתחלה">${svg(ICON.replay)}</button>
     </div>
     <div class="quiz">
-      <span class="k">בוחן על הסרטון${sol ? '' : ' · ‎+15 XP לכל תשובה נכונה'}</span>
+      <span class="k">בוחן${sol ? ' על הסרטון' : ' · ‎+15 XP לתשובה נכונה'}</span>
       <span class="qn"></span>
       <h3></h3>
       <div class="opts" style="display:grid;gap:10px"></div>
@@ -1939,8 +1944,9 @@ function play(card) {
   // the clip you scrolled away from: clear its drawing, so its animations stop using the phone's power
   if (cur) { cur.classList.remove('paused', 'quizzing'); guessOff(cur); const c = cur.querySelector('.cap'), st = cur.querySelector('.stage'); if (c) c.textContent = ''; if (st) st.innerHTML = ''; }
   cur = card;
-  if (card.classList.contains('end')) { vid = null; stop(); return; }
+  if (card.classList.contains('end')) { vid = null; stop(); $('#stats').hidden = false; return; }
   vid = byId[card.dataset.id];
+  $('#stats').hidden = solemn(vid); // no points and streaks next to a clip about the Holocaust
   startFrom(0);
   dispatchEvent(new CustomEvent('galgelet:play', {detail: {id: vid.id, engine: engine(), recorded: !!audFor(vid), wantsVoice: !muted && narr !== 'captions'}}));
 }
