@@ -408,6 +408,8 @@ svg.measure *{animation:none!important}
 @keyframes gin{from{opacity:0}}
 .guess .k{align-self:center;background:#ffd60a;color:#111;border:3px solid #1b1b1b}
 .guess h3{margin:0 0 4px;text-align:center;font-size:clamp(24px,7vw,34px);line-height:1.15;font-weight:900;color:#fff;text-shadow:var(--ol),0 6px 10px #0007;outline:none;text-wrap:balance}
+.qf9{display:block;width:100%;height:clamp(118px,23vh,230px);margin:8px 0 0;text-shadow:none;overflow:visible;direction:ltr}
+@media (max-height:700px){.guess.fig9{gap:8px;padding:124px 18px 14px;justify-content:flex-start}.guess.fig9 h3{font-size:21px;margin:0}.guess.fig9 .qf9{height:108px;margin-top:5px}.guess.fig9 .gopts{gap:7px}.guess.fig9 .gopt{min-height:44px;padding:6px 14px}} /* a low screen: a guess with a drawing starts under the points and fits without scrolling */
 .gopts{display:grid;gap:10px}
 .gopt{background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;box-shadow:0 5px 0 #0006;font-weight:800;font-size:clamp(17px,5vw,21px);line-height:1.25;padding:12px 14px;min-height:58px;text-align:center}
 .gopt.mine{border-color:#ffd60a}.gopt.right{background:#3ddc5a}.gopt:disabled:not(.right):not(.mine){opacity:.55}
@@ -1394,12 +1396,13 @@ function scene9(sc, v) {
    written in pieces. {AB} = a vector (an arrow above). 'bad' as the last item of a row: written in red.
    fig: the drawing above the board, a list of parts in space ([x, y, z]; y goes away from the eye, z goes up):
      ['axes', x, y, z] · ['pt', p, name] · ['vec', from, to, name] · ['seg', from, to, name] · ['ang', corner, p, q, name] ·
-     ['sq', corner, p, q] · ['box', a, b, c] (its corners get the names A B C D A' B' C' D') · ['txt', p, text]
+     ['sq', corner, p, q] · ['box', a, b, c] (its corners get the names A B C D A' B' C' D'; nm: {D: [dx, dy]} moves a name) · ['txt', p, text] · ['who', {a character, as in c.a}]
      and options at the end: {u: step, c: colour, dash, w: width, dx, dy, off: leaves at this step, mv: [p, q] glides between them}.
    lit: {step: row} = this step lights up a row that is already written. note: a small line under the board (the data).
-   nb: 1 = a page of a notebook instead of the board. */
+   nb: 1 = a page of a notebook instead of the board. A question (guess or quiz) can have a drawing of its own: fig. */
 // a question: a short formula, and a point (1, 0, 2) in a long one, are never broken between two lines
 const hq9 = s => bdi(s).replace(/(<bdi dir="ltr">)([^<]*)(?=<\/bdi>)/g, (m, t, x) => t + x.split(/(, (?![^(]*\)))/).map(y => y.length <= 27 && y[0] !== ',' ? y.replace(/ /g, '\u00a0') : y.replace(/(?:= )?\([^()]{1,16}\)/g, z => z.replace(/ /g, '\u00a0')).replace(/ =\u00a0/g, '\u00a0=\u00a0')).join('').replace(/\|(?=\u00a0)/g, '|\u2060')).replace(/\u05BE(?=<bdi)/g, '\u05BE\u2060');
+const askH = q => hq9(q.q) + (q.fig ? fig9(q.fig).replace('<svg ', '<svg class="qf9" aria-hidden="true" ') : ''); // a question, with its drawing if it has one
 const vc9 = h => h.replace(/\{([^{}]+)\}/g, '<span class="vc">$1</span>');
 function board9(sc) {
   let next = 0; const keep = sc.keep || 0;
@@ -1419,6 +1422,7 @@ function fig9(F, inner) {
   const flat = p => [p[0] + (p[1] || 0) * .52, -((p[2] || 0) + (p[1] || 0) * .36)], isP = a => Array.isArray(a) && a.length >= 2 && a.every(n => typeof n === 'number');
   const all = [];
   F.forEach(c => { if (c[0] === 'axes' || c[0] === 'box') { const [, x, y, z] = c; [[0, 0, 0], [x, 0, 0], [0, y, 0], [0, 0, z]].forEach(p => all.push(p)); if (c[0] === 'box') all.push([x, y, 0], [x, y, z], [0, y, z], [x, 0, z]); } else c.forEach(a => { if (isP(a)) all.push(a); }); });
+  if (!all.length) all.push([0, 0, 0], [1, 0, 1]);
   const Q = all.map(flat), x0 = Math.min(...Q.map(p => p[0])), x1 = Math.max(...Q.map(p => p[0])), y0 = Math.min(...Q.map(p => p[1])), y1 = Math.max(...Q.map(p => p[1]));
   const s = Math.min(256 / Math.max(.5, x1 - x0), 138 / Math.max(.5, y1 - y0)), ox = 160 - (x0 + x1) / 2 * s, oy = 85 - (y0 + y1) / 2 * s;
   const T = p => { const [a, b] = flat(p); return [ox + a * s, oy + b * s]; }, n1 = n => n.toFixed(1);
@@ -1440,9 +1444,10 @@ function fig9(F, inner) {
     else if (k === 'box') {
       const [, x, y, z] = c, V = {A: [0, 0, 0], B: [x, 0, 0], C: [x, y, 0], D: [0, y, 0]}; Object.keys(V).forEach(n => { V[n + "'"] = [V[n][0], V[n][1], z]; });
       const q = col || '#dfe6f7', E = [['A', 'D', 1], ['D', 'C', 1], ['D', "D'", 1], ['A', 'B'], ['B', 'C'], ["A'", "B'"], ["B'", "C'"], ["C'", "D'"], ["D'", "A'"], ['A', "A'"], ['B', "B'"], ['C', "C'"]];
-      const off = {A: [-12, 8], B: [7, 13], C: [13, 6], D: [11, -9], "A'": [-14, -2], "B'": [-9, -8], "C'": [15, -4], "D'": [-4, -12]};
+      const off = {A: [-12, 8], B: [7, 13], C: [13, 6], D: [11, -9], "A'": [-14, -2], "B'": [-9, -8], "C'": [15, -4], "D'": [-4, -12], ...o.nm};
       h = E.map(([a, b, d]) => line(T(V[a]), T(V[b]), q, d ? 1.6 : 2.4, d)).join('') + Object.keys(V).map(n => { const p = T(V[n]); return text(p[0] + off[n][0], p[1] + off[n][1], n, '#fff', 15); }).join('');
     }
+    else if (k === 'who') { const w = actor(c[1], 0); h = w.svg + w.b; }
     else if (k === 'txt') { const p = T(c[1]); h = text(p[0] + (o.dx || 0), p[1] + (o.dy || 0), c[2], col || C9.w, o.fs); }
     return o.u === undefined && o.off === undefined ? h : `<g${o.u === undefined ? '' : ` data-f="${o.u}"`}${o.off === undefined ? '' : ` data-o="${o.off}"`}>${h}</g>`;
   }).join('');
@@ -2301,8 +2306,8 @@ function askGuess(i) {
   if (g.stop) { card.querySelectorAll('.pv .w8').forEach(e => e.classList.remove('w8')); card.querySelectorAll('.pv [data-o]').forEach(e => e.classList.add('gone')); card.querySelectorAll('.pv .lit').forEach(e => e.classList.remove('lit')); }
   card.classList.add('guessing'); card.dataset.gi = i;
   const el = document.createElement('div');
-  el.className = 'guess'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'שאלת ניחוש');
-  el.innerHTML = g.stop ? '' : `<span class="k">רגע, מה אתם מנחשים?</span><h3 tabindex="-1">${hq9(g.q)}</h3><div class="gopts">${g.a.map((a, k) => `<button class="gopt" data-i="${k}"><span>${bdi(a)}</span></button>`).join('')}</div><p class="gfb" aria-live="polite">בלי נקודות. גם ניחוש לא נכון עוזר לזכור.</p><button class="gskip">דלגו, להמשיך בסרטון ←</button>`;
+  el.className = g.fig ? 'guess fig9' : 'guess'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'שאלת ניחוש');
+  el.innerHTML = g.stop ? '' : `<span class="k">רגע, מה אתם מנחשים?</span><h3 tabindex="-1">${askH(g)}</h3><div class="gopts">${g.a.map((a, k) => `<button class="gopt" data-i="${k}"><span>${bdi(a)}</span></button>`).join('')}</div><p class="gfb" aria-live="polite">בלי נקודות. גם ניחוש לא נכון עוזר לזכור.</p><button class="gskip">דלגו, להמשיך בסרטון ←</button>`;
   if (g.stop) { el.classList.add('hold'); el.setAttribute('aria-label', 'עצירה לפתרון עצמי'); el.innerHTML = `<h3 tabindex="-1">${bdi(g.q)}</h3><button class="gskip">${bdi(g.btn)}</button>`; }
   card.appendChild(el); sfx('pop');
   el.querySelector('h3').focus({preventScroll: true});
@@ -2342,7 +2347,7 @@ function drawQ(card, n) {
   const v = byId[card.dataset.id], Q = qs(v), q = Q[n];
   card.dataset.qi = n; card.dataset.locked = '';
   card.querySelector('.qn').textContent = `שאלה ${n + 1} מתוך ${Q.length}`;
-  card.querySelector('.quiz h3').innerHTML = hq9(q.q);
+  card.querySelector('.quiz h3').innerHTML = askH(q);
   const ord = q.a.map((_, i) => i); for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
   card.querySelector('.opts').innerHTML = ord.map(i => `<button class="opt" data-i="${i}"><span>${bdi(q.a[i])}</span></button>`).join(''); // one <span>: the button is a flex row, and its gap would open around every number
   card.querySelector('.fb').textContent = ''; card.querySelector('.why').textContent = '';
@@ -2532,7 +2537,7 @@ addEventListener('claude:export', e => e.detail.setRows('#feed', VIDEOS.map(v =>
 
 /* ---------- for learn.js (summaries, review, streaks, search, plan) and for the post-update check ---------- */
 window.Galgelet = {
-  VIDEOS, SUB, GRADES, byId, store, esc, bdi, qs, sceneHTML, scene9, fitPanels, layout9, cut9, beat9, chunks9, estStarts9, plan9, get last9() { return LAST9; }, initPlay, toast, sfx,
+  VIDEOS, SUB, GRADES, byId, store, esc, bdi, askH, qs, sceneHTML, scene9, fitPanels, layout9, cut9, beat9, chunks9, estStarts9, plan9, get last9() { return LAST9; }, initPlay, toast, sfx,
   // what is playing now (for tests): clip, scene, which voice, is the recording sounding
   get now() { return {id: vid ? vid.id : null, si, engine: vid ? engine() : null, audio: !au.paused && auMode === 'clip', t: +au.currentTime.toFixed(2)}; },
   addXp: (n, why, quiet) => addXp(n, why, quiet), solemn,

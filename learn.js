@@ -441,7 +441,7 @@ function review(all) {
     const ord = q.a.map((_, j) => j).sort(() => Math.random() - .5);
     panel(`🔁 חזרה ${i + 1}/${keys.length}`, `<div class="chips"><span>${esc(SUB[v.sub].n)} · ${esc(v.title)}</span></div>
       <div class="rv${sol ? ' solemn' : ''}" style="--c:${sol ? '#2b2e36' : SUB[v.sub].c}">${G.sceneHTML(sc, v)}<div class="sayt">${bdi(sc.say)}</div></div>
-      <h3 style="color:#fff;font-size:20px">${bdi(q.q)}</h3>${ord.map(j => `<button class="opt" data-i="${j}">${bdi(q.a[j])}</button>`).join('')}
+      <h3 style="color:#fff;font-size:20px">${G.askH(q)}</h3>${ord.map(j => `<button class="opt" data-i="${j}">${bdi(q.a[j])}</button>`).join('')}
       <div class="why"></div><div class="two" hidden><button class="btn" data-next>הבא ←</button><button class="btn alt" data-watch>▶ לצפות בסרטון</button></div>`);
     lpB.onclick = e => {
       const o = e.target.closest('.opt');
