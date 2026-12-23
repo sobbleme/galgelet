@@ -350,6 +350,27 @@ svg.measure *{animation:none!important}
 .pv.t9 .play{width:100%;margin:0}
 /* beats: lines that wait for the voice, the line being told, the panel that comes forward */
 .pv .w8{opacity:0!important;animation:none!important}
+/* a slow lesson (scene t:'board'): a drawing, a board written row by row, and the captions under them */
+.cal9{position:absolute;inset:0;background:linear-gradient(#ffffff0a 1px,#0000 1px) 0 0/100% 26px,linear-gradient(90deg,#ffffff0a 1px,#0000 1px) 0 0/26px 100%,linear-gradient(#1a2748,#0e1530)}
+.pv.b9{--c9:clamp(22px,6.5vw,33px);inset:calc(var(--bt) + 60px) 12px calc(max(102px,calc(env(safe-area-inset-bottom) + 90px)) + 2.24*var(--c9));display:flex;flex-direction:column;align-items:center;gap:7px;animation:none}
+.pv.b9.nofig{justify-content:center;gap:14px}
+.b9 .pill{flex:none;transform:none;font-size:clamp(15px,4.4vw,20px);padding:2px 14px 4px;box-shadow:0 3px 0 #0006;animation:none}
+.fg9{flex:1 1 0;min-height:0;width:100%;max-width:480px;direction:ltr}.fg9 svg{display:block;width:100%;height:100%;overflow:visible}
+.bd9{flex:none;width:100%;max-width:480px;background:#1e3a2e;border:4px solid #7a4a24;border-radius:10px;box-shadow:0 5px 0 #0006;padding:6px 11px 7px;font-weight:700;font-size:clamp(17px,4.9vw,24px);line-height:1.42;color:#f6f6f6;overflow:hidden}
+.nofig .bd9{font-size:clamp(19px,5.8vw,29px);line-height:1.56;padding:10px 13px 12px}
+.ln{white-space:pre;transition:color .3s}.ln[dir=rtl]{text-align:right}.ln[dir=ltr]{text-align:left}
+.ln.old{color:#a9cbb9}.ln.lit{color:#ffe45c}.ln.bad,.ln.bad.lit{color:#ff9d9d}
+.b9 [data-f],.b9 [data-o]{transition:opacity .35s}.b9 .gone,.rv9 [data-o]{opacity:0!important}
+.vc{position:relative;display:inline-block;line-height:1}
+.vc::before{content:"";position:absolute;left:1px;right:2px;top:-.13em;border-top:.09em solid}
+.vc::after{content:"";position:absolute;right:0;top:-.28em;border:.19em solid #0000;border-left:.3em solid;border-right:0}
+.bd9.nb{background:repeating-linear-gradient(#0000 0 calc(1.42em - 1px),#9fc3e6 calc(1.42em - 1px) 1.42em) 0 6px,#fffdf4;border-color:#d8d2bd;color:#22304f}.bd9.nb .ln.lit,.bd9.nb .ln{color:#22304f}
+.nt9{flex:none;white-space:pre;font-size:clamp(13px,3.7vw,16px);font-weight:700;color:#c9d5f0;text-align:center}
+.card.bs9.txs .cap{bottom:max(90px,calc(env(safe-area-inset-bottom) + 78px));inset-inline:16px;font-size:clamp(22px,6.5vw,33px);line-height:1.12}
+.card.bs9 .cap bdi{white-space:nowrap}
+@media (min-height:881px){.pv.b9{bottom:max(300px,calc(env(safe-area-inset-bottom) + 296px))}.card.bs9.txs .cap{bottom:max(200px,calc(env(safe-area-inset-bottom) + 196px));inset-inline:64px}} /* here the side buttons stand in a column: the board ends above them, the caption is beside them */
+.guess.hold{background:none;inset:auto 0 0;padding:0 18px max(20px,env(safe-area-inset-bottom));gap:8px;overflow:visible;text-align:center}
+.guess.hold h3{font-size:clamp(20px,6vw,28px)}.guess.hold .gskip{background:#ffd60a;color:#111;border:3px solid #1b1b1b;box-shadow:0 4px 0 #0006;font-size:18px;padding:10px 24px;min-height:50px}
 .pnl{transform-origin:50% 0;transition:scale .28s cubic-bezier(.2,.9,.3,1.2)}.pv.t9 .pnl{transform-origin:50% 40%}.pv.t9,.pv.t9 .big9,.pv.t9 .box9,.pv.t9 .vs9{transition:scale .28s cubic-bezier(.2,.9,.3,1.2)}
 [data-u]{transition:opacity .25s}
 .rows9 li{transition:background .2s,scale .2s}.rows9 li.lit{background:#ffd60a;scale:1.03}.rows9 li.lit b{background:#fff}
@@ -495,6 +516,20 @@ const SUB = { // core: required for the bagrut · elective: a major you choose
 const seen = new Set();
 const VIDEOS = (window.GALGELET || []).filter(v => v && v.id && SUB[v.sub] && Array.isArray(v.s) && v.s.length && !seen.has(v.id) && seen.add(v.id));
 const VOICE = 'rounded';
+/* A slow lesson writes its pauses and its cues inside the narration (say). They are taken out here, before the text is shown, spoken
+   or searched:   ‖ = a pause of 1.1 s (after a formula or a result) · ¦ = half a second (between small steps) ·
+   ↓ stuck to a word = the next step of the board appears with this word.
+   sc.ps: [[words before the pause, seconds]] · sc.cue: [the word of each step] · sc.raw: what the recording is made from (the
+   pauses stay, the cues do not: moving a cue does not ask for a new recording) */
+const PAUSE9 = {'‖': 1.1, '¦': .5};
+VIDEOS.forEach(v => v.s.forEach(sc => {
+  if (!/[‖¦↓]/.test(sc.say || '')) return;
+  const ws = [], ps = [], cue = [];
+  sc.raw = sc.say.replace(/↓/g, '');
+  sc.say.split(/\s+/).filter(Boolean).forEach(w => { if (PAUSE9[w]) { ps.push([ws.length, PAUSE9[w]]); return; } if (w[0] === '↓') { cue.push(ws.length); w = w.slice(1); } ws.push(w); });
+  sc.say = ws.join(' '); sc.ps = ps; sc.cue = cue;
+}));
+const pauses9 = (sc, n = 1e9) => (sc.ps || []).reduce((a, p) => a + (p[0] <= n ? p[1] : 0), 0); // seconds of pauses before word n
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 /* ======================================================================= */
 
@@ -671,9 +706,9 @@ const ACT = {
 const heFirst = s => { const m = String(s).match(/[A-Za-z\u0370-\u03FF\u0590-\u05FF]/); return !!m && /[\u0590-\u05FF]/.test(m[0]); };
 const rtl = s => heFirst(s) ? ' direction="rtl"' : '';
 // in Hebrew-first text, keep each math/Latin run in its own left-to-right island
-// arrows stay outside the islands and point the way the line is read (⇐ in Hebrew lines, ⇒ in math lines)
+// a colon ends an island: in "ב־2: (2, 0, −4)" the 2 is read first · arrows stay outside the islands and point the way the line is read (⇐ in Hebrew lines, ⇒ in math lines)
 const ARR = /([\u21D0\u21D2\u2190\u2192])/, toR = {'\u2192': '\u2190', '\u21D2': '\u21D0'}, toL = {'\u2190': '\u2192', '\u21D0': '\u21D2'};
-const runs = (s, wrap, wrapR) => { s = String(s); return heFirst(s) ? s.replace(/[^\u0590-\u05FF]+/g, m => m.split(ARR).map(p => { if (ARR.test(p)) return toR[p] || p; const r = p.match(/^([\s,:!?.\u00b7]*)([\s\S]*?)([\s,:!?.\u00b7]*)$/); return /[A-Za-z0-9\u0370-\u03FF]/.test(r[2]) ? r[1] + wrap(r[2]) + r[3] : p; }).join('')) : s.replace(/[\u21D0\u2190]/g, c => toL[c]).replace(/[\u0590-\u05FF]+(?:[\s\u05BE]+[\u0590-\u05FF]+)*/g, wrapR); };
+const runs = (s, wrap, wrapR) => { s = String(s); return heFirst(s) ? s.replace(/[^\u0590-\u05FF]+/g, m => m.replace(/(\S):(?=\s)/g, '$1\u0001:').split(/([\u21D0\u21D2\u2190\u2192])|\u0001/).filter(p => p).map(p => { if (ARR.test(p)) return toR[p] || p; const r = p.match(/^([\s,:!?.\u00b7]*)([\s\S]*?)([\s,:!?.\u00b7]*)$/); return /[A-Za-z0-9\u0370-\u03FF]/.test(r[2]) ? r[1] + wrap(r[2]) + r[3] : p; }).join('')) : s.replace(/[\u21D0\u2190]/g, c => toL[c]).replace(/[\u0590-\u05FF]+(?:[\s\u05BE]+[\u0590-\u05FF]+)*/g, wrapR); };
 const iso = s => runs(s, x => '\u2066' + x + '\u2069', x => '\u2067' + x + '\u2069');
 const bdi = s => { const t = esc(iso(s)).replace(/\u2066/g, '<bdi dir="ltr">').replace(/\u2067/g, '<bdi dir="rtl">').replace(/\u2069/g, '</bdi>'); return heFirst(s) ? t : `<bdi dir="ltr">${t}</bdi>`; };
 const rot = (v, d, begin = '0s') => !v ? '' : String(v).includes(';') ? `<animateTransform attributeName="transform" type="rotate" values="${v}" dur="${d}s" begin="${begin}" repeatCount="indefinite"/>` : '';
@@ -826,6 +861,10 @@ const PR = {
   crowd: ({n = 9, y = 186, c}) => Array.from({length: n}, (_, i) => `<g transform="translate(${20 + i * (280 / Math.max(1, n - 1))} ${y})"><g class="ap" style="--d:${(i * .05).toFixed(2)}s"><circle cx="0" cy="-46" r="11" fill="${SK[i % 4]}"/><path d="M-15 0Q-15 -32 0 -32Q15 -32 15 0Z" fill="${c || ['#2c3e50', '#7f8c8d', '#34495e', '#8e44ad', '#16a085'][i % 5]}"/></g></g>`).join(''),
   cal: ({x = 260, y = 40, t = ''}) => `<g class="flip"><rect x="${x - 34}" y="${y}" width="68" height="74" rx="8" fill="#fff"/><rect x="${x - 34}" y="${y}" width="68" height="18" rx="6" fill="#e74c3c"/>${tx(x, y + 56, t, 'txd', 26)}</g>`,
   arrow: ({x1, y1, x2, y2, c = ''}) => arr(x1, y1, x2, y2, c),
+  space: ({f = []}) => fig9(f, true),
+  // a sofa and the two pushes on it: together, and then one of them turns sideways
+  sofa: ({x = 160}) => { const a = (y, c, r) => `<g transform="translate(${x - 32} ${y})"><g>${r && !RM.matches ? `<animateTransform attributeName="transform" type="rotate" values="0;0;-78;-78;0" keyTimes="0;.42;.5;.94;1" dur="9s" repeatCount="indefinite"/>` : ''}<path d="M0 0H46" stroke="#111" stroke-width="8" stroke-linecap="round"/><path d="M0 0H46" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/><path d="M62 0L44 -9V9Z" fill="${c}" stroke="#111" stroke-width="2" stroke-linejoin="round"/></g></g>`; return `<g transform="translate(${x} 186) scale(.8) translate(${-x} -186)"><path d="M${x - 40} 186v-34q0-14 14-14h52q14 0 14 14v34Z" fill="#c2453d"/><path d="M${x - 50} 186v-20q0-8 9-8t9 8v6h64v-6q0-8 9-8t9 8v20Z" fill="#e0584e"/><path d="M${x} 141v31" stroke="#8f2f29" stroke-width="2"/></g>` + a(40, '#ffd60a') + a(22, '#7cc8ff', 1); },
+  bus: ({x = 200, mv = -150, d = 3, go}) => `<g>${RM.matches ? '' : `<animateTransform attributeName="transform" type="translate" values="${go ? `${mv} 0;${-mv * 1.6} 0` : `${mv} 0;0 0`}" dur="${d}s" ${go ? 'repeatCount="indefinite"' : 'fill="freeze"'}/>`}<rect x="${x - 66}" y="120" width="132" height="54" rx="9" fill="#2f9e58"/><rect x="${x - 66}" y="156" width="132" height="6" fill="#f4f4f4"/>${[-56, -30, -4, 22].map(k => `<rect x="${x + k}" y="128" width="22" height="20" rx="3" fill="#d6efff"/>`).join('')}<rect x="${x + 48}" y="128" width="15" height="40" rx="3" fill="#bfe3f7"/>${[-38, 36].map(k => `<circle cx="${x + k}" cy="176" r="11" fill="#1b1b1b"/><circle cx="${x + k}" cy="176" r="4.5" fill="#c9c9c9"/>`).join('')}</g>`,
   vis: ({n, o = {}, x = 0, y = 0, s = 1}) => VIS[n] ? `<g transform="translate(${x} ${y}) scale(${s})">${VIS[n](o)}</g>` : '',
   graph: ({k = 'opt', x = 30, xl = '', yl = '', mark = ''}) => {
     const d = k === 'opt' ? `M${x} 150Q${x + 90} 140 ${x + 120} 50Q${x + 132} 36 ${x + 145} 70L${x + 165} 150` : `M${x} 150Q${x + 50} 60 ${x + 110} 52L${x + 190} 50`;
@@ -887,7 +926,7 @@ const shade = (hex, f) => {
   return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join('');
 };
 const ol = (w = 3) => ` stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
-const PANEL_PROPS = new Set(['board', 'fig', 'graph', 'vis', 'paper', 'globe', 'cal', 'tablets', 'arrow']);
+const PANEL_PROPS = new Set(['space', 'board', 'fig', 'graph', 'vis', 'paper', 'globe', 'cal', 'tablets', 'arrow']);
 const PX9 = {desk: 210, podium: 160, sign: 250, flag: 280, house: 250, tent: 250, tree: 260, palm: 270, bars: 160, throne: 240, pyramid: 250, bush: 240, altar: 230, ram: 280, car: 160, box: 200, bird: 230, apple: 160, zzz: 200, sweat: 170, hearts: 160, boom: 160, ship: 160, label: 160};
 const PY9 = {bird: 60, apple: 40, zzz: 60, sweat: 80, hearts: 60, boom: 90, ship: 150, label: 30};
 const FL = 604; // the floor line of the portrait stage
@@ -1061,21 +1100,30 @@ const wlen = w => w.replace(/[^\u0590-\u05FFA-Za-z0-9]/g, '').length;
 function chunks9(text) {
   const ws = String(text).split(/\s+/).filter(Boolean), len = wlen;
   // chunks of 1-3 words (about 13 letters at most), ending at punctuation where possible
-  const ch = []; let c = [], letters = 0;
+  const ch = []; let c = [], letters = 0, open = false;
   ws.forEach((w, i) => {
     c.push(i); letters += len(w);
+    if (/\([^)\u0590-\u05FF]*$/.test(w)) open = true; else if (w.includes(')')) open = false;
+    if (open) return; // inside (1, 0, 2)
     const nx = ws[i + 1] ? len(ws[i + 1]) : 0;
     if (c.length >= 3 || letters >= 11 || letters + nx > 12 || /[.!?]["”׳']?$/.test(w) || (/[,:;]$/.test(w) && letters >= 5)) { ch.push(c); c = []; letters = 0; }
   });
   if (c.length) { const pl = ch.length && ws[ch[ch.length - 1].slice(-1)[0]]; if (pl && !/[.!?]["”׳']?$/.test(pl) && c.length === 1 && len(ws[c[0]]) <= 3 && ch[ch.length - 1].length < 3) ch[ch.length - 1].push(c[0]); else ch.push(c); }
   return {ws, ch};
 }
-const estStarts9 = (ws, ch, ms) => { const total = ws.reduce((a, w) => a + wlen(w) + 1, 0) || 1; let acc = 0; const e = ws.map(w => { const s0 = acc; acc += wlen(w) + 1; return s0 / total * ms * .95; }); return ch.map(k => e[k[0]]); };
+const said9 = t => t.replace(/[0-9A-Za-z½√−]/g, 'xxx'); // in a slow lesson digits and letters are read out as whole words
+const estStarts9 = (ws, ch, ms, sc) => {
+  const slow = sc && sc.ps, L = w => wlen(slow ? said9(w) : w) + 1, total = ws.reduce((a, w) => a + L(w), 0) || 1, P = slow ? pauses9(sc) * 1000 / rate : 0;
+  let acc = 0; const e = ws.map((w, i) => { const s0 = acc; acc += L(w); return s0 / total * (ms - P) * .95 + (slow ? pauses9(sc, i) * 1000 / rate : 0); });
+  return ch.map(k => e[k[0]]);
+};
 // the lines that appear one by one while the scene is told
-const units9 = sc => sc.t === 'list' ? sc.items : sc.t === 'vs' ? [sc.a, sc.b] : ((sc.c && sc.c.p || []).find(p => p.p === 'board') || {}).lines || [];
+const units9 = sc => sc.t === 'board' ? sc.cue || [] : sc.t === 'list' ? sc.items : sc.t === 'vs' ? [sc.a, sc.b] : ((sc.c && sc.c.p || []).find(p => p.p === 'board') || {}).lines || [];
 /* starts: when each caption starts, end: the length of the scene (seconds). Returns the changes in order: {t, u} line u appears
    (or lights up), {t, q} a beat (q: how the sentence ends), {t, head: 1} the words of the headline are being said. */
 function plan9(sc, ws, ch, starts, end, sol) {
+  // a slow lesson: every step has its own cue, and nothing else on the screen moves
+  if (sc.t === 'board') return (sc.cue || []).map((w, u) => { let k = 0; ch.forEach((c, j) => { if (c[0] <= w) k = j; }); return {t: Math.max(.1, starts[k] - .15), u}; });
   const out = [], still = sol || sc.calm, U = units9(sc), at = k => starts[k];
   if (U.length) {
     const W = U.map(u => words9(u).filter(w => !STOP9.has(w))), capW = ch.map(k => k.flatMap(i => words9(ws[i])));
@@ -1160,7 +1208,12 @@ function face9(card, q) {
 }
 function beat9(card, b) {
   const pv = card.querySelector('.pv'); if (!pv) return;
-  if (b.u !== undefined) {
+  if (b.u !== undefined && pv.classList.contains('b9')) {
+    const el = [...pv.querySelectorAll(`[data-f="${b.u}"]`)], L = [...el.filter(e => e.closest('.bd9')).map(e => e.closest('.ln')), ...pv.querySelectorAll(`.ln[data-l~="${b.u}"]`)];
+    pv.querySelectorAll(`[data-o="${b.u}"]`).forEach(e => e.classList.add('gone'));
+    el.forEach(e => e.classList.remove('w8'));
+    if (L.length) pv.querySelectorAll('.ln').forEach(e => e.classList.toggle('lit', L.includes(e)));
+  } else if (b.u !== undefined) {
     const el = pv.querySelectorAll('[data-u]'); if (!el[b.u]) return;
     el[b.u].classList.remove('w8'); el[b.u].style.setProperty('--d', '0s');
     if (!card.classList.contains('solemn')) el.forEach((e, i) => e.classList.toggle('lit', i === b.u));
@@ -1286,6 +1339,7 @@ function scene9(sc, v) {
   SOL = solemn(v); LAST9 = null;
   let c = sc.c;
   const k = sc.k ? `<span class="pill">${bdi(sc.k)}</span>` : '';
+  if (sc.t === 'board') return `<div class="cal9"></div><div class="pv b9${sc.fig ? '' : ' nofig'}" aria-hidden="true">${k}${board9(sc)}${syl9(sc)}</div>`;
   if (!c) return text9(sc, k);
   const core = (c.p || []).some(p => PANEL_PROPS.has(p.p) && p.p !== 'arrow');
   const panelP = core ? (c.p || []).filter(p => PANEL_PROPS.has(p.p) || p.p === 'label') : [];
@@ -1333,6 +1387,72 @@ function scene9(sc, v) {
   LAST9 = {acts, mi};
   return `<div class="pv s9${talk && hasPanel ? ' talk' : ''}" data-cy="${cy.toFixed(0)}"${ac} aria-hidden="true">${world}<div class="pvtop">${k}${tags}${head}${panel}${syl9(sc)}</div>${bubbles}</div>`;
 }
+/* --- a slow lesson: scene {t:'board', k, fig, lines, keep, nb, note} ---
+   lines: up to 5 rows, written one after the other. The first `keep` rows were already there in the scene before. The others
+   appear at the steps (↓) of the narration: row by row, or ['text', step] or ['part', step, 'part', step...] for a row that is
+   written in pieces. {AB} = a vector (an arrow above). 'bad' as the last item of a row: written in red.
+   fig: the drawing above the board, a list of parts in space ([x, y, z]; y goes away from the eye, z goes up):
+     ['axes', x, y, z] · ['pt', p, name] · ['vec', from, to, name] · ['seg', from, to, name] · ['ang', corner, p, q, name] ·
+     ['sq', corner, p, q] · ['box', a, b, c] (its corners get the names A B C D A' B' C' D') · ['txt', p, text]
+     and options at the end: {u: step, c: colour, dash, w: width, dx, dy, off: leaves at this step, mv: [p, q] glides between them}.
+   lit: {step: row} = this step lights up a row that is already written. note: a small line under the board (the data).
+   nb: 1 = a page of a notebook instead of the board. */
+// a question: a short formula, and a point (1, 0, 2) in a long one, are never broken between two lines
+const hq9 = s => bdi(s).replace(/(<bdi dir="ltr">)([^<]*)(?=<\/bdi>)/g, (m, t, x) => t + (x.length <= 27 ? x.replace(/ /g, '\u00a0') : x.replace(/(?:= )?\([^()]{1,16}\)/g, y => y.replace(/ /g, '\u00a0')).replace(/ =\u00a0/g, '\u00a0=\u00a0'))).replace(/\u05BE(?=<bdi)/g, '\u05BE\u2060');
+const vc9 = h => h.replace(/\{([^{}]+)\}/g, '<span class="vc">$1</span>');
+function board9(sc) {
+  let next = 0; const keep = sc.keep || 0;
+  const rows = (sc.lines || []).map((l, i) => {
+    const a = Array.isArray(l) ? l.slice() : [l], bad = a[a.length - 1] === 'bad' && a.pop(), old = i < keep, he = heFirst(a[0]);
+    if (!old && a.length === 1) a.push(next);
+    let h = '';
+    if (old) h = vc9(bdi(a[0]));
+    else for (let j = 0; j < a.length; j += 2) { h += `<span data-f="${a[j + 1]}">${vc9(bdi(a[j]))}</span>`; next = Math.max(next, a[j + 1] + 1); }
+    const lit = Object.keys(sc.lit || {}).filter(u => sc.lit[u] === i);
+    return `<div class="ln${old ? ' old' : ''}${bad ? ' bad' : ''}"${lit.length ? ` data-l="${lit.join(' ')}"` : ''} dir="${he ? 'rtl' : 'ltr'}">${h}</div>`;
+  }).join('');
+  return (sc.fig ? `<div class="fg9">${fig9(sc.fig)}</div>` : '') + (rows ? `<div class="bd9${sc.nb ? ' nb' : ''}">${rows}</div>` : '') + (sc.note ? `<small class="nt9">${vc9(bdi(sc.note))}</small>` : '');
+}
+const C9 = {y: '#ffd60a', b: '#7cc8ff', g: '#5cf06b', r: '#ff8a8a', p: '#ff9be8', w: '#fff', s: '#93a5cc'};
+function fig9(F, inner) {
+  const flat = p => [p[0] + (p[1] || 0) * .52, -((p[2] || 0) + (p[1] || 0) * .36)], isP = a => Array.isArray(a) && a.length >= 2 && a.every(n => typeof n === 'number');
+  const all = [];
+  F.forEach(c => { if (c[0] === 'axes' || c[0] === 'box') { const [, x, y, z] = c; [[0, 0, 0], [x, 0, 0], [0, y, 0], [0, 0, z]].forEach(p => all.push(p)); if (c[0] === 'box') all.push([x, y, 0], [x, y, z], [0, y, z], [x, 0, z]); } else c.forEach(a => { if (isP(a)) all.push(a); }); });
+  const Q = all.map(flat), x0 = Math.min(...Q.map(p => p[0])), x1 = Math.max(...Q.map(p => p[0])), y0 = Math.min(...Q.map(p => p[1])), y1 = Math.max(...Q.map(p => p[1]));
+  const s = Math.min(256 / Math.max(.5, x1 - x0), 138 / Math.max(.5, y1 - y0)), ox = 160 - (x0 + x1) / 2 * s, oy = 85 - (y0 + y1) / 2 * s;
+  const T = p => { const [a, b] = flat(p); return [ox + a * s, oy + b * s]; }, n1 = n => n.toFixed(1);
+  const text = (x, y, t, c, size = 17) => `<text x="${n1(x)}" y="${n1(y + size * .35)}" style="font:800 ${size}px Rubik,system-ui,sans-serif;fill:${c};text-anchor:middle;paint-order:stroke;stroke:#111a30;stroke-width:4px;stroke-linejoin:round"${rtl(t)}>${esc(iso(t))}</text>`;
+  const line = (a, b, c, w, dash) => `<path d="M${n1(a[0])} ${n1(a[1])}L${n1(b[0])} ${n1(b[1])}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash ? ' stroke-dasharray="5 6"' : ''}/>`;
+  const arrow = (a, b, c, w) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, h = 5 + w * 2.2, e = [b[0] - ux * h * .8, b[1] - uy * h * .8]; return line(a, e, c, w) + `<path d="M${n1(b[0])} ${n1(b[1])}L${n1(b[0] - ux * h - uy * h * .52)} ${n1(b[1] - uy * h + ux * h * .52)}L${n1(b[0] - ux * h + uy * h * .52)} ${n1(b[1] - uy * h - ux * h * .52)}Z" fill="${c}"/>`; };
+  const beside = (a, b, t, c, o) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L; if (ny > 0) { nx = -nx; ny = -ny; } return t ? text((a[0] + b[0]) / 2 + nx * 15 + (o.dx || 0), (a[1] + b[1]) / 2 + ny * 15 + (o.dy || 0), t, c, o.fs) : ''; };
+  const parts = F.map(cmd => {
+    const c = cmd.slice(), o = c[c.length - 1] && typeof c[c.length - 1] === 'object' && !Array.isArray(c[c.length - 1]) ? c.pop() : {}, col = C9[o.c] || o.c, k = c[0]; let h = '';
+    if (k === 'axes') { const O = T([0, 0, 0]), q = col || C9.s; h = [[[c[1], 0, 0], 'x', 11, 4], [[0, c[2], 0], 'y', 10, -7], [[0, 0, c[3]], 'z', -11, 2]].map(([p, t, dx, dy]) => { const e = T(p); return arrow(O, e, q, 1.8) + text(e[0] + dx, e[1] + dy, t, q, 14); }).join(''); }
+    else if (k === 'pt') { const p = T(c[1]), q = col || C9.y; h = `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${o.w || 5.5}" fill="${q}" stroke="#111a30" stroke-width="2"/>` + (c[2] ? text(p[0] + (o.dx ?? 13), p[1] + (o.dy ?? -11), c[2], q, o.fs) : ''); if (o.mv) { const a = T(o.mv[0]), b = T(o.mv[1]); h = `<g>${RM.matches ? '' : `<animateTransform attributeName="transform" type="translate" values="0 0;${n1(a[0] - p[0])} ${n1(a[1] - p[1])};${n1(b[0] - p[0])} ${n1(b[1] - p[1])};0 0" dur="6s" repeatCount="indefinite"/>`}${h}</g>`; } }
+    else if (k === 'vec') { const a = T(c[1]), b = T(c[2]), q = col || C9.y; h = arrow(a, b, q, o.w || 4) + beside(a, b, c[3], q, o); }
+    else if (k === 'seg') { const a = T(c[1]), b = T(c[2]), q = col || C9.w; h = line(a, b, q, o.w || 2.6, o.dash) + beside(a, b, c[3], q, o); }
+    else if (k === 'ang' || k === 'sq') {
+      const m = T(c[1]), a = T(c[2]), b = T(c[3]), q = col || C9.g, u = [a, b].map(e => { const L = Math.hypot(e[0] - m[0], e[1] - m[1]) || 1; return [(e[0] - m[0]) / L, (e[1] - m[1]) / L]; });
+      if (k === 'sq') { const r = o.r || 14; h = `<path d="M${n1(m[0] + u[0][0] * r)} ${n1(m[1] + u[0][1] * r)}l${n1(u[1][0] * r)} ${n1(u[1][1] * r)}L${n1(m[0] + u[1][0] * r)} ${n1(m[1] + u[1][1] * r)}" fill="none" stroke="${q}" stroke-width="3"/>`; }
+      else { const r = o.r || 26, sw = u[0][0] * u[1][1] - u[0][1] * u[1][0] > 0 ? 1 : 0; let mx = u[0][0] + u[1][0], my = u[0][1] + u[1][1]; const L = Math.hypot(mx, my) || 1; h = `<path d="M${n1(m[0] + u[0][0] * r)} ${n1(m[1] + u[0][1] * r)}A${r} ${r} 0 0 ${sw} ${n1(m[0] + u[1][0] * r)} ${n1(m[1] + u[1][1] * r)}" fill="none" stroke="${q}" stroke-width="3.4"/>` + (c[4] ? text(m[0] + mx / L * (r + 15) + (o.dx || 0), m[1] + my / L * (r + 13) + (o.dy || 0), c[4], q, o.fs) : ''); }
+    }
+    else if (k === 'box') {
+      const [, x, y, z] = c, V = {A: [0, 0, 0], B: [x, 0, 0], C: [x, y, 0], D: [0, y, 0]}; Object.keys(V).forEach(n => { V[n + "'"] = [V[n][0], V[n][1], z]; });
+      const q = col || '#dfe6f7', E = [['A', 'D', 1], ['D', 'C', 1], ['D', "D'", 1], ['A', 'B'], ['B', 'C'], ["A'", "B'"], ["B'", "C'"], ["C'", "D'"], ["D'", "A'"], ['A', "A'"], ['B', "B'"], ['C', "C'"]];
+      const off = {A: [-12, 8], B: [7, 13], C: [13, 6], D: [11, -9], "A'": [-14, -2], "B'": [-9, -8], "C'": [15, -4], "D'": [-4, -12]};
+      h = E.map(([a, b, d]) => line(T(V[a]), T(V[b]), q, d ? 1.6 : 2.4, d)).join('') + Object.keys(V).map(n => { const p = T(V[n]); return text(p[0] + off[n][0], p[1] + off[n][1], n, '#fff', 15); }).join('');
+    }
+    else if (k === 'txt') { const p = T(c[1]); h = text(p[0] + (o.dx || 0), p[1] + (o.dy || 0), c[2], col || C9.w, o.fs); }
+    return o.u === undefined && o.off === undefined ? h : `<g${o.u === undefined ? '' : ` data-f="${o.u}"`}${o.off === undefined ? '' : ` data-o="${o.off}"`}>${h}</g>`;
+  }).join('');
+  return inner ? parts : `<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid meet">${parts}</svg>`;
+}
+// rows that are too wide for the screen get smaller letters (all the rows together)
+function fit9(pv) {
+  const b = pv.querySelector('.bd9'); if (!b) return;
+  b.style.fontSize = '';
+  for (let i = 0; i < 3; i++) { const need = Math.max(...[...b.querySelectorAll('.ln')].map(e => e.scrollWidth)), have = b.querySelector('.ln').clientWidth; if (need <= have + 1) break; b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) * have / need * .985).toFixed(2) + 'px'; }
+}
 // text scenes: a sunburst card with the content in the middle
 const SUN9 = {year: ['#8b5cf6', '#6d28d9'], num: ['#22c55e', '#15803d'], vs: ['#fb923c', '#ea580c'], list: ['#38bdf8', '#0369a1'], play: ['#8b5cf6', '#6d28d9'], big: ['#ec4899', '#be185d'], vis: ['#22c55e', '#15803d']};
 function text9(sc, k) {
@@ -1358,6 +1478,7 @@ function text9(sc, k) {
 function layout9(root, cap) {
   fitPanels(root);
   const pv = root.querySelector('.pv'), w = root.querySelector('.w9');
+  if (pv && pv.classList.contains('b9')) { fit9(pv); if (cap) { cap.style.top = ''; cap.style.translate = ''; } return; }
   if (!pv || !w || !w.getScreenCTM) return;
   const m = w.getScreenCTM(); if (!m) return;
   const toU = py => (py - m.f) / m.d, toPx = u => m.f + u * m.d;
@@ -1586,7 +1707,7 @@ const audBad = new Set(), hashMemo = new Map(); // audBad: recordings that could
 // 32-bit FNV-1a over UTF-16 code units (same as record.py)
 const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
 const quizText = v => qs(v).flatMap(q => [q.q || '', q.why || '']).join('\n');
-function hashOf(v) { if (!hashMemo.has(v.id)) hashMemo.set(v.id, [fnv(v.s.map(x => x.say || '').join('\n')), fnv(quizText(v))]); return hashMemo.get(v.id); }
+function hashOf(v) { if (!hashMemo.has(v.id)) hashMemo.set(v.id, [fnv(v.s.map(x => x.raw || x.say || '').join('\n')), fnv(quizText(v))]); return hashMemo.get(v.id); }
 function audFor(v) { const a = v && AUD[v.id]; return a && !audBad.has(v.id) && Array.isArray(a.c) && a.c.length === v.s.length && a.h === hashOf(v)[0] ? a : null; }
 const audQuiz = v => { const a = audFor(v); return a && a.qh === hashOf(v)[1] && Array.isArray(a.q) ? a : null; };
 const hasAnyAudio = () => narr !== 'phone' && Object.keys(AUD).length > 0;
@@ -1621,6 +1742,21 @@ function drawSnd() {
 // The phone's voice can fail (no Hebrew voice, engine errors) or "finish" instantly without speaking.
 // Then the line still gets its normal reading time, so a clip never races ahead; after 2 failures in a row
 // the player switches to captions only, until a voice is picked again.
+const forVoice = t => String(t).replace(/(^|[\s(־])−\s?(?=[\d(A-Za-z√])/g, '$1מינוס ').replace(/½/g, ' חצי ').replace(/([A-Z])'/g, '$1 תג'); // signs a phone voice skips
+// a text with pauses is read in parts, with the silence between them; `one` speaks one part and calls back when it ends
+function speakParts(sc, one, onEnd) {
+  const ws = sc.say.split(/\s+/).filter(Boolean), cut = [...sc.ps.filter(p => p[0] < ws.length), [ws.length, (sc.ps.find(p => p[0] >= ws.length) || [0, 0])[1]]], t = tok;
+  let j = 0, from = 0;
+  const next = () => {
+    if (t !== tok) return;
+    if (j >= cut.length) return onEnd();
+    const [to, wait] = cut[j++], a = from; from = to;
+    const need = capSync ? capSync(a, to, wait) : 0, t0 = performance.now();
+    const rest = () => { if (t !== tok) return; if (need > 700) voiceK = Math.min(2, Math.max(.5, voiceK * .3 + (performance.now() - t0) / need * .7)); timer = setTimeout(next, wait * 1000 / rate); };
+    if (!one(forVoice(ws.slice(a, to).join(' ')), rest)) timer = setTimeout(rest, said9(ws.slice(a, to).join(' ')).length * 80 / rate); // no voice: the captions go on at their own pace
+  };
+  next(); return true;
+}
 function speakWeb(text, onEnd) {
   if (!synth || !voice || webBroken) return false;
   try {
@@ -1821,7 +1957,7 @@ function cardHTML(v) {
     <div class="stage p9"></div>
     <div class="cap" aria-live="polite"></div>
     <div class="pz">${svg(ICON.play)}</div>
-    <div class="meta"><b>${s.n} · ${esc(v.topic)}${v.pt ? ` · חלק ${v.pt[0]} מתוך ${v.pt[1]}` : ''}</b><h2>${esc(v.title)}</h2></div>
+    <div class="meta"><b>${s.n} · ${esc(v.topic)}${v.pt && !v.title.includes(v.pt.join('/')) ? ` · חלק ${v.pt[0]} מתוך ${v.pt[1]}` : ''}</b><h2>${esc(v.title)}</h2></div>
     <div class="rail">
       <button class="like${liked.has(v.id) ? ' on' : ''}" aria-label="אהבתי" aria-pressed="${liked.has(v.id)}">${svg(ICON.heart)}</button>
       <button class="sv${saved.has(v.id) ? ' on' : ''}" aria-label="שמירה" aria-pressed="${saved.has(v.id)}">${svg(ICON.save)}</button>
@@ -1835,7 +1971,7 @@ function cardHTML(v) {
       <div class="opts" style="display:grid;gap:10px"></div>
       <div class="fb" aria-live="polite"></div>
       <div class="why"></div>
-      <div class="row"><button class="nq">לשאלה הבאה ←</button><button class="nx">לסרטון הבא ↓</button><button class="rp">לצפות שוב</button></div>
+      <div class="row"><button class="nq">לשאלה הבאה ←</button><button class="nx">לסרטון הבא ↓</button>${v.prac ? '<button class="rp pr">✍️ לשאלה דומה בתרגול</button>' : ''}<button class="rp">לצפות שוב</button></div>
       ${srcHTML(v)}
     </div>
   </section>`;
@@ -1860,6 +1996,7 @@ function sceneHTML(sc, v) {
     case 'num': m = `<div class="num${String(sc.big).length > 14 ? ' long' : ''}"${heFirst(sc.big) ? ' style="direction:rtl"' : ''}>${bdi(sc.big)}</div>`; break;
     case 'vs': m = `<div class="vs"><div>${bdi(sc.a)}</div><em>מול</em><div>${bdi(sc.b)}</div></div>`; break;
     case 'list': m = `<ol class="list">${sc.items.map((x, i) => `<li style="--d:${i * .6}s">${bdi(x)}</li>`).join('')}</ol>`; break;
+    case 'board': return `<div class="b9 rv9">${k}${board9(sc)}</div>`;
     case 'play': return playHTML(sc) + (sc.k || sc.big ? `<div class="txt">${k}${sc.big ? `<h3 class="big" style="font-size:clamp(20px,5.6vw,28px)">${bdi(sc.big)}</h3>` : ''}</div>` : '');
     default: {
       // words pop in one by one; in Hebrew lines, a run of math/Latin words stays together left-to-right
@@ -1873,7 +2010,7 @@ function sceneHTML(sc, v) {
 }
 
 /* ---------- player ---------- */
-const est = sc => Math.max(2800, sc.say.length * 75 / rate);
+const est = sc => Math.max(2800, ((sc.ps ? said9(sc.say).length * 80 : sc.say.length * 75) + pauses9(sc) * 1000) / rate);
 // how long scene i lasts: the recording's real length when the recorded voice plays, else an estimate from the text
 function sceneMs(i) { const A = engine() === 'audio' && audFor(vid); return A ? Math.max(600, ((A.c[i + 1] ?? A.d) - A.c[i]) * 1000 / rate) : est(vid.s[i]); }
 /* ---------- sound: background music + soft effects ----------
@@ -2059,28 +2196,37 @@ function play(card) {
 }
 /* captions: a few words at a time, the key word highlighted (short-form video style) */
 let capT = 0;
+// a formula inside a caption keeps its own direction: (1, 0, 2) · AC' · −2
+const capFmt = t => { const m = String(t).match(/^([\u0590-\u05FF]*\u05BE)?([^\u0590-\u05FF]*?)([.,:;?!]*)$/); return m && /[A-Za-z0-9½]/.test(m[2]) && /['(−+=√]/.test(m[2]) ? esc(m[1] || '') + `<bdi dir="ltr">${esc(m[2])}</bdi>` + esc(m[3]) : esc(t); };
+const join9 = w => { const o = []; let open = false; w.forEach(x => { if (open) o[o.length - 1] += ' ' + x; else o.push(x); if (/\([^)\u0590-\u05FF]*$/.test(x)) open = true; else if (x.includes(')')) open = false; }); return o; };
+/* the clock of the captions when a phone voice reads a text with pauses: it is set right at every part, and does not run ahead
+   of a voice that is slower than the estimate */
+let capSync = null, voiceK = 1; // voiceK: how slow this phone's voice is, next to the estimate (learned part by part)
 function capRun(cap, text, ms, times) {
   clearInterval(capT);
   const {ws, ch} = chunks9(text), card = cap.closest('.card'), len = wlen;
   const useAud = Array.isArray(times) && times.length === ws.length && engine() === 'audio';
   const A = useAud ? audFor(vid) : null, base = A ? A.c[si] : 0;
-  const starts = useAud ? ch.map(k => times[k[0]]) : estStarts9(ws, ch, ms); // seconds of the recording, or milliseconds
+  const starts = useAud ? ch.map(k => times[k[0]]) : estStarts9(ws, ch, ms, vid.s[si]); // seconds of the recording, or milliseconds
   // the changes of the picture (their times in the same unit); lines that are still to come wait hidden
   const un = useAud ? 1 : 1000, sc = vid.s[si], sol = solemn(vid), end = useAud ? (A.c[si + 1] ?? A.d) - base : ms / 1000;
   const plan = plan9(sc, ws, ch, starts.map(t => t / un), end, sol); let bi = 0;
   if (sc.t !== 'vs' && !RM.matches) { const U = cur.querySelectorAll('.pv [data-u]'); plan.forEach(b => { if (b.u !== undefined && U[b.u]) U[b.u].classList.add('w8'); }); }
-  let n = -1, last = performance.now(), el = 0;
+  if (sc.t === 'board') plan.forEach(b => cur.querySelectorAll(`.pv [data-f="${b.u}"]`).forEach(e => e.classList.add('w8')));
+  let n = -1, last = performance.now(), el = 0, most = Infinity;
+  const eachW = !useAud && sc.ps ? estStarts9(ws, ws.map((_, i) => [i]), ms, sc) : null;
+  capSync = eachW ? (from, to, wait) => { el = eachW[from] || 0; most = to < ws.length ? eachW[to] - 1 : Infinity; return (to < ws.length ? eachW[to] : ms * .95) - el - wait * 1000 / rate; } : null; // gives back how long this part should take
   const show = k => {
-    const w = ch[k].map(i => ws[i]); let hi = 0;
+    const w = join9(ch[k].map(i => ws[i])); let hi = 0;
     w.forEach((x, i) => { if (len(x) > len(w[hi])) hi = i; });
     const col = /\d/.test(w[hi]) ? ' class="g"' : '';
-    cap.innerHTML = w.map((x, i) => i === hi && len(x) >= 2 ? `<em${col}>${esc(x)}</em>` : esc(x)).join(' ');
+    cap.innerHTML = w.map((x, i) => i === hi && len(x) >= 2 ? `<em${col}>${capFmt(x)}</em>` : capFmt(x)).join(' ');
     if (card.classList.contains('solemn')) { if (cap.animate) cap.animate([{opacity: 0}, {opacity: 1}], {duration: 260}); return; }
     if (cap.animate && !RM.matches) cap.animate([{opacity: 0, transform: 'scale(.55) rotate(-2deg)'}, {opacity: 1, transform: 'scale(1.06)', offset: .7}, {transform: 'none'}], {duration: 220, easing: 'ease-out'});
   };
   const tick = () => {
     if (!card || !card.isConnected || card.classList.contains('quizzing')) return clearInterval(capT);
-    const now = performance.now(); if (!card.classList.contains('paused')) el += now - last; last = now;
+    const now = performance.now(); if (!card.classList.contains('paused')) el = Math.min(most, el + (now - last) / (capSync && eachW ? voiceK : 1)); last = now;
     const t = useAud && auMode === 'clip' ? au.currentTime - base : useAud ? -1 : el;
     let k = 0; for (let j = 0; j < starts.length; j++) if (t >= starts[j] - (useAud ? .05 : 0)) k = j;
     if (k !== n && ch.length) { n = k; show(k); }
@@ -2088,7 +2234,7 @@ function capRun(cap, text, ms, times) {
   };
   tick(); capT = setInterval(tick, 50);
 }
-const markScene = (card, sc) => { card.classList.toggle('txs', !sc.c); card.classList.toggle('playing', sc.t === 'play'); };
+const markScene = (card, sc) => { card.classList.toggle('txs', !sc.c); card.classList.toggle('bs9', sc.t === 'board'); card.classList.toggle('playing', sc.t === 'play'); };
 function drawScene() {
   const sc = vid.s[si], st = cur.querySelector('.stage'), cap = cur.querySelector('.cap');
   const sol = solemn(vid);
@@ -2121,7 +2267,7 @@ function startFrom(i) {
   drawScene();
   if (!muted && !solemn(vid)) { musicStart(); musicLevelFix(); } else musicStop();
   if (engine() === 'audio') playClipAudio(t, i);
-  else if (engine() === 'tts') {
+  else if (engine() === 'tts' && !vid.s.some(s => s.ps)) {
     let end = i + 1; while (end < vid.s.length && !guessAt(end)) end++; // speak up to the next guess question
     const lines = vid.s.slice(i, end).map((s, j) => ({text: s.say, voice: VOICE, language: 'he', id: vid.id + '|' + (i + j)}));
     tts.speak(lines, {language: 'he', voice: VOICE, rate}).then(() => { if (t === tok) end < vid.s.length ? askGuess(end) : quiz(); }).catch(err => {
@@ -2136,21 +2282,27 @@ function startFrom(i) {
 function stepLocal(t) {
   const sc = vid.s[si];
   const adv = () => { if (t !== tok) return; if (guessAt(si + 1)) return askGuess(si + 1); si++; if (si >= vid.s.length) return quiz(); drawScene(); stepLocal(t); };
-  if (engine() === 'web' && speakWeb(sc.say, () => { if (t === tok) timer = setTimeout(adv, 400); })) return;
+  const soon = () => { if (t === tok) timer = setTimeout(adv, 400); };
+  if (engine() === 'web' && (sc.ps ? speakParts(sc, speakWeb, soon) : speakWeb(sc.say, soon))) return;
+  if (engine() === 'tts' && sc.ps) return void speakParts(sc, (text, then) => { tts.speak([{text, voice: VOICE, language: 'he'}], {language: 'he', voice: VOICE, rate}).then(then).catch(() => { if (t !== tok) return; ttsOff = true; drawSnd(); then(); }); return true; }, soon);
   timer = setTimeout(adv, est(sc));
 }
 /* a guess in the middle of a clip: scene i has guess: {q, a: [2-3 options], c: right one}. The clip stops before that scene
-   (the one that tells the answer), waits for a guess, and goes on. It can be skipped, and it never changes the score. */
+   (the one that tells the answer), waits for a guess, and goes on. It can be skipped, and it never changes the score.
+   guess: {stop: 1, q, btn}: no answers to pick. The scene before it stays on the screen, whole, until the pupil goes on. */
 const guessed = new Set(); // asked since this clip last started from its beginning
 const guessAt = i => { const g = vid && vid.s[i] && vid.s[i].guess; return g && !guessed.has(vid.id + '#' + i) ? g : null; };
 function guessOff(card) { card.classList.remove('guessing'); const g = card.querySelector('.guess'); if (g) g.remove(); }
 function askGuess(i) {
   const g = guessAt(i), card = cur;
+  if (g.stop && (si !== i - 1 || !card.querySelector('.pv'))) { si = i - 1; drawScene(); }
   stop(); card.querySelector('.cap').textContent = '';
+  if (g.stop) { card.querySelectorAll('.pv .w8').forEach(e => e.classList.remove('w8')); card.querySelectorAll('.pv [data-o]').forEach(e => e.classList.add('gone')); card.querySelectorAll('.pv .lit').forEach(e => e.classList.remove('lit')); }
   card.classList.add('guessing'); card.dataset.gi = i;
   const el = document.createElement('div');
   el.className = 'guess'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'שאלת ניחוש');
-  el.innerHTML = `<span class="k">רגע, מה אתם מנחשים?</span><h3 tabindex="-1">${bdi(g.q)}</h3><div class="gopts">${g.a.map((a, k) => `<button class="gopt" data-i="${k}"><span>${bdi(a)}</span></button>`).join('')}</div><p class="gfb" aria-live="polite">בלי נקודות. גם ניחוש לא נכון עוזר לזכור.</p><button class="gskip">דלגו, להמשיך בסרטון ←</button>`;
+  el.innerHTML = g.stop ? '' : `<span class="k">רגע, מה אתם מנחשים?</span><h3 tabindex="-1">${hq9(g.q)}</h3><div class="gopts">${g.a.map((a, k) => `<button class="gopt" data-i="${k}"><span>${bdi(a)}</span></button>`).join('')}</div><p class="gfb" aria-live="polite">בלי נקודות. גם ניחוש לא נכון עוזר לזכור.</p><button class="gskip">דלגו, להמשיך בסרטון ←</button>`;
+  if (g.stop) { el.classList.add('hold'); el.setAttribute('aria-label', 'עצירה לפתרון עצמי'); el.innerHTML = `<h3 tabindex="-1">${bdi(g.q)}</h3><button class="gskip">${bdi(g.btn)}</button>`; }
   card.appendChild(el); sfx('pop');
   el.querySelector('h3').focus({preventScroll: true});
 }
@@ -2189,11 +2341,11 @@ function drawQ(card, n) {
   const v = byId[card.dataset.id], Q = qs(v), q = Q[n];
   card.dataset.qi = n; card.dataset.locked = '';
   card.querySelector('.qn').textContent = `שאלה ${n + 1} מתוך ${Q.length}`;
-  card.querySelector('.quiz h3').innerHTML = bdi(q.q);
+  card.querySelector('.quiz h3').innerHTML = hq9(q.q);
   const ord = q.a.map((_, i) => i); for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
   card.querySelector('.opts').innerHTML = ord.map(i => `<button class="opt" data-i="${i}"><span>${bdi(q.a[i])}</span></button>`).join(''); // one <span>: the button is a flex row, and its gap would open around every number
   card.querySelector('.fb').textContent = ''; card.querySelector('.why').textContent = '';
-  card.querySelector('.nq').hidden = true; card.querySelector('.nx').hidden = true; card.querySelector('.rp').hidden = true;
+  card.querySelector('.nq').hidden = true; card.querySelector('.nx').hidden = true; card.querySelectorAll('.rp').forEach(b => { b.hidden = true; });
   if (card !== cur) return;
   const e = engine(), AQ = e === 'audio' && audQuiz(v);
   if (AQ && AQ.q[n * 2]) playSeg(v.id + '.q.mp3', AQ.q[n * 2][0], AQ.q[n * 2][1]);
@@ -2211,7 +2363,8 @@ function answer(card, btn) {
   const last = n === Q.length - 1;
   card.querySelector('.fb').textContent = (ok ? yes : 'לא בדיוק.') + (last ? ` · ${card.dataset.score} מתוך ${Q.length}` : '');
   card.querySelector('.why').innerHTML = bdi(q.why || (ok ? '' : `התשובה: ${q.a[q.c]}`));
-  card.querySelector('.nq').hidden = last; card.querySelector('.nx').hidden = !last; card.querySelector('.rp').hidden = !last;
+  card.querySelector('.nq').hidden = last; card.querySelector('.nx').hidden = !last; card.querySelectorAll('.rp').forEach(b => { b.hidden = !last; });
+  if (last && v.prac) { const z = card.querySelector('.quiz'); z.scrollTo({top: z.scrollHeight, behavior: 'smooth'}); } // the button to the practice question is seen on a small screen too
   const key = v.id + '#' + n;
   if (!answered.has(key)) { answered.add(key); store.set('answered', [...answered]); if (ok) addXp(15, 'תשובה נכונה', sol); }
   dispatchEvent(new CustomEvent('galgelet:answer', {detail: {id: v.id, n, ok}}));
@@ -2295,6 +2448,7 @@ feed.addEventListener('click', e => {
     }
     else if (b.classList.contains('shr')) shareClip(byId[card.dataset.id]);
     else if (b.classList.contains('sum')) dispatchEvent(new CustomEvent('galgelet:summary', {detail: {ids: session.length ? session.slice() : curList.map(v => v.id), label: $('#lbl').textContent}}));
+    else if (b.classList.contains('pr')) { if (window.GalgeletLearn) GalgeletLearn.practice(vid.prac); }
     else if (b.classList.contains('rep') || b.classList.contains('rp')) { stop(); if (card !== cur) play(card); else startFrom(0); }
     else if (b.classList.contains('gopt')) guessPick(card, b);
     else if (b.classList.contains('gskip')) guessDone(+card.dataset.gi);
@@ -2426,16 +2580,24 @@ async function selfTest() {
       if (sc.t === 'year' && (sc.from == null || sc.big == null)) err(`${at}: year needs from and big`);
       if (sc.t === 'play' && !PLAY[sc.w]) err(`${at}: unknown interactive widget "${sc.w}"`);
       { // the picture changes every few seconds, except in the quiet scenes
-        const {ws, ch} = chunks9(sc.say), ms = est(sc), P = plan9(sc, ws, ch, estStarts9(ws, ch, ms).map(t => t / 1000), ms / 1000, solemn(v)), T = [0, ...P.map(b => b.t), ms / 1000];
-        const still = solemn(v) || sc.calm, gap = Math.max(...T.slice(1).map((t, k) => t - T[k]));
+        const {ws, ch} = chunks9(sc.say), ms = est(sc), P = plan9(sc, ws, ch, estStarts9(ws, ch, ms, sc).map(t => t / 1000), ms / 1000, solemn(v)), T = [0, ...P.map(b => b.t), ms / 1000];
+        const slow = sc.t === 'board', still = solemn(v) || sc.calm || slow, gap = Math.max(...T.slice(1).map((t, k) => t - T[k]));
         if (!still && gap > 5.6) warn(`${at}: ${gap.toFixed(1)} seconds without a change in the picture`);
+        if (slow && gap > 9) warn(`${at}: ${gap.toFixed(1)} seconds without a new step on the board`); // time to think, but not a frozen picture
+        if (slow) { // every step shows something, and everything on the board has a step
+          const d = document.createElement('div'); d.innerHTML = scene9(sc, v); const F = new Set([...[...d.querySelectorAll('[data-f]')].map(e => +e.dataset.f), ...Object.keys(sc.lit || {}).map(Number)]), n = (sc.cue || []).length;
+          for (let u = 0; u < n; u++) if (!F.has(u)) err(`${at}: step ${u + 1} (↓) shows nothing`);
+          F.forEach(u => { if (!(u >= 0 && u < n)) err(`${at}: a part of the board waits for step ${u + 1}, which the narration does not have`); });
+          if ((sc.lines || []).length > 5) err(`${at}: ${sc.lines.length} rows on the board (5 at most)`);
+        }
         if (still && P.some(b => b.u === undefined)) err(`${at}: a quiet scene must not have fast changes`);
         if (P.filter(b => b.u !== undefined).length !== units9(sc).length || P.some(b => b.t > ms / 1000)) err(`${at}: a line of the board never appears`);
       }
       if (sc.guess) { // a guess question comes before the scene that tells the answer
         const g = sc.guess;
         if (!i) err(`${at}: a guess cannot come before the first scene`);
-        if (!g.q || !Array.isArray(g.a) || g.a.length < 2 || g.a.length > 3 || !(g.c >= 0 && g.c < g.a.length)) err(`${at}: a guess needs a question, 2-3 options and the right one (c)`);
+        if (g.stop) { if (!g.q || !g.btn) err(`${at}: a stop needs a text (q) and a button (btn)`); }
+        else if (!g.q || !Array.isArray(g.a) || g.a.length < 2 || g.a.length > 3 || !(g.c >= 0 && g.c < g.a.length)) err(`${at}: a guess needs a question, 2-3 options and the right one (c)`);
         if (solemn(v)) err(`${at}: no guessing games in a solemn clip`);
       }
       try { const h = sceneHTML(sc, v); if (/\bNaN\b|>undefined</.test(h)) warn(`${at}: the drawing shows NaN/undefined`); } catch (e) { err(`${at}: drawing failed: ${e.message}`); }
@@ -2515,6 +2677,10 @@ async function railCover() {
       st.innerHTML = scene9(sc, v); cap.textContent = sc.say.split(' ').slice(0, 3).join(' '); layout9(st, cap);
       const B = [...card.querySelectorAll('.rail button')].filter(b => getComputedStyle(b).visibility !== 'hidden').map(b => b.getBoundingClientRect()), at = v.id + ':' + (i + 1);
       if (over([...st.querySelectorAll('.pvtop .pnl svg,.t9 .pnl svg')], B)) R.board.push(at);
+      if (sc.t === 'board') {
+        if (over([...st.querySelectorAll('.bd9,.fg9,.nt9')], B)) R.board.push(at);
+        cap.innerHTML = 'א<br>א'; if (over([...st.querySelectorAll('.bd9,.fg9,.nt9')], [cap.getBoundingClientRect()]) || over([cap], B)) R.board.push(at + ' (caption)'); // two lines of captions
+      }
       if (over([...st.querySelectorAll('.big9 span,.rows9 li,.vs9 div,.box9')], B)) R.text.push(at);
       if (sc.t === 'play' && B.length) R.play.push(at); // (no buttons at all in a scene with sliders)
     });

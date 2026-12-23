@@ -722,6 +722,7 @@ setTimeout(() => { const id = nat('pendingClip'); if (typeof id === 'string' && 
 /* ---------- self-test (part of index.html?selftest=1) ---------- */
 window.GalgeletLearn = {
   checkSummary, pairsFor, search, streak, syncGoalDays, planIds, FORMULAS, PRACTICE,
+  practice(id) { const p = PRACTICE.find(p => p.id === id); if (p) problem(p, p.sub); else practice(''); }, // from the end of a clip (its field prac)
   async selfTest() {
     const errors = [], warnings = [], info = {};
     const v = VIDEOS.find(x => qs(x).length === 3 && x.s.some(s => yearsIn(s.say).length)) || VIDEOS[0];
@@ -755,6 +756,7 @@ window.GalgeletLearn = {
       if (!pairsFor(checkSummary([id], told(x))).length) errors.push(`selfcheck ${id}: a full summary shows no pair`);
     });
     info.pairs = np;
+    VIDEOS.forEach(v => { if (v.prac && !PRACTICE.some(p => p.id === v.prac)) errors.push(`${v.id}: the practice question ${v.prac} does not exist`); });
     PRACTICE.forEach((p, i) => { if (!p.id || !SUB[p.sub] || !p.q || !Array.isArray(p.steps) || !p.steps.length || !p.a) errors.push(`practice #${i + 1} (${p.id || '?'}) is incomplete`); });
     // the streak: a day that reached its goal stays reached when the goal changes; a day that did not, does not become one
     const SK = ['days', 'goal', 'goalDays', 'bestStreak'], was = SK.map(x => localStorage.getItem('galgelet:' + x));
