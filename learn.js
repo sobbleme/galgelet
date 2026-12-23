@@ -721,7 +721,7 @@ setTimeout(() => { const id = nat('pendingClip'); if (typeof id === 'string' && 
 
 /* ---------- self-test (part of index.html?selftest=1) ---------- */
 window.GalgeletLearn = {
-  checkSummary, pairsFor, search, streak, FORMULAS, PRACTICE,
+  checkSummary, pairsFor, search, streak, syncGoalDays, planIds, FORMULAS, PRACTICE,
   async selfTest() {
     const errors = [], warnings = [], info = {};
     const v = VIDEOS.find(x => qs(x).length === 3 && x.s.some(s => yearsIn(s.say).length)) || VIDEOS[0];
@@ -756,6 +756,24 @@ window.GalgeletLearn = {
     });
     info.pairs = np;
     PRACTICE.forEach((p, i) => { if (!p.id || !SUB[p.sub] || !p.q || !Array.isArray(p.steps) || !p.steps.length || !p.a) errors.push(`practice #${i + 1} (${p.id || '?'}) is incomplete`); });
+    // the streak: a day that reached its goal stays reached when the goal changes; a day that did not, does not become one
+    const SK = ['days', 'goal', 'goalDays', 'bestStreak'], was = SK.map(x => localStorage.getItem('galgelet:' + x));
+    try {
+      const t = ymd(), set = (g, n) => { store.set('goal', g); store.set('days', Object.fromEntries([1, 2, 3, 4].map(i => [addDays(t, -i), Array.from({length: n[i - 1]}, (_, j) => 'x' + j)]))); localStorage.removeItem('galgelet:goalDays'); syncGoalDays(); };
+      set(3, [3, 3, 4, 2]); if (streak() !== 3) errors.push(`streak: ${streak()} instead of 3 days`);
+      goalPanel(); lpB.querySelector('[data-goal="8"]').click(); if (goal() !== 8 || streak() !== 3) errors.push(`streak: raising the goal changed it from 3 to ${streak()}`);
+      lpB.querySelector('[data-goal="2"]').click(); if (streak() !== 3) errors.push(`streak: lowering the goal changed it from 3 to ${streak()}`);
+      store.set('goal', 2); const d = store.get('days', {}); d[t] = ['a', 'b']; store.set('days', d); syncGoalDays(); if (streak() !== 4) errors.push('streak: today was not added when its goal was reached');
+      closePanel();
+    } finally { SK.forEach((x, i) => was[i] == null ? localStorage.removeItem('galgelet:' + x) : localStorage.setItem('galgelet:' + x, was[i])); drawFire(); }
+    // the plan says when there is no time for everything, and then takes one clip from each topic first
+    {
+      const s = Object.keys(SUB).map(x => [x, VIDEOS.filter(y => y.sub === x && !G.done.has(y.id)).length]).sort((a, b) => b[1] - a[1])[0][0];
+      const near = planIds({s, left: 3}), far = planIds({s, left: 300}), tp = near.ids.map(i => byId[i].topic);
+      if (!near.short || near.ids.length !== 8 || near.reach >= near.left) errors.push('plan: no warning when the days are not enough');
+      if (far.short || far.ids.length !== far.per) errors.push('plan: a warning although there is time for everything');
+      if (new Set(tp).size < Math.min(8, new Set(VIDEOS.filter(y => y.sub === s && y.g.some(g => g <= Math.max(G.grade, 10))).map(y => y.topic)).size)) errors.push('plan: with little time, a topic repeats before every topic was seen');
+    }
     const k = v.id + '#0', before = store.get('mist', {});
     dispatchEvent(new CustomEvent('galgelet:answer', {detail: {id: v.id, n: 0, ok: false}}));
     if (!store.get('mist', {})[k]) errors.push('a wrong answer was not saved for review'); store.set('mist', before);

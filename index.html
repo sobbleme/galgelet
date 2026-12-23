@@ -2491,10 +2491,93 @@ async function selfTest() {
     if ($('#browse').hidden) err('the back button did not return to the topics');
     for (const v of VIDEOS.filter(x => x.s.some(sc => sc.t === 'play')).slice(0, 4)) { playList([v.id], 'בדיקה', 0, v.s.findIndex(sc => sc.t === 'play')); await sleep(80); if (!cur || !cur.querySelector('.play input')) err(`${v.id}: the interactive scene has no sliders`); }
     drawBrowse(); show('browse');
+    await regressions(err, R);
   } catch (e) { err('screens: ' + e.message); }
   if (window.GalgeletLearn && GalgeletLearn.selfTest) { try { const L = await GalgeletLearn.selfTest(); L.errors.forEach(err); L.warnings.forEach(warn); R.learn = L.info; } catch (e) { err('learning tools: ' + e.message); } }
   R.ok = !R.errors.length;
   return R;
+}
+/* how many scenes have a side button on top of a board, a panel, a text card or a slider, in this window's size.
+   The self-test opens the site in small frames (360×640...) and asks each one. */
+async function railCover() {
+  const R = {size: innerWidth + 'x' + innerHeight, first: !$('#browse').hidden && $('#start').hidden && $('#subs button') && $('#tools button') ? 'topics' : 'grade', scenes: 0, board: [], text: [], play: []}, still = document.createElement('style');
+  still.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(still);
+  muted = true; playList([VIDEOS[0].id], 'בדיקה'); stop();
+  const card = cur, st = card.querySelector('.stage'), cap = card.querySelector('.cap');
+  const over = (els, B) => els.some(e => { const a = e.getBoundingClientRect(); return B.some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3); });
+  for (const v of VIDEOS) {
+    v.s.forEach((sc, i) => {
+      R.scenes++; card.classList.toggle('solemn', solemn(v)); markScene(card, sc);
+      st.innerHTML = scene9(sc, v); cap.textContent = sc.say.split(' ').slice(0, 3).join(' '); layout9(st, cap);
+      const B = [...card.querySelectorAll('.rail button')].filter(b => getComputedStyle(b).visibility !== 'hidden').map(b => b.getBoundingClientRect()), at = v.id + ':' + (i + 1);
+      if (over([...st.querySelectorAll('.pvtop .pnl svg,.t9 .pnl svg')], B)) R.board.push(at);
+      if (over([...st.querySelectorAll('.big9 span,.rows9 li,.vs9 div,.box9')], B)) R.text.push(at);
+      if (sc.t === 'play' && B.length) R.play.push(at); // (no buttons at all in a scene with sliders)
+    });
+  }
+  still.remove(); home();
+  return R;
+}
+window.__galgeletRailCover = railCover;
+// the things that broke once and must not break again: the mixed feed, the voice after a disconnection, the start of a clip in
+// its middle, and the buttons on a small screen (the streak is tested in learn.js)
+async function regressions(err, R) {
+  // 1. "בשבילך"
+  const keep = ['exams', 'mist'].map(k => [k, localStorage.getItem('galgelet:' + k)]), done0 = [...done], ids = L => L.map(v => v.id), D = ['2027-01-03', '2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07', '2027-01-08', '2027-01-09', '2027-01-10'];
+  try {
+    const all = inGrade(11), plain = all.filter(v => !solemn(v)), avg = (L, f) => { const at = L.map((v, i) => f(v) ? i : -1).filter(i => i >= 0); return at.reduce((a, b) => a + b, 0) / Math.max(1, at.length); }, mean = f => D.reduce((a, d) => a + avg(mix(all, d), f), 0) / D.length;
+    done.clear(); store.set('exams', {}); store.set('mist', {});
+    const a = ids(mix(all, D[0])), b = ids(mix(all, D[1]));
+    if (a.join() !== ids(mix(all, D[0])).join()) err('for you: the order changes within one day');
+    if (a.join() === b.join()) err('for you: the same order on two different days');
+    if (a.length !== plain.length || new Set(a).size !== a.length) err(`for you: ${a.length} clips instead of ${plain.length}`);
+    if (a.some(id => solemn(byId[id]))) err('for you: a clip about the Holocaust is mixed in with the others');
+    a.slice(0, 15).forEach(id => done.add(id));
+    const c = mix(all, D[0]); if (c.slice(0, plain.length - 15).some(v => done.has(v.id))) err('for you: a clip that was watched comes before one that was not');
+    const m = a[7]; store.set('mist', {[m + '#0']: {b: 0, due: 0, w: 1}});
+    if (mix(all, D[0])[plain.length - 15].id !== m) err('for you: of the watched clips, the one with a mistake does not come first');
+    done.clear(); store.set('mist', {});
+    const s = plain[0].sub, before = mean(v => v.sub === s); store.set('exams', {[s]: '2027-01-12'});
+    const after = mean(v => v.sub === s); if (!(after < before - 3)) err(`for you: a close exam does not bring its subject forward (average place ${before.toFixed(1)} → ${after.toFixed(1)})`);
+    store.set('exams', {});
+    const t = plain[plain.length - 1], same = v => v.sub === t.sub && v.topic === t.topic, w0 = mean(same); store.set('mist', {[t.id + '#0']: {w: 1}, [t.id + '#1']: {w: 1}, [t.id + '#2']: {w: 1}});
+    const w1 = mean(same); if (!(w1 < w0)) err(`for you: mistakes do not bring their topic forward (average place ${w0.toFixed(1)} → ${w1.toFixed(1)})`);
+    Object.keys(GRADES).forEach(g => D.forEach(d => { const L = mix(inGrade(g), d); L.forEach((v, i) => { if (v.pt && v.pt[0] > 1 && L.slice(i + 1).some(x => x.sub === v.sub && x.topic === v.topic && x.pt && x.pt[1] === v.pt[1] && x.pt[0] < v.pt[0])) err(`for you: ${v.id} comes before an earlier part of it`); }); }));
+    R.forYou = {exam: [+before.toFixed(1), +after.toFixed(1)], mistakes: [+w0.toFixed(1), +w1.toFixed(1)]};
+  } finally { done.clear(); done0.forEach(x => done.add(x)); keep.forEach(([k, v]) => v == null ? localStorage.removeItem('galgelet:' + k) : localStorage.setItem('galgelet:' + k, v)); }
+  // 8. a clip opened at a scene that answers a guess shows the question first
+  const gv = VIDEOS.find(v => v.s.some(sc => sc.guess));
+  if (gv) { playList([gv.id], 'בדיקה', 0, gv.s.findIndex(sc => sc.guess)); await sleep(30); if (!cur.classList.contains('guessing')) err(`${gv.id}: opened at the answer of a guess, without the question`); show('browse'); }
+  if (!/^https?:/.test(location.protocol)) return; // (opened as a file: no recordings and no frames)
+  // 2. the recorded voice comes back when the internet does
+  const rv = VIDEOS.find(v => AUD[v.id] && audFor(v)), real = window.fetch, n0 = narr, m0 = muted;
+  if (rv) {
+    let asked = 0;
+    try {
+      muted = false; narr = 'auto'; const f = rv.id + '.mp3'; if (blobs.has(f)) blobs.delete(f);
+      window.fetch = (u, o) => /voice\//.test(String(u && u.url || u)) ? (asked++, Promise.reject(new TypeError('test: offline'))) : real.call(window, u, o);
+      playList([rv.id], 'בדיקה'); await sleep(60);
+      if (!asked || engine() === 'audio') err('voice test: the disconnection was not simulated');
+      window.fetch = (u, o) => { if (/voice\//.test(String(u && u.url || u))) asked = 100; return real.call(window, u, o); };
+      asked = 0; dispatchEvent(new Event('online'));
+      if (engine() !== 'audio' || asked !== 100) err('voice: the narrator does not come back after a short disconnection');
+      audBad.add(rv.id); show('browse'); playList([rv.id], 'בדיקה');
+      if (engine() !== 'audio') err('voice: opening the clip again does not try its recording again');
+    } finally { window.fetch = real; show('browse'); muted = m0; narr = n0; audBad.clear(); }
+  }
+  // 4, 5, 7. small screens
+  R.cover = {};
+  for (const [w, h] of [[360, 640], [360, 800], [412, 915]]) {
+    const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;top:0;left:0;width:${w}px;height:${h}px;border:0;z-index:99`;
+    const ready = new Promise(r => fr.addEventListener('load', r)); fr.src = location.pathname; document.body.appendChild(fr); await ready; await sleep(100);
+    try {
+      const C = await fr.contentWindow.__galgeletRailCover(); R.cover[C.size] = {scenes: C.scenes, board: C.board.length, text: C.text.length, play: C.play.length};
+      if (C.size !== `${w}x${h}`) err(`small screen: the frame is ${C.size} instead of ${w}x${h}`);
+      if (C.first !== 'topics') err('with a saved grade the site does not open on the topics');
+      [['board', 'a board'], ['text', 'a text card'], ['play', 'or stand next to an interactive scene']].forEach(([k, n]) => { if (C[k].length) err(`${C.size}: the side buttons cover ${n} in ${C[k].length} scenes (${C[k].slice(0, 5).join(', ')})`); });
+    } catch (e) { err(`small screen ${w}x${h}: ${e.message}`); }
+    fr.remove();
+  }
 }
 window.__galgeletSelfTest = selfTest;
 if (/[?&]selftest=1/.test(location.search)) setTimeout(async () => {
