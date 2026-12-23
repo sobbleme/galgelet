@@ -1706,7 +1706,7 @@ function gradeBtns(count) { return Object.entries(GRADES).map(([g, n]) => `<butt
 function drawBrowse() {
   $('#bGrades').innerHTML = gradeBtns();
   const vids = VIDEOS.filter(v => v.g.includes(grade));
-  $('#mixN').textContent = `${vids.length} סרטונים לכיתה ${GRADES[grade]}`;
+  $('#mixN').textContent = `${mixed(vids).length} סרטונים לכיתה ${GRADES[grade]}`;
   const block = k => {
     const vs = vids.filter(v => v.sub === k); if (!vs.length) return '';
     const topics = [...new Set(vs.map(v => v.topic))];
@@ -1732,12 +1732,33 @@ function playList(ids, label, n = 0, sc = 0) {
   const card = feed.children[Math.min(n, curList.length - 1)];
   card.scrollIntoView({behavior: 'instant', block: 'start'});
   play(card);
-  if (sc > 0 && sc < vid.s.length) startFrom(sc);
+  if (sc > 0 && sc < vid.s.length) { if (guessAt(sc)) askGuess(sc); else startFrom(sc); } // a scene that answers a guess question: the question first
 }
-function mix(list) {
-  const groups = {}; list.forEach(v => (groups[v.sub] = groups[v.sub] || []).push(v));
-  const out = [], keys = Object.keys(groups);
-  while (out.length < list.length) keys.forEach(k => groups[k].length && out.push(groups[k].shift()));
+/* "בשבילך": clips you have not seen first, then the ones you have (those with open mistakes before the rest).
+   Inside each part the order is a weighted shuffle: a subject whose exam is close and a topic you made mistakes in come earlier.
+   The shuffle changes every day, and stays the same during a day. Clips about the Holocaust are not mixed in with the others;
+   they are opened from their own topic. */
+const mixed = list => list.filter(v => !solemn(v));
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function mix(list, day = dayKey()) {
+  const exams = store.get('exams', {}), wrong = {}, wrongIn = {}, at = d => new Date(d + 'T12:00').getTime();
+  Object.keys(store.get('mist', {})).forEach(k => { const v = byId[k.split('#')[0]]; if (!v) return; wrong[v.id] = 1; const t = v.sub + '|' + v.topic; wrongIn[t] = (wrongIn[t] || 0) + 1; });
+  const weight = v => {
+    const left = exams[v.sub] ? Math.round((at(exams[v.sub]) - at(day)) / 864e5) : -1;
+    return (left >= 0 ? 1 + 8 / (1 + left / 7) : 1) * (1 + Math.min(3, wrongIn[v.sub + '|' + v.topic] || 0) * .7); // exam today ×9, in a week ×5, in a month ×2.5
+  };
+  const luck = v => { let h = parseInt(fnv(day + '|' + grade + '|' + v.id), 16); h = Math.imul(h ^ h >>> 16, 0x45d9f3b) >>> 0; h = Math.imul(h ^ h >>> 16, 0x45d9f3b) >>> 0; return ((h ^ h >>> 16) >>> 0) / 2 ** 32; }; // 0..1, the same all day
+  const key = new Map(list.map(v => [v, -Math.log(luck(v) + 1e-9) / weight(v)])), part = v => !done.has(v.id) ? 0 : wrong[v.id] ? 1 : 2;
+  const out = [];
+  [0, 1, 2].forEach(p => {
+    const L = mixed(list).filter(v => part(v) === p).sort((a, b) => key.get(a) - key.get(b));
+    // no more than two clips in a row from the same subject, while there is another one to put between them
+    const from = out.length, series = {};
+    while (L.length) { const n = out.length, s = n > 1 && out[n - 1].sub === out[n - 2].sub ? out[n - 1].sub : '', i = L.findIndex(v => v.sub !== s); out.push(L.splice(Math.max(0, i), 1)[0]); }
+    // a subject told in parts (1 of 4, 2 of 4...) keeps their order
+    for (let i = from; i < out.length; i++) { const v = out[i]; if (v.pt) { const k = v.sub + '|' + v.topic + '|' + v.pt[1]; (series[k] = series[k] || []).push(i); } }
+    Object.values(series).forEach(ix => { const vs = ix.map(i => out[i]).sort((a, b) => a.pt[0] - b.pt[0]); ix.forEach((i, k) => { out[i] = vs[k]; }); });
+  });
   return out;
 }
 let session = []; // clips watched to the end since this feed opened (for the summary)
