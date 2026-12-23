@@ -357,7 +357,7 @@ window.__nativeResume = () => {
 const quietCheck = () => { if (!(NI.debug && NI.noAuto)) checkUpdate(false); };
 setTimeout(quietCheck, 2500);
 addEventListener('online', () => { say('חזרתם לאינטרנט ✓'); quietCheck(); });
-addEventListener('offline', () => say('אין אינטרנט, ממשיכים במצב לא מקוון. הכול שמור בטלפון.', 3600));
+addEventListener('offline', () => say('אין אינטרנט, ממשיכים במצב לא מקוון. הסרטונים שמורים, והקריינות נשמעת במה שכבר נשמר.', 3600));
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && Date.now() - ls.get('checked', 0) > (V3 ? 1 : 4) * 3600e3) quietCheck();
 });
@@ -483,7 +483,7 @@ function settings() {
       <label><input type="radio" name="voice" value=""${has ? '' : ' checked'}><span>אוטומטי<small>auto</small></span><button data-try="">▶ נסו</button></label>
       ${vs.map((v, i) => `<label><input type="radio" name="voice" value="${esc(v.name)}"${v.name === want ? ' checked' : ''}><span>${esc(voiceName(v, i))}<small>${esc(v.name)}</small></span><button data-try="${esc(v.name)}">▶ נסו</button></label>`).join('')}
     </div><button class="sbtn alt" data-vhelp>איך מורידים עוד קולות?</button>`
-    : `<p>לא מצאנו בטלפון קול בעברית, ולכן הסרטונים יוצגו עם כתוביות בלבד.</p><button class="sbtn" data-vhelp>איך מוסיפים קול עברי</button>`;
+    : `<p>לא מצאנו בטלפון קול בעברית, ולכן סרטונים שעוד לא הוקלטו יוצגו עם כתוביות בלבד.</p><button class="sbtn" data-vhelp>איך מוסיפים קול עברי</button>`;
   openSheet(`<h2>הגדרות</h2>
     ${voiceFailed ? `<p style="background:#ff3b3033;border-radius:12px;padding:10px 12px;opacity:1">🔇 הקול שנבחר לא הצליח לקריין, אז כרגע מוצגות כתוביות בלבד. נסו לבחור קול אחר למטה (״▶ נסו״), או להוריד קול עברי.</p><button class="sbtn" data-vhelp>איך מורידים קול עברי</button>` : ''}
     ${SND ? `<h3>מוזיקה וצלילים</h3>
@@ -499,7 +499,8 @@ function settings() {
     <button class="sbtn" data-upd>⟳ בדיקת עדכונים</button>
     ${standalone() ? '' : `<h3>התקנה</h3><button class="sbtn alt" data-inst>להתקין כאפליקציה</button>`}
     <h3>במצב לא מקוון</h3>
-    <p>כל הסרטונים שמורים בטלפון ועובדים גם בטיסה, ברכבת ובלי חבילת גלישה.</p>`, 'הגדרות');
+    <p>כל הסרטונים, הכתוביות והבוחן שמורים במכשיר ועובדים גם בטיסה, ברכבת ובלי חבילת גלישה.</p>
+    <p>${V3 ? 'הקריינות המוקלטת נשמרת לבד כשמחוברים ל־Wi-Fi. כמה כבר נשמר כתוב למעלה, ב״קריינות בלי אינטרנט״.' : 'הקריינות המוקלטת של סרטון נשמרת אחרי שצופים בו פעם אחת עם אינטרנט, כולל הבוחן. רוצים קול בטיסה? צפו בסרטונים שבחרתם לפני כן. סרטון שהקריינות שלו עוד לא נשמרה מוצג עם כתוביות, או בקול של הטלפון אם יש.'}</p>`, 'הגדרות');
 }
 // no Hebrew voice on this device: said only when a clip that has no recording opens (once per visit), never on the start screen
 let vhintShown = false;
