@@ -267,16 +267,28 @@ function logDay(id) {
   return l.length;
 }
 const countOn = d => (store.get('days', {})[d] || []).length;
+/* goalDays {day: 1}: the days that reached the goal they had at the time. Changing the goal later does not touch them.
+   Days from before this list existed are filled in once, by the goal that is set at that moment. */
+const goalDays = () => store.get('goalDays', {});
+function syncGoalDays() {
+  const old = store.get('goalDays', null), m = old || {}, t = ymd();
+  if (!old) Object.keys(store.get('days', {})).forEach(d => { if (countOn(d) >= goal()) m[d] = 1; });
+  if (countOn(t) >= goal()) m[t] = 1;
+  Object.keys(m).sort().slice(0, -400).forEach(k => delete m[k]);
+  store.set('goalDays', m);
+}
 function streak() {
-  let d = ymd(), s = 0;
-  if (countOn(d) >= goal()) s = 1;
+  const m = goalDays();
+  let d = ymd(), s = m[d] ? 1 : 0;
   d = addDays(d, -1);
-  while (countOn(d) >= goal()) { s++; d = addDays(d, -1); }
+  while (m[d]) { s++; d = addDays(d, -1); }
   return s;
 }
+syncGoalDays();
 addEventListener('galgelet:done', e => {
-  const n = logDay(e.detail.id);
-  if (n === goal()) {
+  const had = goalDays()[ymd()], n = logDay(e.detail.id);
+  syncGoalDays();
+  if (n && !had && goalDays()[ymd()]) {
     const s = streak(), best = Math.max(s, store.get('bestStreak', 0)); store.set('bestStreak', best);
     setTimeout(() => { G.addXp(20, `יעד יומי! 🔥 רצף של ${s} ${s === 1 ? 'יום' : 'ימים'}`, G.solemn(byId[e.detail.id])); }, 1400);
   }
@@ -595,7 +607,7 @@ function goalPanel() {
     <div class="two"><button class="btn alt" data-exp>יצירת קוד גיבוי</button><button class="btn alt" data-imp>שחזור מקוד</button></div><div id="bk"></div>`);
   lpB.onclick = e => {
     const b = e.target.closest('button');
-    if (b && b.dataset.goal) { store.set('goal', +b.dataset.goal); drawFire(); pushNative(); goalPanel(); drawTools(); }
+    if (b && b.dataset.goal) { store.set('goal', +b.dataset.goal); syncGoalDays(); drawFire(); pushNative(); goalPanel(); drawTools(); }
     else if (b && b.hasAttribute('data-exp')) backupOut();
     else if (b && b.hasAttribute('data-imp')) backupIn();
     else if (b && b.hasAttribute('data-copy')) copy($('#bkT').value);
@@ -620,6 +632,7 @@ function restore(code) {
     code = String(code).trim(); if (!code.startsWith('GLG1')) throw 0;
     const o = JSON.parse(b64d(code.slice(4)));
     Object.entries(o).forEach(([k, v]) => { if (k.startsWith('galgelet:')) localStorage.setItem(k, v); });
+    if (o['galgelet:days'] && !o['galgelet:goalDays']) localStorage.removeItem('galgelet:goalDays'); // a code from before this list: it is made again from the restored days
     say('שוחזר! ✓ טוען מחדש…'); setTimeout(() => location.reload(), 900);
   } catch (e) { say('הקוד לא תקין. העתיקו אותו שוב, במלואו.'); }
 }
