@@ -312,6 +312,7 @@ svg.measure *{animation:none!important}
 .pnl.brd svg{max-height:30vh}
 .pill{display:inline-block;max-width:92%;background:#2b59c3;color:#fff;border:3px solid #1b1b1b;border-radius:14px;padding:4px 16px 6px;font-weight:900;font-size:clamp(17px,5vw,22px);line-height:1.25;transform:rotate(-3deg);box-shadow:0 5px 0 #0006;animation:pop .4s cubic-bezier(.2,.9,.3,1.3) both;text-align:center}
 .pill.t2{background:var(--bg);color:var(--fg);transform:rotate(var(--r));font-size:clamp(16px,4.6vw,20px)}
+.syl{display:inline-block;max-width:94%;background:#fff;color:#1b1b1b;border:2.5px solid #1b1b1b;border-radius:10px;padding:3px 11px 4px;font-weight:800;font-size:clamp(13px,3.8vw,16px);line-height:1.3;text-align:center;box-shadow:0 3px 0 #0006;animation:pop .4s .5s both} /* what is out of this year's exam (scene field syl): on the screen only, so next year the recording stays good */
 .hl{margin:0;font-size:clamp(26px,7.6vw,38px);font-weight:900;line-height:1.08;text-align:center;color:#fff;text-shadow:var(--ol),0 6px 10px #0008;text-wrap:balance;animation:pop .45s .1s both}
 .hl.sm{font-size:clamp(20px,5.6vw,28px)}
 .hud{position:absolute;top:calc(var(--bt) + 12px);inset-inline-start:12px;z-index:4;display:flex;gap:6px;pointer-events:none}
@@ -1278,6 +1279,7 @@ function pill9(t, x, y, c, big) {
   return `<g class="ap" style="--d:.25s"><g transform="rotate(-4 ${x} ${y})"><rect x="${x - w / 2}" y="${y - h / 2 + 4}" width="${w}" height="${h}" rx="${h / 2 - 4}" fill="#0005"/><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2 - 4}" fill="${bg}"${ol(3.4)}/><text x="${x}" y="${y + fs * .36}" style="font:900 ${fs}px Rubik,system-ui,sans-serif;fill:${fg};text-anchor:middle"${rtl(t)}>${esc(iso(t))}</text></g></g>`;
 }
 
+const syl9 = sc => sc.syl ? `<span class="syl">📌 ${bdi(sc.syl)}</span>` : ''; // the exam-syllabus note of a scene
 /* --- the whole scene --- */
 let LAST9 = null; // the characters of the scene drawn last (face9 redraws them in place)
 function scene9(sc, v) {
@@ -1329,7 +1331,7 @@ function scene9(sc, v) {
   const cy = main ? FL - 92 * main.s : 470;
   const ac = cuts ? ` data-cut data-cam="${cam.trim()}" data-mi="${mi}" data-ci="${ci}" data-ac="${acts.map(a => `${a.X.toFixed(0)},${a.headY.toFixed(0)},${a.top.toFixed(0)},${(a.headY + 48 * a.s).toFixed(0)}`).join(';')}"` : '';
   LAST9 = {acts, mi};
-  return `<div class="pv s9${talk && hasPanel ? ' talk' : ''}" data-cy="${cy.toFixed(0)}"${ac} aria-hidden="true">${world}<div class="pvtop">${k}${tags}${head}${panel}</div>${bubbles}</div>`;
+  return `<div class="pv s9${talk && hasPanel ? ' talk' : ''}" data-cy="${cy.toFixed(0)}"${ac} aria-hidden="true">${world}<div class="pvtop">${k}${tags}${head}${panel}${syl9(sc)}</div>${bubbles}</div>`;
 }
 // text scenes: a sunburst card with the content in the middle
 const SUN9 = {year: ['#8b5cf6', '#6d28d9'], num: ['#22c55e', '#15803d'], vs: ['#fb923c', '#ea580c'], list: ['#38bdf8', '#0369a1'], play: ['#8b5cf6', '#6d28d9'], big: ['#ec4899', '#be185d'], vis: ['#22c55e', '#15803d']};
@@ -1350,7 +1352,7 @@ function text9(sc, k) {
     }
   }
   const pic = sc.v && VIS[sc.v[0]] ? `<div class="pnl vis9"><svg viewBox="0 0 320 200">${VIS[sc.v[0]](sc.v[1] || {})}</svg></div>` : '';
-  return `${sun}<div class="pv t9">${k}${pic}${m}</div>`;
+  return `${sun}<div class="pv t9">${k}${pic}${m}${syl9(sc)}</div>`;
 }
 // panels show their content as big as it fits: measure it once drawn and zoom the panel onto it
 function layout9(root, cap) {
@@ -1867,7 +1869,7 @@ function sceneHTML(sc, v) {
     }
   }
   if (sc.c && !sc.big && !sc.k) return stage(sc.c);
-  return (sc.c ? stage(sc.c) : vis(sc.v)) + `<div class="txt">${k}${m}</div>`;
+  return (sc.c ? stage(sc.c) : vis(sc.v)) + `<div class="txt">${k}${m}${syl9(sc)}</div>`;
 }
 
 /* ---------- player ---------- */
@@ -2411,6 +2413,8 @@ async function selfTest() {
       R.scenes++;
       const at = `${v.id} scene ${i + 1}`;
       if (!sc.say) err(`${at}: no narration (say)`);
+      if (/קיץ 20\d\d|תשפ״|(כתבו|ענו|תענו|תגידו|ספרו) (לנו )?בתגובות|שלחו ל[ונה]/.test(sc.say || '')) err(`${at}: the narration speaks of one exam year (use the field syl) or of comments, which the site does not have`);
+      if (sc.syl && !scene9(sc, v).includes('class="syl"')) err(`${at}: the exam note (syl) is not drawn`);
       if (sc.v && !VIS[sc.v[0]]) err(`${at}: unknown picture "${sc.v[0]}"`);
       if (sc.c) {
         if (sc.c.bg && !BG[sc.c.bg]) err(`${at}: unknown background "${sc.c.bg}"`);
