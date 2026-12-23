@@ -104,6 +104,7 @@ css.textContent = `
 .lp .er{display:flex;align-items:center;gap:10px;background:#ffffff12;border-radius:14px;padding:8px 12px;margin-top:8px}
 .lp .er span{flex:1;font-weight:800}
 .lp .er small{display:block;font-weight:600;opacity:.7;font-size:12px}
+.lp .lack{margin:6px 0 0;padding:8px 12px;border-radius:12px;background:#ffd60a26;font-size:14px;line-height:1.4;opacity:1}
 .lp label.sw{display:flex;align-items:center;gap:10px;background:#ffffff12;border-radius:14px;padding:10px 12px;margin-top:8px;min-height:52px}
 .lp label.sw span{flex:1}
 .lp label.sw input[type=checkbox],.lp label.sw input[type=radio]{width:22px;height:22px;accent-color:#ffd60a}
@@ -491,16 +492,30 @@ function nextExam() {
 function planIds(ex) {
   const all = VIDEOS.filter(v => v.sub === ex.s), left = all.filter(v => !G.done.has(v.id)), mine = left.filter(v => v.g.some(g => g <= Math.max(G.grade, 10)));
   const pool = mine.length ? mine : left;
-  const per = Math.max(1, Math.min(8, Math.ceil(pool.length / Math.max(1, ex.left - 2))));
-  return {ids: pool.slice(0, per).map(v => v.id), per, left: pool.length};
+  const days = Math.max(1, ex.left - 2), need = Math.ceil(pool.length / days), per = Math.max(1, Math.min(8, need)), short = need > 8;
+  // need: clips a day to see everything · short: there is no time for everything (eight a day at most), so what comes first matters
+  return {ids: (short ? firstThings(pool) : pool).slice(0, per).map(v => v.id), per, left: pool.length, need, short, reach: Math.min(pool.length, per * days)};
 }
+/* what to see when there is no time for everything: topics with open mistakes, then topics that were not opened at all, then the rest.
+   One clip from each topic before a second one, in the order the topic is taught. */
+function firstThings(pool) {
+  const wrong = {}, by = new Map(), sub = pool[0].sub;
+  allKeys().forEach(k => { const v = byId[k.split('#')[0]]; if (v.sub === sub) wrong[v.topic] = (wrong[v.topic] || 0) + 1; });
+  pool.forEach(v => { if (!by.has(v.topic)) by.set(v.topic, []); by.get(v.topic).push(v); });
+  const seen = t => VIDEOS.filter(v => v.sub === sub && v.topic === t && G.done.has(v.id)).length;
+  const L = [...by].map(([t, vs], i) => ({vs, w: wrong[t] || 0, s: seen(t), i})).sort((a, b) => b.w - a.w || a.s - b.s || a.i - b.i), out = [];
+  for (let k = 0; out.length < pool.length; k++) L.forEach(x => { if (x.vs[k]) out.push(x.vs[k]); });
+  return out;
+}
+const plays = n => n === 1 ? 'סרטון אחד' : `${n} סרטונים`;
 function planPanel() {
-  const e = exams(), subs = Object.keys(SUB).filter(s => VIDEOS.some(v => v.sub === s));
+  const e = exams(), subs = Object.keys(SUB).filter(s => VIDEOS.some(v => v.sub === s)), nx = nextExam(), np = nx && planIds(nx);
   panel('📅 תוכנית לבגרות', `<p>מכניסים תאריך לכל בגרות, וגלגלת מחלקת את הסרטונים שעוד לא ראיתם לפי הימים שנשארו. כל יום: כמה סרטונים, וזהו.</p>
-    ${subs.map(s => { const d = e[s] || '', ex = d && d >= ymd() ? {s, d, left: daysBetween(ymd(), d)} : null, p = ex && planIds(ex); return `<div class="er"><span>${esc(SUB[s].n)}${ex ? `<small>בעוד ${ex.left} ימים · ${p.left} סרטונים לראות · ${p.per} ביום</small>` : '<small>אין תאריך</small>'}</span><input type="date" data-sub="${s}" value="${esc(d)}" min="${ymd()}" aria-label="תאריך הבגרות ב${esc(SUB[s].n)}"></div>`; }).join('')}
+    ${np && np.ids.length ? `<button class="btn" data-go>▶ היום: ${plays(np.ids.length)} ב${esc(SUB[nx.s].n)}</button>` : ''}
+    ${subs.map(s => { const d = e[s] || '', ex = d && d >= ymd() ? {s, d, left: daysBetween(ymd(), d)} : null, p = ex && planIds(ex); return `<div class="er"><span>${esc(SUB[s].n)}${ex ? `<small>בעוד ${ex.left} ימים · ${p.left} סרטונים לראות · ${p.per} ביום</small>` : '<small>אין תאריך</small>'}</span><input type="date" data-sub="${s}" value="${esc(d)}" min="${ymd()}" aria-label="תאריך הבגרות ב${esc(SUB[s].n)}"></div>${p && p.short ? `<p class="lack">⚠️ לא יספיק להכול: כדי לראות את כל ${p.left} הסרטונים צריך ${p.need} ביום. ב־${p.per} ביום תספיקו בערך ${p.reach}, אז קודם נושאים שטעיתם בהם ואחר כך סרטון אחד מכל נושא.</p>` : ''}`; }).join('')}
     <p class="note">התאריכים נשמרים רק בטלפון שלכם.</p>`);
   lpB.onchange = ev => { const i = ev.target.closest('input[type=date]'); if (!i) return; const x = exams(); if (i.value) x[i.dataset.sub] = i.value; else delete x[i.dataset.sub]; store.set('exams', x); planPanel(); drawTools(); };
-  lpB.onclick = null;
+  lpB.onclick = ev => { if (ev.target.closest('[data-go]') && np) playFromPanel(np.ids, `📅 תוכנית: ${SUB[nx.s].n}`); };
 }
 
 /* ---------- 🧮 formula cards (5 units, from the bagrut formula booklet) ---------- */
@@ -672,17 +687,17 @@ function drawTools() {
       const m = e.target.closest('.more'); if (m) { const on = $('#tlMore').hidden; $('#tlMore').hidden = !on; m.setAttribute('aria-expanded', on); return; }
       const b = e.target.closest('.tl button'); if (!b) return;
       ({fire: goalPanel, day: () => { const v = clipOfDay(); v && G.play([v.id], '🎬 הסרטון של היום'); }, rev: () => review(false), sum: summaryPick, saved: savedPanel,
-        plan: () => { const ex = nextExam(); if (ex && b.dataset.go) { const p = planIds(ex); if (p.ids.length) return G.play(p.ids, `📅 תוכנית: ${SUB[ex.s].n}`); } planPanel(); }, form: () => formulas(''), prac: () => practice('')})[b.dataset.t]?.();
+        plan: planPanel, form: () => formulas(''), prac: () => practice('')})[b.dataset.t]?.();
     });
   }
-  const s = streak(), c = countOn(ymd()), g = goal(), d = dueKeys().length, a = allKeys().length, v = clipOfDay(), ex = nextExam(), sv = [...G.saved].filter(id => byId[id]).length;
+  const s = streak(), c = countOn(ymd()), g = goal(), d = dueKeys().length, a = allKeys().length, v = clipOfDay(), ex = nextExam(), pl = ex && planIds(ex), sv = [...G.saved].filter(id => byId[id]).length;
   // three tools stay above the subjects: the daily goal, the clip of the day (or today's part of the plan, once an exam date is set) and the mistakes to repeat
   const T = {
     fire: `<button data-t="fire" class="wide"><em>🔥</em><b>${s ? `רצף ${s} ${s === 1 ? 'יום' : 'ימים'}` : 'יעד יומי'}</b><small>היום ${Math.min(c, g)} מתוך ${g}</small><span class="pb"><i style="width:${Math.min(100, c / g * 100)}%"></i></span></button>`,
     day: v ? `<button data-t="day" class="hot"><em>🎬</em><b>הסרטון של היום</b><small>${esc(v.title)}</small></button>` : '',
     rev: `<button data-t="rev"${d ? ' class="hot"' : ''}><em>🔁</em><b>חזרה על טעויות</b><small>${d ? `${d} שאלות מחכות` : a ? `${a} בתור · אין להיום` : 'טעויות מהבוחן חוזרות לכאן'}</small>${d ? `<span class="cnt">${d}</span>` : ''}</button>`,
     sum: `<button data-t="sum"><em>📝</em><b>סיכום במילים שלי</b><small>ורואים אילו נושאים הזכרתם</small></button>`,
-    plan: `<button data-t="plan"${ex ? ' data-go="1"' : ''}><em>📅</em><b>${ex ? `${esc(SUB[ex.s].n)} בעוד ${ex.left} ימים` : 'תוכנית לבגרות'}</b><small>${ex ? `היום: ${planIds(ex).ids.length} סרטונים ▶` : 'מכניסים תאריך, מקבלים תוכנית'}</small></button>`,
+    plan: `<button data-t="plan"><em>📅</em><b>${ex ? `${esc(SUB[ex.s].n)} בעוד ${ex.left} ימים` : 'תוכנית לבגרות'}</b><small>${pl ? `${pl.short ? '⚠️ לא יספיק להכול · ' : ''}היום: ${plays(pl.ids.length)}` : 'מכניסים תאריך, מקבלים תוכנית'}</small></button>`,
     saved: `<button data-t="saved"><em>⭐</em><b>שמורים</b><small>${sv ? `${sv} סרטונים` : 'הרגעים ששמרתם'}</small></button>`,
     form: `<button data-t="form"><em>🧮</em><b>כרטיסיות נוסחאות</b><small>מתמטיקה 5 יח״ל</small></button>`,
     prac: PRACTICE.length ? `<button data-t="prac"><em>✍️</em><b>תרגול בסגנון בגרות</b><small>${PRACTICE.length} שאלות עם פתרון מלא</small></button>` : ''
