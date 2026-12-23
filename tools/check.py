@@ -5,7 +5,7 @@
     python appsrc/tools/check.py app      # checks a built copy (after appsrc/build.sh), incl. version.json
 
 1. Files: every <script>/<link> in index.html exists; every file in version.json exists;
-   every recording listed in data/audio.js exists (voice/) and is a real MP3; every music track exists and is a
+   every recording listed in data/audio.js exists (voice/), is a real MP3 and is as long as its captions; every music track exists and is a
    real Ogg file; nothing is empty.
 2. The app itself: serves the folder on 127.0.0.1, opens index.html?selftest=1 in a headless
    Chrome/Edge and reads the page's own self-test (see selfTest() in index.html):
@@ -33,6 +33,26 @@ def find_browser():
         if os.path.exists(p):
             return p
     return None
+
+
+def mp3_seconds(b):
+    """length of a one-voice MP3 from its first header (the Xing/Info frame count), or None"""
+    i = b.find(b'\xff', 0, 4096)
+    while 0 <= i < 4096 and not (b[i] == 255 and b[i + 1] & 0xE0 == 0xE0 and (b[i + 1] >> 1) & 3 == 1 and (b[i + 2] >> 2) & 3 != 3):
+        i = b.find(b'\xff', i + 1, 4096)
+    if i < 0:
+        return None
+    ver = (b[i + 1] >> 3) & 3  # 3: MPEG1, 2: MPEG2, 0: MPEG2.5
+    rate = [44100, 48000, 32000][(b[i + 2] >> 2) & 3] // {3: 1, 2: 2, 0: 4}[ver]
+    x = max(b.find(b'Xing', i, i + 60), b.find(b'Info', i, i + 60))
+    if x < 0 or not b[x + 7] & 1:
+        return None
+    n = int.from_bytes(b[x + 8:x + 12], 'big') * (1152 if ver == 3 else 576)
+    lame = b.find(b'LAME', x, x + 200)
+    if lame > 0:
+        pad = int.from_bytes(b[lame + 21:lame + 24], 'big')
+        n -= (pad >> 12) + (pad & 4095)
+    return n / rate
 
 
 def static_checks(d, errors, warnings):
@@ -81,6 +101,15 @@ def static_checks(d, errors, warnings):
                 head = fh.read(3)
             if os.path.getsize(p) < 1000 or not (head == b'ID3' or head[:1] == b'\xff'):
                 errors.append(f'voice/{n} is not a valid MP3')
+                continue
+            # the captions follow the times in audio.js: the file must be the one those times were made for
+            a = aud.get(n.split('.')[0]) if n[0] != '_' else None
+            if a:
+                with open(p, 'rb') as fh:
+                    got = mp3_seconds(fh.read(8192))
+                want = a['q'][-1][1] if n.endswith('.q.mp3') and a.get('q') else a.get('d')
+                if got is not None and want and abs(got - want) > 0.4:
+                    errors.append(f'voice/{n} lasts {got:.1f}s but its captions are timed for {want:.1f}s')
     mj = os.path.join(d, 'audio', 'music', 'music.json')
     if os.path.exists(mj):
         try:
