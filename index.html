@@ -855,7 +855,7 @@ function av(o, idx) {
   const pants = ['suit', 'uniform'].includes(cl) ? shade(cc, -.12) : cl === 'tunic' ? skin : cl === 'armor' ? '#7a5a1c' : cl === 'space' ? '#e8e8e8' : cl === 'robot' ? '#8a95a1' : cl === 'lab' ? '#34466e' : '#4f74ad';
   const shoe = ['suit', 'uniform'].includes(cl) ? '#222' : ['tunic', 'robe', 'armor', 'stripes'].includes(cl) ? '#8a5a2b' : cl === 'robot' ? '#666' : '#f4f4f4';
   const sole = shoe === '#f4f4f4' ? '#b8b8b8' : shade(shoe, -.3);
-  const leg = (lx, v) => `<g transform="translate(${lx} -66)">${A.lg ? rot(v, A.lg) : ''}<path d="M-9 0H9L8 52H-8Z" fill="${pants}"${ol()}/>${cl === 'tunic' ? '' : `<path d="M3 6V48" stroke="${shade(pants, -.2)}" stroke-width="2"/>`}<path d="M-10 50H8Q22 50 23 61V64H-10Z" fill="${shoe}"${ol(2.6)}/><path d="M-10 64H23" stroke="${sole}" stroke-width="3"/></g>`;
+  const leg = (lx, v) => `<g transform="translate(${lx} -66)"><g>${A.lg ? rot(v, A.lg) : ''}<path d="M-9 0H9L8 52H-8Z" fill="${pants}"${ol()}/>${cl === 'tunic' ? '' : `<path d="M3 6V48" stroke="${shade(pants, -.2)}" stroke-width="2"/>`}<path d="M-10 50H8Q22 50 23 61V64H-10Z" fill="${shoe}"${ol(2.6)}/><path d="M-10 64H23" stroke="${sole}" stroke-width="3"/></g></g>`;
   const legs = long ? `<path d="M-22 -10H-4Q8 -10 9 0V3H-22Z" fill="${shoe}"${ol(2.6)}/><path d="M4 -10H22Q34 -10 35 0V3H4Z" fill="${shoe}"${ol(2.6)}/>` : leg(-12, '18;-18;18') + leg(12, '-18;18;-18');
   const sleeve = cl === 'tshirt' || cl === 'tunic' ? skin : cl === 'lab' ? '#fafafa' : cl === 'robot' ? '#9aa5b1' : cc;
   const item = it => it && ITEM[it] ? `<g transform="translate(0 46) scale(1.3) translate(0 -36)">${ITEM[it]}</g>` : '';
