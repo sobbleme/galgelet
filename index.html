@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>גלגלת</title>
+<meta name="description" content="סרטונים קצרים לבגרות ב־11 מקצועות, עם אנימציה, קריינות בעברית, כתוביות ובוחן. כיתות י׳–י״ב.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="גלגלת">
+<meta property="og:title" content="גלגלת: סרטונים קצרים לבגרות">
+<meta property="og:description" content="סרטונים קצרים לבגרות ב־11 מקצועות, עם אנימציה, קריינות בעברית, כתוביות ובוחן. כיתות י׳–י״ב.">
+<meta property="og:url" content="https://sobbleme.github.io/galgelet/">
+<meta property="og:image" content="https://sobbleme.github.io/galgelet/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="he_IL">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#a8231b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1555,6 +1566,7 @@ const ICON = {
   heart: '<path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 4.5 7 4.5c2.1 0 3.7 1.2 5 3 1.3-1.8 2.9-3 5-3 3.7 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/>',
   save: '<path d="M6 3.5h12v17.5l-6-4.5-6 4.5z"/>',
   replay: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/>',
+  share: '<path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6 11.5H4.5v9h15v-9H18"/>',
   on: '<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
   off: '<path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4z" fill="#fff"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
   play: '<path d="M8 5v14l11-7z"/>'
@@ -1811,6 +1823,7 @@ function cardHTML(v) {
     <div class="rail">
       <button class="like${liked.has(v.id) ? ' on' : ''}" aria-label="אהבתי" aria-pressed="${liked.has(v.id)}">${svg(ICON.heart)}</button>
       <button class="sv${saved.has(v.id) ? ' on' : ''}" aria-label="שמירה" aria-pressed="${saved.has(v.id)}">${svg(ICON.save)}</button>
+      <button class="shr" aria-label="שיתוף הסרטון">${svg(ICON.share)}</button>
       <button class="rep" aria-label="מההתחלה">${svg(ICON.replay)}</button>
     </div>
     <div class="quiz">
@@ -2242,6 +2255,22 @@ function burst(x, y) {
   h.style.left = (x - r.left) + 'px'; h.style.top = (y - r.top) + 'px';
   $('#app').appendChild(h); setTimeout(() => h.remove(), 850);
 }
+/* share a clip: the phone's own share window; where there is none (the Android app, some browsers) the link is copied.
+   The link opens the site right on this clip (see "boot"). */
+const SITE_URL = 'https://sobbleme.github.io/galgelet/', clipLink = v => SITE_URL + '?clip=' + encodeURIComponent(v.id);
+async function shareClip(v) {
+  const url = clipLink(v);
+  if (navigator.share) {
+    if (cur && !cur.classList.contains('paused')) togglePause(); // it waits behind the share window
+    try { await navigator.share({title: v.title, text: `${v.title} · גלגלת, סרטונים קצרים לבגרות`, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {
+    const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (x) {} t.remove();
+  }
+  toast(ok ? '🔗 הקישור לסרטון הועתק' : 'השיתוף לא עבד במכשיר הזה');
+}
 function goNext() { const n = cur && cur.nextElementSibling; if (n) n.scrollIntoView({behavior: 'smooth'}); }
 
 /* ---------- events ---------- */
@@ -2262,6 +2291,7 @@ feed.addEventListener('click', e => {
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); store.set('saved', [...saved]); store.set('savedAt', savedAt);
       toast(on ? '⭐ נשמר ברגע הזה. חוזרים אליו מ״שמורים״' : 'הוסר מהשמורים');
     }
+    else if (b.classList.contains('shr')) shareClip(byId[card.dataset.id]);
     else if (b.classList.contains('sum')) dispatchEvent(new CustomEvent('galgelet:summary', {detail: {ids: session.length ? session.slice() : curList.map(v => v.id), label: $('#lbl').textContent}}));
     else if (b.classList.contains('rep') || b.classList.contains('rp')) { stop(); if (card !== cur) play(card); else startFrom(0); }
     else if (b.classList.contains('gopt')) guessPick(card, b);
