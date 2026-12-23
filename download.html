@@ -29,7 +29,7 @@ li{margin:8px 0}
 b{color:var(--y)}
 .feat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0}
 .feat div{background:#0000003d;border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}
-.feat span{display:block;font-size:22px}
+.feat div>span:first-child{display:block;font-size:22px}
 .web{display:block;text-align:center;margin:22px 0 0;color:#fff;opacity:.85;font-size:15px}
 </style>
 </head>
@@ -46,7 +46,7 @@ b{color:var(--y)}
   <p class="meta" id="meta">לאנדרואיד 7 ומעלה · כולל את כל הסרטונים</p>
 
   <div class="feat">
-    <div><span>🗣️</span>קריינות בעברית בקול של הטלפון</div>
+    <div><span>🗣️</span>קריין מוקלט בעברית ב־<span id="rec">174</span> מתוך <span id="all">184</span> סרטונים. בשאר: הקול של הטלפון</div>
     <div><span>✈️</span>עובדת גם בלי אינטרנט</div>
     <div><span>⟳</span>סרטונים חדשים בלחיצה, בלי להוריד שוב</div>
     <div><span>🧠</span>בוחן אחרי כל סרטון</div>
@@ -76,6 +76,7 @@ b{color:var(--y)}
 <script>
 fetch('version.json', {cache: 'no-store'}).then(r => r.json()).then(i => {
   document.getElementById('meta').textContent = `לאנדרואיד 7 ומעלה · ${i.clips} סרטונים · גרסה ${i.v}`;
+  if (i.rec) { document.getElementById('rec').textContent = i.rec; document.getElementById('all').textContent = i.clips; }
 }).catch(() => {});
 </script>
 </body>
