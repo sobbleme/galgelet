@@ -222,6 +222,20 @@ def launch(extra=(), fresh=False):
     return p
 
 
+def saved_files():
+    """the files the app has finished downloading, asked from the phone (debug build): site files of the update that is
+    under way, and the recordings in its own list"""
+    out = adb('shell', f"run-as {PKG} sh -c 'cd files && find site_tmp -type f 2>/dev/null; echo ==; cat voice.json 2>/dev/null'", check=False)
+    files, _, voice = out.partition('==')
+    names = [f.strip()[len('site_tmp/'):] for f in files.splitlines() if f.strip().startswith('site_tmp/')]
+    names = [n for n in names if not n.endswith(('.part', '.w')) and n not in ('.v', 'version.json')]
+    try:
+        names += list(json.loads(voice or '{}'))
+    except ValueError:
+        pass
+    return {n: 1 for n in names}
+
+
 def info(p):
     return json.loads(p.js('GalgeletNative.info()'))
 
@@ -270,8 +284,9 @@ def make_old(site):
 def save_log():
     try:
         open(os.path.join(OUT, 'logcat.txt'), 'w', encoding='utf-8').write(
-            adb('logcat', '-d', '-b', 'crash', check=False, timeout=60) + '\n==== main ====\n' +
-            '\n'.join(adb('logcat', '-d', '-v', 'time', check=False, timeout=60).splitlines()[-4000:]))
+            adb('logcat', '-d', '-b', 'crash', check=False, timeout=60) + '\n==== events ====\n' +
+            adb('logcat', '-d', '-v', 'time', '-b', 'events', check=False, timeout=60) + '\n==== main ====\n' +
+            adb('logcat', '-d', '-v', 'time', check=False, timeout=60))
     except Exception as e:
         print('  (log failed:', e, ')')
 
@@ -295,6 +310,10 @@ def main():
     adb('reverse', f'tcp:{PORT}', f'tcp:{PORT}')
     adb('shell', 'pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS', check=False)
     adb('shell', 'settings', 'put', 'global', 'window_animation_scale', '0', check=False)
+    # Play Services on a fresh emulator restarts itself a few minutes after the start (it updates its modules), and Android
+    # then closes every app that is using its fonts at that moment. That is not what this test is about: switch it off
+    adb('shell', 'pm', 'disable-user', '--user', '0', 'com.google.android.gms', check=False)
+    adb('logcat', '-G', '8M', check=False)
     adb('logcat', '-c', check=False)
     print(f'site {V} · {CLIPS} clips', flush=True)
 
@@ -309,7 +328,7 @@ def main():
 
     # 2. the ⟳ button, with every first download cut halfway
     print('2. update button', flush=True)
-    State.hits.clear(); State.done.clear(); State.cut_first = True
+    State.hits.clear(); State.done.clear(); State.done_at.clear(); State.cut_first = True
     ok('⟳ button is there', p.tap('#start .ab [data-a=upd]'))
     ok('the update sheet opens', p.wait("!!document.querySelector('#sheet.on [data-go]')", 20))
     shot('update-sheet')
@@ -341,7 +360,7 @@ def main():
     # 3. an update interrupted by closing the app continues where it stopped
     print('3. resume after closing the app', flush=True)
     p.close()
-    State.hits.clear(); State.done.clear(); State.cut_first = False; State.slow = 0.25
+    State.hits.clear(); State.done.clear(); State.done_at.clear(); State.cut_first = False; State.slow = 0.25
     p = launch(['--ez', 'noauto', 'true'], fresh=True)
     p.tap('#start .ab [data-a=upd]')
     p.wait("!!document.querySelector('#sheet.on [data-go]')", 20)
@@ -350,13 +369,13 @@ def main():
     while time.time() - t0 < 60 and len(State.done) < 2:
         time.sleep(0.3)
     time.sleep(2)
-    # a file counts as finished once the app had a moment to check and save it (the server ending is not enough)
-    first = {k: 1 for k, t in State.done_at.items() if t < time.time() - 1.5}
+    # what the phone itself has saved (the server ending is not enough: the last bytes may still be on their way)
+    first = saved_files()
     p.close()
     adb('shell', 'am', 'force-stop', PKG)
     State.slow = 0
     time.sleep(1)
-    State.hits.clear(); State.done.clear()
+    State.hits.clear(); State.done.clear(); State.done_at.clear()
     p = launch(['--ez', 'noauto', 'true'])
     p.tap('#start .ab [data-a=upd]')
     p.wait("!!document.querySelector('#sheet.on [data-go]')", 20)
@@ -380,7 +399,7 @@ def main():
     # 4. background update: nothing pressed, switched in on the start screen
     print('4. background update', flush=True)
     p.close()
-    State.hits.clear(); State.done.clear(); State.cut_first = True
+    State.hits.clear(); State.done.clear(); State.done_at.clear(); State.cut_first = True
     p = launch(fresh=True)
     p.close()
     p = Page()
@@ -495,10 +514,14 @@ if __name__ == '__main__':
         import traceback
         traceback.print_exc()
         try:
-            crash, _, rest = open(os.path.join(OUT, 'logcat.txt'), encoding='utf-8').read().partition('==== main ====')
+            crash, _, rest = open(os.path.join(OUT, 'logcat.txt'), encoding='utf-8').read().partition('==== events ====')
+            events, _, rest = rest.partition('==== main ====')
             print('--- crash log ---\n' + '\n'.join(crash.splitlines()[:60]))
-            seen = [l for l in rest.splitlines() if re.search(r'galgelet|chromium|render.?process|lowmemorykiller|am_kill|Process .* has died', l, re.I)]
-            print('--- last lines about the app ---\n' + '\n'.join(l[:220] for l in seen[-60:]), flush=True)
+            # who started, restarted or stopped the app (Android's own record)
+            seen = [l for l in events.splitlines() if re.search(r'configuration_changed|am_low_memory|(am|wm)_\w+.*(galgelet|webview|sandboxed)', l, re.I)]
+            print('--- events ---\n' + '\n'.join(l[:230] for l in seen[-90:]))
+            seen = [l for l in rest.splitlines() if re.search(r'galgelet|chromium|cr_|render.?process|lowmemorykiller|ANR in|Process .* has died|Config changes|Slow ', l, re.I) and 'AppsFilter' not in l]
+            print('--- last lines about the app ---\n' + '\n'.join(l[:230] for l in seen[-90:]), flush=True)
         except Exception as x:
             print('no phone log:', x)
         json.dump(REPORT, open(os.path.join(OUT, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

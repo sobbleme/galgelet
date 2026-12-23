@@ -349,11 +349,13 @@ window.__nativeResume = () => {
   whenCalm();
 };
 // quiet checks: on launch, when coming back online, and when the app returns after a few hours
-if (!(NI.debug && NI.noAuto)) setTimeout(() => checkUpdate(false), 2500);
-addEventListener('online', () => { say('חזרתם לאינטרנט ✓'); checkUpdate(false); });
+// (the phone test's debug build can switch them off, so that only its own taps start an update)
+const quietCheck = () => { if (!(NI.debug && NI.noAuto)) checkUpdate(false); };
+setTimeout(quietCheck, 2500);
+addEventListener('online', () => { say('חזרתם לאינטרנט ✓'); quietCheck(); });
 addEventListener('offline', () => say('אין אינטרנט, ממשיכים במצב לא מקוון. הכול שמור בטלפון.', 3600));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && Date.now() - ls.get('checked', 0) > (V3 ? 1 : 4) * 3600e3) checkUpdate(false);
+  if (document.visibilityState === 'visible' && Date.now() - ls.get('checked', 0) > (V3 ? 1 : 4) * 3600e3) quietCheck();
 });
 // recordings: kept on the phone the first time a clip plays; on Wi-Fi the rest are saved quietly in the background
 if (V3 && NATIVE.prefetchVoices) setTimeout(() => { try { if (!JSON.parse(NATIVE.info()).metered) NATIVE.prefetchVoices(false); } catch (e) {} }, 9000);
