@@ -1554,7 +1554,7 @@ const svg = (p, cls = '') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidde
 let tts = null, ttsOff = false, voice = null, webBroken = false, webFails = 0;
 const AUDIO_DIR = 'voice/', AUD = window.GALGELET_AUDIO || {};
 let narr = store.get('narration', 'auto');
-const audBad = new Set(), hashMemo = new Map();
+const audBad = new Set(), hashMemo = new Map(); // audBad: recordings that could not be loaded or played just now; tried again when the clip is opened again and when the internet is back
 // 32-bit FNV-1a over UTF-16 code units (same as record.py)
 const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
 const quizText = v => qs(v).flatMap(q => [q.q || '', q.why || '']).join('\n');
@@ -1641,6 +1641,13 @@ function audFail(t, id) {
   audBad.add(id); auMode = null; au.pause();
   if (t === tok && vid && vid.id === id) startFrom(si);
 }
+// back online: every recording may be tried again, and the clip on the screen goes back to its recorded voice from this scene
+addEventListener('online', () => {
+  const here = vid && audBad.has(vid.id);
+  audBad.clear(); drawSnd();
+  if (!here || !cur || view !== 'feed' || engine() !== 'audio' || ['quizzing', 'guessing', 'paused'].some(c => cur.classList.contains(c))) return;
+  stop(); startFrom(si);
+});
 function playClipAudio(t, i) {
   const A = audFor(vid), id = vid.id;
   audioUrl(id + '.mp3').then(u => {
@@ -1653,7 +1660,8 @@ function playClipAudio(t, i) {
       au.play().catch(err => {
         if (t !== tok) return;
         if (err && err.name === 'NotAllowedError') { cur.classList.add('paused'); musicStop(); toast('נגיעה במסך מפעילה את הקול'); }
-        else audFail(t, id);
+        else if (err && err.name === 'AbortError' && cur && cur.classList.contains('paused')) return; // paused before the sound began: nothing is wrong with the recording
+        else { blobs.delete(id + '.mp3'); audFail(t, id); }
       });
       auTick();
     });
@@ -1677,7 +1685,7 @@ au.addEventListener('ended', () => {
   if (auMode === 'clip' && auTok === tok && vid && cur) { auMode = null; quiz(); }
   else if (auMode === 'seg') { auMode = null; const f = segThen; segThen = null; f && f(); }
 });
-au.addEventListener('error', () => { if (auMode === 'clip' && vid) audFail(tok, vid.id); });
+au.addEventListener('error', () => { if (auMode === 'clip' && vid) { blobs.delete(vid.id + '.mp3'); audFail(tok, vid.id); } });
 // play a piece of a file (a quiz question, an explanation, "correct!")
 function playSeg(file, start, end, then) {
   const t = tok;
@@ -2013,6 +2021,7 @@ function play(card) {
   cur = card;
   if (card.classList.contains('end')) { vid = null; stop(); $('#stats').hidden = false; return; }
   vid = byId[card.dataset.id];
+  audBad.delete(vid.id);
   $('#stats').hidden = solemn(vid); // no points and streaks next to a clip about the Holocaust
   startFrom(0);
   dispatchEvent(new CustomEvent('galgelet:play', {detail: {id: vid.id, engine: engine(), recorded: !!audFor(vid), wantsVoice: !muted && narr !== 'captions'}}));
