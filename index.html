@@ -229,7 +229,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #start .ph em{position:absolute;inset-inline:10px;bottom:14px;height:4px;border-radius:2px;background:#ffffff55}
 #start .ph em::after{content:'';position:absolute;inset-block:0;inset-inline-start:0;width:60%;background:#fff;border-radius:2px}
 #start small{position:relative;opacity:.8;font-size:13px}
-@media (max-height:660px){#start .ph{width:38%;top:3%}#start p{font-size:16px}}
+@media (max-height:660px){#start p{font-size:16px}}
+@media (max-height:739px){#start .ph{display:none}} /* a low screen: the drawing would sit under the name */
 
 /* wide windows (tablet, computer): the start and topics screens use the whole width; the clips stay in a phone-shaped column */
 @media (min-width:700px){
