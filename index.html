@@ -448,6 +448,8 @@ svg.measure *{animation:none!important}
     <div class="grades" id="sGrades" role="group" aria-label="כיתה"></div>
     <small>גוללים למעלה לסרטון הבא · נגיעה עוצרת · נגיעה כפולה = אהבתי</small>
   </section>
+  <script>/* a grade is saved: straight to the topics (here, before the clips load, so the first screen does not flash) */
+  try { if (JSON.parse(localStorage.getItem('galgelet:grade')) > 0 && !/[?&]clip=/.test(location.search)) { document.getElementById('start').hidden = true; document.getElementById('browse').hidden = false; } } catch (e) {}</script>
   <div id="toast" role="status"></div>
 </div>
 
@@ -1780,6 +1782,8 @@ function mix(list, day = dayKey()) {
   });
   return out;
 }
+// the topics screen, or the grade question for somebody who has not chosen one yet (they came through a link to a clip)
+function home() { if (GRADES[grade]) { drawBrowse(); show('browse'); } else show('start'); }
 let session = []; // clips watched to the end since this feed opened (for the summary)
 function openFeed(sub, topic) {
   const vids = VIDEOS.filter(v => v.g.includes(grade));
@@ -2248,7 +2252,7 @@ feed.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b) {
     if (b.classList.contains('again')) { render(); play(feed.querySelector('.card')); return; }
-    if (b.classList.contains('topics')) { drawBrowse(); show('browse'); return; }
+    if (b.classList.contains('topics')) { home(); return; }
     if (b.classList.contains('like')) setLike(card, !liked.has(card.dataset.id));
     else if (b.classList.contains('sv')) {
       const id = card.dataset.id, on = !saved.has(id);
@@ -2280,7 +2284,7 @@ $('#sGrades').addEventListener('click', pickGrade);
 $('#bGrades').addEventListener('click', pickGrade);
 $('#mixBtn').addEventListener('click', () => openFeed());
 $('#subs').addEventListener('click', e => { const b = e.target.closest('button[data-topic]'); if (b) openFeed(b.dataset.sub, b.dataset.topic); });
-$('#back').addEventListener('click', () => { drawBrowse(); show('browse'); });
+$('#back').addEventListener('click', home);
 sndBtn.addEventListener('click', () => {
   if (!tts && !voice && !hasAnyAudio()) { toast('אין כאן קול. הכתוביות מוצגות תמיד.'); return; }
   if (narr === 'captions') { narr = 'auto'; store.set('narration', narr); }
@@ -2351,7 +2355,7 @@ window.Galgelet = {
   engine: () => engine(), // which voice is speaking now: audio | tts | web | timer
   audioState: () => ({src: auSrc ? 1 : 0, paused: au.paused, t: +au.currentTime.toFixed(2), mode: auMode, scene: si}),
   play: playList,
-  browse() { drawBrowse(); show('browse'); },
+  browse: home, mix, dayKey,
   unsave(id) { saved.delete(id); delete savedAt[id]; store.set('saved', [...saved]); store.set('savedAt', savedAt); }
 };
 /* post-update check: open index.html?selftest=1 — every clip is drawn, every name it uses exists, the recordings match
@@ -2432,7 +2436,7 @@ async function selfTest() {
   // the screens: start → grade → topics → a clip → its quiz → back
   try {
     muted = true; // a silent test (not saved)
-    if ($('#start').hidden) err('the start screen is not showing');
+    if (GRADES[grade] ? $('#browse').hidden || !$('#start').hidden : $('#start').hidden) err('the first screen is wrong: the grade question without a saved grade, the topics with one');
     const gb = $('#sGrades button[data-g="10"]') || $('#sGrades button');
     if (!gb) throw new Error('no grade buttons');
     gb.click(); await sleep(50);
@@ -2471,6 +2475,15 @@ if (/[?&]selftest=1/.test(location.search)) setTimeout(async () => {
 /* ---------- boot ---------- */
 $('#sGrades').innerHTML = gradeBtns(true); $('#nSub').textContent = new Set(VIDEOS.map(v => v.sub)).size;
 drawXp(); drawSnd();
+if (GRADES[grade]) home(); // the grade is changed at the top of the topics screen
+// a shared link, ?clip=id: open that clip inside its topic (once the learning tools and the app layer are loaded too)
+{
+  const v = byId[new URLSearchParams(location.search).get('clip')];
+  if (v) addEventListener('DOMContentLoaded', () => {
+    try { const u = new URL(location.href); u.searchParams.delete('clip'); history.replaceState(null, '', u); } catch (e) {}
+    const L = VIDEOS.filter(x => x.sub === v.sub && x.topic === v.topic); playList(L.map(x => x.id), `${SUB[v.sub].n} · ${v.topic}`, L.indexOf(v));
+  });
+}
 }
 </script>
 <script src="learn.js"></script>

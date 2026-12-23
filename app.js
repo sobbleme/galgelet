@@ -147,9 +147,9 @@ function bar(where) {
 const bars = [bar('start'), bar('browse')];
 function drawBars() {
   bars.forEach(el => {
-    const inst = el.dataset.where === 'start' && !standalone();
+    const start = el.dataset.where === 'start'; // (the topics screen has less room: only the picture)
     el.innerHTML =
-      (inst ? `<button data-a="inst">${ico(IC.get)}התקנה</button>` : '') +
+      (standalone() ? '' : start ? `<button data-a="inst">${ico(IC.get)}התקנה</button>` : `<button class="i" data-a="inst" aria-label="התקנה">${ico(IC.get)}</button>`) +
       `<button class="i${updReady ? ' dot' : ''}${checking ? ' busy' : ''}" data-a="upd" aria-label="${updReady ? 'יש עדכון חדש' : 'בדיקת עדכונים'}">${ico(IC.upd)}</button>` +
       `<button class="i${voiceFailed ? ' dot' : ''}" data-a="set" aria-label="${voiceFailed ? 'הגדרות: הקול לא עובד' : 'הגדרות'}">${ico(IC.gear)}</button>`;
   });
@@ -395,7 +395,7 @@ function badges() {
   const m = $('#mixBtn b'), n = CLIPS.filter(v => fs.has(v.id) && (v.g || []).includes(g)).length;
   if (m && n && !m.querySelector('.newb')) m.insertAdjacentHTML('beforeend', `<i class="newb">${n} חדשים</i>`);
 }
-new MutationObserver(badges).observe($('#subs'), {childList: true});
+new MutationObserver(badges).observe($('#subs'), {childList: true}); badges();
 
 /* ---------- install ---------- */
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
@@ -544,6 +544,7 @@ function sync() {
 }
 new MutationObserver(sync).observe($('#start'), {attributes: true, attributeFilter: ['hidden']});
 new MutationObserver(sync).observe($('#browse'), {attributes: true, attributeFilter: ['hidden']});
+if ($('#start').hidden) sync(); // a saved grade opened the topics screen before this file was loaded
 addEventListener('popstate', () => {
   if (ignorePop) { ignorePop--; return; }
   if (sheetOpen) { closeSheet(true); return; }

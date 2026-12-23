@@ -700,7 +700,7 @@ function drawResults(q) {
   box.innerHTML = q.trim().length < 2 ? '' : r.length ? r.map((v, i) => `<button data-i="${i}" style="--c:${SUB[v.sub].c}"><i></i><span class="x"><b>${esc(v.title)}</b><small>${esc(SUB[v.sub].n)} · ${esc(v.topic)} · ${v.g.map(g => GRADES[g]).join('/')}</small></span></button>`).join('') : '<p class="empty" style="margin:0">לא מצאנו. נסו מילה אחרת.</p>';
 }
 addEventListener('galgelet:browse', () => { drawTools(); });
-drawFire();
+drawFire(); if (G.view === 'browse') drawTools(); // (a saved grade opens the topics before this file is loaded)
 // after an update the Android app may ask to open the clip from the widget
 setTimeout(() => { const id = nat('pendingClip'); if (typeof id === 'string' && id) window.__openClip(id); pushNative(); const r = store.get('reminder', null); if (r && r.on) nat('setReminder', true, r.h, r.m); }, 600);
 

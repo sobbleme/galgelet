@@ -485,12 +485,13 @@ def main():
     State.apk_bump = 99; State.cut_first = False
     p = launch(['--ez', 'noauto', 'true'])
     for _ in range(4):
-        if p.js("!document.querySelector('#start').hidden"):
+        if p.js("!document.querySelector('#start').hidden || !document.querySelector('#browse').hidden"):
             break
-        adb('shell', 'input', 'keyevent', '4')  # back, towards the start screen
+        adb('shell', 'input', 'keyevent', '4')  # back, out of the clip
         time.sleep(0.8)
     shot('apk-start')
-    p.tap('#start .ab [data-a=upd]')
+    ok('a saved grade opens the topics screen', p.js("!document.querySelector('#browse').hidden && document.querySelector('#start').hidden"))
+    p.tap('#browse .ab [data-a=upd]')
     ok('the sheet offers the new app version', p.wait("!!document.querySelector('#sheet.on [data-apk]')", 20))
     shot('apk-offer')
     p.tap('#sheet [data-apk]')
