@@ -491,5 +491,15 @@ if __name__ == '__main__':
         except Exception:
             pass
         save_log()
+        # say in the job's own log where it stopped and what the phone reported
+        import traceback
+        traceback.print_exc()
+        try:
+            crash, _, rest = open(os.path.join(OUT, 'logcat.txt'), encoding='utf-8').read().partition('==== main ====')
+            print('--- crash log ---\n' + '\n'.join(crash.splitlines()[:60]))
+            seen = [l for l in rest.splitlines() if re.search(r'galgelet|chromium|render.?process|lowmemorykiller|am_kill|Process .* has died', l, re.I)]
+            print('--- last lines about the app ---\n' + '\n'.join(l[:220] for l in seen[-60:]), flush=True)
+        except Exception as x:
+            print('no phone log:', x)
         json.dump(REPORT, open(os.path.join(OUT, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         sys.exit(1)
