@@ -80,6 +80,9 @@ css.textContent = `
 .lp .opt.right{background:#1f9d55;border-color:#1f9d55}.lp .opt.wrong{background:#c0392b;border-color:#c0392b}
 .lp .why{background:#ffffff14;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:15px;line-height:1.45}
 .lp .why:empty{display:none}
+.lp .pr{border-radius:16px;background:#ffffff12;padding:8px 12px 12px;margin-top:10px}.lp .pr small{display:block;font-size:13px;opacity:.75;margin-top:4px}
+.lp .pr .no{display:block;margin:6px auto -4px;border:0;background:none;color:#fff;opacity:.8;font-size:14px;font-weight:700;text-decoration:underline;min-height:44px;padding:0 16px}
+.lp .pr .opt:disabled{opacity:1}.lp .pr .opt.right::before{content:'✓ '}.lp .pr .opt.wrong::before{content:'✗ '}
 .rv{border-radius:18px;background:repeating-conic-gradient(from 4deg at 50% 36%,#ffffff12 0 8deg,#0000 8deg 16deg),var(--c);padding:12px;margin:8px 0;overflow:hidden}
 .rv .vis svg{max-height:22vh}.rv .vis.stg{width:100%;margin:0}.rv .big{font-size:22px!important}.rv .txt{gap:4px}
 .rv .sayt{font-size:14px;line-height:1.45;background:#0006;border-radius:10px;padding:8px 10px;margin-top:8px}
@@ -238,6 +241,21 @@ function checkSummary(ids, text) {
   return {ideas, warn, ok, total: ideas.length, score: ideas.length ? Math.round(ok / ideas.length * 100) : 0, words: words(text).length};
 }
 
+/* self-check (data/selfcheck.js): pairs of sentences, one true and one reversed, about topics that were found in the summary.
+   One from every clip first, five at most. */
+const PAIRS = () => window.GALGELET_SELFCHECK || {};
+function pairsFor(R) {
+  const by = new Map();
+  R.ideas.filter(i => i.ok).sort((a, b) => b.got - a.got).forEach(i => (PAIRS()[i.v.id] || []).forEach((p, n) => {
+    if (!p[0].includes(i.si)) return;
+    if (!by.has(i.v.id)) by.set(i.v.id, new Map());
+    by.get(i.v.id).set(n, p);
+  }));
+  const L = [...by].map(([id, m]) => [...m].map(([n, p]) => ({id, n, p}))), out = [];
+  for (let k = 0; out.length < 5 && L.some(x => x[k]); k++) L.forEach(x => { if (x[k] && out.length < 5) out.push(x[k]); });
+  return out;
+}
+
 /* ---------- day log, goal, streak ---------- */
 const goal = () => +store.get('goal', 3) || 3;
 function logDay(id) {
@@ -346,6 +364,7 @@ function summary(ids, label, text = '') {
   lpB.onclick = e => {
     if (e.target.id === 'sumGo') showCheck(ids, label, ta.value);
     else if (e.target.id === 'sumAI') deepCheck(ids, ta.value, e.target);
+    else if (e.target.closest('.pr .opt,.pr .no')) pairPick(e.target.closest('.pr .opt,.pr .no'));
     else { const b = e.target.closest('[data-watch]'); if (b) { const [id, sc] = b.dataset.watch.split('|'); playFromPanel([id], 'חזרה לקטע', 0, +sc); } }
   };
 }
@@ -359,14 +378,24 @@ function showCheck(ids, label, text) {
   sums.push({d: ymd(), label, ids, text, score: R.score}); store.set('sums', sums.slice(-30));
   const miss = R.ideas.filter(i => !i.ok), good = R.ideas.filter(i => i.ok);
   const tip = R.score >= 85 ? 'הזכרתם כמעט הכול. עכשיו עברו על הרשימה וודאו שגם הפרטים שכתבתם מתאימים לסרטון.' : R.score >= 50 ? 'יש כאן בסיס טוב. אפשר להוסיף את הנושאים שלא מצאנו ולנסות שוב.' : 'הרבה נושאים עוד לא הוזכרו. צפו שוב בקטעים המסומנים, ואז כתבו שוב. זה עובד!';
-  const many = ids.length > 1, name = i => (many ? `${bdi(i.v.title)} · ` : '') + bdi(i.label);
+  const pairs = pairsFor(R), many = ids.length > 1, name = i => (many ? `${bdi(i.v.title)} · ` : '') + bdi(i.label);
   out.innerHTML = `<h3>נושאים שמצאנו בסיכום</h3><div class="big ltr">${R.ok}/${R.total}</div><p>${esc(tip)}</p>
-    <div class="res"><div class="nb"><b>שימו לב: זו לא בדיקה של עובדות.</b> גלגלת מזהה רק אם נושא הוזכר, גם אם כתבתם עליו בדיוק ההפך ממה שנאמר בסרטון.</div></div>
+    <div class="res"><div class="nb"><b>שימו לב: זו לא בדיקה של עובדות.</b> גלגלת מזהה רק אם נושא הוזכר, גם אם כתבתם עליו בדיוק ההפך ממה שנאמר בסרטון.${pairs.length ? ' בשביל זה יש כאן בדיקה עצמית.' : ''}</div></div>
+    ${pairs.length ? `<h3>בדיקה עצמית: מה כתבתם?</h3><p class="note">בכל זוג, משפט אחד נכון ואחד הפוך. סמנו את המשפט שמתאים למה שכתבתם. בלי נקודות.</p>${pairs.map(x => `<div class="pr" data-p="${esc(x.id)}|${x.n}" role="group" aria-label="איזה משפט מתאים לסיכום שלכם?">${many ? `<small>${bdi(byId[x.id].title)}</small>` : ''}${(Math.random() < .5 ? [1, 2] : [2, 1]).map(k => `<button class="opt" data-k="${k}">${bdi(x.p[k])}</button>`).join('')}<button class="no">לא כתבתי על זה</button><div class="why" aria-live="polite"></div></div>`).join('')}` : ''}
     ${R.warn.length ? `<h3>שנים שלא מופיעות בסרטון</h3><div class="res">${R.warn.map(w => `<div class="bad">כתבתם <b class="ltr">${w.wrote}</b>. השנה הזאת לא מופיעה בסרטון. בקטע ״${bdi(w.where)}״ מופיעה השנה <b class="ltr">${w.right}</b>.</div>`).join('')}</div>` : ''}
     ${good.length ? `<h3>✓ נושאים שהזכרתם</h3><p class="note">השוו בעצמכם: ככה זה נאמר בסרטון. כתבתם אותו דבר?</p><div class="res">${good.map(i => `<div class="ok"><b>${name(i)}</b><br>${bdi(i.said)}</div>`).join('')}</div>` : ''}
     ${miss.length ? `<h3>נושאים שלא מצאנו</h3><div class="res">${miss.map(i => `<div class="miss"><b>${name(i)}</b><button class="btn alt" style="min-height:40px;font-size:14px;margin-top:6px" data-watch="${esc(i.v.id)}|${i.si}">▶ לצפות שוב בקטע</button></div>`).join('')}</div>` : ''}
     <p class="note">הזיהוי הוא לפי מילים, בלי אינטרנט, והוא לא מושלם: אם כתבתם על נושא במילים אחרות לגמרי, ייתכן שלא זיהינו אותו.</p>`;
   out.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function pairPick(b) {
+  const el = b.closest('.pr'), [id, n] = el.dataset.p.split('|'), p = (PAIRS()[id] || [])[+n]; if (!p || el.dataset.done) return;
+  el.dataset.done = 1;
+  const k = +b.dataset.k || 0; // 1: the true sentence, 2: the reversed one, 0: did not write about it
+  el.querySelectorAll('.opt').forEach(o => { o.classList.toggle('right', o.dataset.k === '1'); o.classList.toggle('wrong', o === b && k === 2); o.disabled = true; });
+  el.querySelector('.no').remove();
+  el.querySelector('.why').innerHTML = (k === 1 ? '<b>מתאים לסרטון.</b> ' : k === 2 ? '<b>בסרטון נאמר ההפך.</b> ' : '<b>אפשר להוסיף את זה.</b> ') + bdi(p[3])
+    + (k === 2 ? ' כדאי לתקן את הסיכום.' : '') + (k === 1 ? '' : `<button class="btn alt" style="min-height:44px;font-size:14px" data-watch="${esc(id)}|${p[0][0]}">▶ לצפות שוב בקטע</button>`);
 }
 async function deepCheck(ids, text, btn) {
   if (!sample || text.trim().length < 20) return;
@@ -664,7 +693,7 @@ setTimeout(() => { const id = nat('pendingClip'); if (typeof id === 'string' && 
 
 /* ---------- self-test (part of index.html?selftest=1) ---------- */
 window.GalgeletLearn = {
-  checkSummary, search, streak, FORMULAS, PRACTICE,
+  checkSummary, pairsFor, search, streak, FORMULAS, PRACTICE,
   async selfTest() {
     const errors = [], warnings = [], info = {};
     const v = VIDEOS.find(x => qs(x).length === 3 && x.s.some(s => yearsIn(s.say).length)) || VIDEOS[0];
@@ -690,6 +719,14 @@ window.GalgeletLearn = {
     if (FORMULAS.length < 40) errors.push('formula cards missing');
     info.practice = PRACTICE.length;
     if (!PRACTICE.length) warnings.push('no practice questions loaded (data/practice.js)');
+    // self-check pairs: well formed, about a real scene, and each one can be reached by a summary of its clip
+    let np = 0; Object.entries(PAIRS()).forEach(([id, L]) => {
+      const x = byId[id]; if (!x) return errors.push(`selfcheck: no clip ${id}`);
+      const sis = new Set(ideasOf(x).map(i => i.si)); np += L.length;
+      L.forEach((p, n) => { if (p.length !== 4 || !p[0].length || p[0].some(k => !x.s[k]) || p.slice(1).some(t => typeof t !== 'string' || !t) || p[1] === p[2]) errors.push(`selfcheck ${id} #${n + 1}: bad pair`); else if (!p[0].some(k => sis.has(k))) errors.push(`selfcheck ${id} #${n + 1}: no topic at scenes ${p[0]} (topics: ${[...sis]})`); });
+      if (!pairsFor(checkSummary([id], told(x))).length) errors.push(`selfcheck ${id}: a full summary shows no pair`);
+    });
+    info.pairs = np;
     PRACTICE.forEach((p, i) => { if (!p.id || !SUB[p.sub] || !p.q || !Array.isArray(p.steps) || !p.steps.length || !p.a) errors.push(`practice #${i + 1} (${p.id || '?'}) is incomplete`); });
     const k = v.id + '#0', before = store.get('mist', {});
     dispatchEvent(new CustomEvent('galgelet:answer', {detail: {id: v.id, n: 0, ok: false}}));

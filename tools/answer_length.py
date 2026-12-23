@@ -9,7 +9,7 @@ STR = r"'((?:[^'\\]|\\.)*)'"
 
 def questions(root):
     for f in sorted(glob.glob(os.path.join(root, 'data', '*.js'))):
-        if os.path.basename(f) in ('audio.js', 'practice.js'): continue
+        if os.path.basename(f) in ('audio.js', 'practice.js', 'selfcheck.js'): continue
         s = open(f, encoding='utf-8').read()
         ids = [(m.start(), m.group(1), m.group(2)) for m in re.finditer(r"\{\s*id:'([\w-]+)',\s*sub:'(\w+)'", s)]
         for m in re.finditer(r"\{q:" + STR + r",\s*a:\[((?:" + STR + r",?\s*)+)\],\s*c:(\d+),\s*why:" + STR, s):
