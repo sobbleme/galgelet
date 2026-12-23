@@ -393,9 +393,10 @@ def main():
         except Exception:
             pass
         time.sleep(1)
-    again = [k for k in first if k != 'version.json' and State.hits.get(k)]
+    # app.js has no fingerprint of its own (it carries the version's details), so the app always takes it again
+    again = [k for k in first if k not in ('version.json', 'app.js') and State.hits.get(k)]
     ok('the update finished after the app was closed mid-download', done)
-    ok('files finished before closing were not downloaded again', 0 < len([k for k in first if not k.startswith('voice/')]) < 4 and not again,
+    ok('files finished before closing were not downloaded again', 0 < len([k for k in first if k != 'app.js' and not k.startswith('voice/')]) < 3 and not again,
        f'finished before: {sorted(first)}, again: {again}')
 
     # 4. background update: nothing pressed, switched in on the start screen
