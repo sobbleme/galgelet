@@ -210,10 +210,15 @@ def launch(extra=(), fresh=False):
     adb('shell', 'am', 'force-stop', PKG)
     adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity', '--es', 'remote', f'http://127.0.0.1:{PORT}/',
         '--es', 'apk', f'http://127.0.0.1:{PORT}/test.apk', *extra)
-    p = Page()
-    if not p.connect():
-        raise RuntimeError('could not reach the WebView (debug socket)')
-    p.wait("document.readyState === 'complete' && !!window.Galgelet", 40)
+    # right after a restart the first debug socket can still belong to the closing app: connect again if it drops
+    for n in range(3):
+        p = Page()
+        if not p.connect():
+            raise RuntimeError('could not reach the WebView (debug socket)')
+        if p.wait("document.readyState === 'complete' && !!window.Galgelet && !!window.GalgeletNative", 40 if n == 2 else 15):
+            break
+        p.close()
+        time.sleep(2)
     return p
 
 
