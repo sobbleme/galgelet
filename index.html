@@ -158,8 +158,8 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .meta b{font-weight:800;font-size:14px}
 .meta h2{margin:2px 0 0;font-size:18px;line-height:1.25;font-weight:800}
 
-.rail{position:absolute;inset-inline-end:8px;bottom:110px;z-index:4;display:grid;gap:14px;justify-items:center}
-.rail button{border:0;background:#0000007a;width:50px;height:50px;border-radius:50%;display:grid;place-items:center}
+.rail{position:absolute;inset-inline-end:8px;bottom:70px;z-index:4;display:grid;gap:6px;justify-items:center}
+.rail button{border:0;background:#0000007a;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
 .rail svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2}
 .rail .on svg{fill:#fff}
 .rail .like.on svg{fill:#ff3b5c;stroke:#ff3b5c}
@@ -379,6 +379,17 @@ svg.measure *{animation:none!important}
 .gopt.mine{border-color:#ffd60a}.gopt.right{background:#3ddc5a}.gopt:disabled:not(.right):not(.mine){opacity:.55}
 .gfb{margin:0;text-align:center;font-weight:800;font-size:16px;min-height:1.4em}
 .gskip{align-self:center;background:#ffffff26;color:#fff;border:0;border-radius:99px;font-weight:800;font-size:16px;padding:10px 20px;min-height:46px}
+.card.playing .rail{visibility:hidden} /* an interactive scene: nothing on top of the sliders */
+/* a low screen (a small phone, or a phone browser with its bars open): the side buttons become a row at the bottom, beside the
+   title, because beside the picture they covered the boards and the text cards */
+@media (max-height:880px){
+.rail{grid-auto-flow:column;gap:4px;bottom:max(14px,env(safe-area-inset-bottom))}
+.rail button{width:44px;height:44px}.rail svg{width:23px;height:23px}
+.meta{padding-block:34px max(14px,env(safe-area-inset-bottom));padding-inline-end:204px}
+.meta b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta h2{font-size:15px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+@media (max-height:700px){.play svg{max-height:24vh}.rows9{gap:6px}.rows9 li{padding:5px 12px;font-size:16px}.rows9 b{width:32px;height:32px}}
+}
 .card.guessing .rail,.card.guessing .meta,.card.guessing .hud,.card.guessing .pvtop,.card.guessing .bbw{visibility:hidden}
 /* solemn clips (the Holocaust): dim colours, a dark plain background, slow fades, no spins, pops or neon */
 @keyframes soft{from{opacity:0}}
@@ -2057,6 +2068,7 @@ function capRun(cap, text, ms, times) {
   };
   tick(); capT = setInterval(tick, 50);
 }
+const markScene = (card, sc) => { card.classList.toggle('txs', !sc.c); card.classList.toggle('playing', sc.t === 'play'); };
 function drawScene() {
   const sc = vid.s[si], st = cur.querySelector('.stage'), cap = cur.querySelector('.cap');
   const sol = solemn(vid);
@@ -2067,7 +2079,7 @@ function drawScene() {
   { const pv = st.querySelector('.pv'); if (pv) pv._a = LAST9; }
   if (RM.matches) st.querySelectorAll('svg').forEach(e => { try { e.setCurrentTime(4); e.pauseAnimations(); } catch (x) {} });
   layout9(st, cap);
-  cur.classList.toggle('txs', !sc.c);
+  markScene(cur, sc);
   const n = vid.s.length, hs = cur.querySelector('.hs'), hp = cur.querySelector('.hp');
   if (hs) { hs.textContent = `${si + 1}/${n}`; hp.textContent = Math.round(si / Math.max(1, n - 1) * 100) + '%'; [hs, hp].forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }); }
   if (sc.t === 'play') initPlay(st, () => { if (cur && !cur.classList.contains('paused') && !cur.classList.contains('quizzing')) { togglePause(); toast('עצרנו כדי שתשחקו. נגיעה במסך ממשיכה ▶'); } });
