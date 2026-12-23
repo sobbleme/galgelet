@@ -707,8 +707,9 @@ const heFirst = s => { const m = String(s).match(/[A-Za-z\u0370-\u03FF\u0590-\u0
 const rtl = s => heFirst(s) ? ' direction="rtl"' : '';
 // in Hebrew-first text, keep each math/Latin run in its own left-to-right island
 // a colon ends an island: in "ב־2: (2, 0, −4)" the 2 is read first · arrows stay outside the islands and point the way the line is read (⇐ in Hebrew lines, ⇒ in math lines)
+// an operator that joins Hebrew and a formula stays outside the island ("מחזור = 2π/B"), so that it is read in its place
 const ARR = /([\u21D0\u21D2\u2190\u2192])/, toR = {'\u2192': '\u2190', '\u21D2': '\u21D0'}, toL = {'\u2190': '\u2192', '\u21D0': '\u21D2'};
-const runs = (s, wrap, wrapR) => { s = String(s); return heFirst(s) ? s.replace(/[^\u0590-\u05FF]+/g, m => m.replace(/(\S):(?=\s)/g, '$1\u0001:').split(/([\u21D0\u21D2\u2190\u2192])|\u0001/).filter(p => p).map(p => { if (ARR.test(p)) return toR[p] || p; const r = p.match(/^([\s,:!?.\u00b7]*)([\s\S]*?)([\s,:!?.\u00b7]*)$/); return /[A-Za-z0-9\u0370-\u03FF]/.test(r[2]) ? r[1] + wrap(r[2]) + r[3] : p; }).join('')) : s.replace(/[\u21D0\u2190]/g, c => toL[c]).replace(/[\u0590-\u05FF]+(?:[\s\u05BE]+[\u0590-\u05FF]+)*/g, wrapR); };
+const runs = (s, wrap, wrapR) => { s = String(s); return heFirst(s) ? s.replace(/[^\u0590-\u05FF]+/g, (m, at, all) => m.replace(/(\S):(?=\s)/g, '$1\u0001:').replace(/([+\u00b7]) \.\.\./g, '$1 \u2026').split(/([\u21D0\u21D2\u2190\u2192])|\u0001/).filter(p => p).map((p, k, P) => { if (ARR.test(p)) return toR[p] || p; const r = p.match(/^([\s,:!?.\u00b7]*)([\s\S]*?)([\s,:!?.\u00b7]*)$/), o = at && !k && r[2].match(/^[=+\u2212\u00d7\u00f7<>\u2248\u2260\u2264\u2265]\s+/), e = at + m.length < all.length && k === P.length - 1 && r[2].match(/\s+[=+\u2212\u00d7\u00f7<>\u2248\u2260\u2264\u2265]$/); if (o) { r[1] += o[0]; r[2] = r[2].slice(o[0].length); } if (e && r[2].length > e[0].length) { r[2] = r[2].slice(0, -e[0].length); r[3] = e[0] + r[3]; } return /[A-Za-z0-9\u0370-\u03FF]/.test(r[2]) ? r[1] + wrap(r[2]) + r[3] : p; }).join('')) : s.replace(/[\u21D0\u2190]/g, c => toL[c]).replace(/[\u0590-\u05FF]+(?:[\s\u05BE]+[\u0590-\u05FF]+)*/g, wrapR); };
 const iso = s => runs(s, x => '\u2066' + x + '\u2069', x => '\u2067' + x + '\u2069');
 const bdi = s => { const t = esc(iso(s)).replace(/\u2066/g, '<bdi dir="ltr">').replace(/\u2067/g, '<bdi dir="rtl">').replace(/\u2069/g, '</bdi>'); return heFirst(s) ? t : `<bdi dir="ltr">${t}</bdi>`; };
 const rot = (v, d, begin = '0s') => !v ? '' : String(v).includes(';') ? `<animateTransform attributeName="transform" type="rotate" values="${v}" dur="${d}s" begin="${begin}" repeatCount="indefinite"/>` : '';
@@ -1398,7 +1399,7 @@ function scene9(sc, v) {
    lit: {step: row} = this step lights up a row that is already written. note: a small line under the board (the data).
    nb: 1 = a page of a notebook instead of the board. */
 // a question: a short formula, and a point (1, 0, 2) in a long one, are never broken between two lines
-const hq9 = s => bdi(s).replace(/(<bdi dir="ltr">)([^<]*)(?=<\/bdi>)/g, (m, t, x) => t + (x.length <= 27 ? x.replace(/ /g, '\u00a0') : x.replace(/(?:= )?\([^()]{1,16}\)/g, y => y.replace(/ /g, '\u00a0')).replace(/ =\u00a0/g, '\u00a0=\u00a0'))).replace(/\u05BE(?=<bdi)/g, '\u05BE\u2060');
+const hq9 = s => bdi(s).replace(/(<bdi dir="ltr">)([^<]*)(?=<\/bdi>)/g, (m, t, x) => t + x.split(/(, (?![^(]*\)))/).map(y => y.length <= 27 && y[0] !== ',' ? y.replace(/ /g, '\u00a0') : y.replace(/(?:= )?\([^()]{1,16}\)/g, z => z.replace(/ /g, '\u00a0')).replace(/ =\u00a0/g, '\u00a0=\u00a0')).join('').replace(/\|(?=\u00a0)/g, '|\u2060')).replace(/\u05BE(?=<bdi)/g, '\u05BE\u2060');
 const vc9 = h => h.replace(/\{([^{}]+)\}/g, '<span class="vc">$1</span>');
 function board9(sc) {
   let next = 0; const keep = sc.keep || 0;
