@@ -21,6 +21,8 @@ const APK_IN_APP = !!NATIVE && typeof NATIVE.installApk === 'function';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const standalone = () => !!NATIVE || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const samsung = /SamsungBrowser/i.test(navigator.userAgent);
+const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1); // (an iPad says it is a Mac)
+const NARR = INFO.rec ? `קריין מוקלט בעברית ב־${INFO.rec} מתוך ${INFO.clips} סרטונים` : 'קריין מוקלט בעברית ברוב הסרטונים';
 const CLIPS = (window.GALGELET || []).flat().filter(v => v && v.id);
 // versions like 2026.12.21-3, compared number by number
 const newerV = (a, b) => { const x = String(a).split(/\D+/).map(Number), y = String(b).split(/\D+/).map(Number); for (let i = 0; i < Math.max(x.length, y.length); i++) { const p = x[i] || 0, q = y[i] || 0; if (p !== q) return p > q; } return false; };
@@ -69,13 +71,15 @@ st.textContent = `
 #sheet .stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 #sheet .stat span{background:#ffffff1a;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700}
 #sheet .note{font-size:13px;opacity:.65}
+#sheet .ic svg{width:20px;height:20px;vertical-align:-4px}
 `;
 document.head.appendChild(st);
 
 const IC = {
   upd: '<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4.5h4.5"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5"/>',
-  get: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'
+  get: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+  share: '<path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M6 11H4.5v9.5h15V11H18"/>'
 };
 const ico = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 
@@ -411,6 +415,13 @@ async function install() {
     <li>לוחצים על ⋮ בפינה העליונה.</li>
     <li>בוחרים ״הוספה למסך הבית״ ואז ״התקנה״ (או ״התקנת האפליקציה״).</li></ol>
     <p class="note">ב־Chrome גלגלת מותקנת כאפליקציה מלאה: יש לה אייקון במסך הבית ובמגירת האפליקציות.</p>`;
+  // the button names are the ones in Apple's Hebrew iPhone guide
+  const saf = `<h3>באייפון, ב־Safari</h3><ol>
+    <li>לוחצים על כפתור השיתוף <span class="ic">${ico(IC.share)}</span>. אם לא רואים אותו: לוחצים על ⋯ ואז על ״שיתוף״.</li>
+    <li>גוללים למטה ברשימה ולוחצים על ״הוספה למסך הבית״.</li>
+    <li>לוחצים על ״הוסף״.</li></ol>
+    <p class="note">״הוספה למסך הבית״ לא מופיעה? בתחתית הרשימה לוחצים על ״עריכת פעולות״ ומוסיפים אותה. פתחתם את גלגלת מתוך אפליקציה אחרת? פותחים קודם את האתר ב־Safari.</p>
+    <p class="note">הגרסה שבמסך הבית שומרת התקדמות בנפרד מ־Safari. כבר צברתם נקודות? מעבירים אותן עם ״יעד יומי״ ואז ״גיבוי והעברה״.</p>`;
   const apk = /Android/i.test(navigator.userAgent) ? `<h3>הכי מומלץ: האפליקציה לאנדרואיד</h3>
     <p>אפליקציה אמיתית עם קריינות בקול של הטלפון, שעובדת גם בלי אינטרנט ומתעדכנת בכפתור ⟳.</p>
     <button class="sbtn" data-apk>📥 להורדת גלגלת לאנדרואיד</button>
@@ -418,7 +429,7 @@ async function install() {
     <h3>או: להוסיף את האתר למסך הבית</h3>` : '';
   openSheet(`<h2>מתקינים את גלגלת 📲</h2>
     <p>ככה היא תופיע במסך הבית כמו כל אפליקציה, תיפתח במסך מלא, תעבוד גם בלי אינטרנט ותתעדכן בלחיצה אחת.</p>
-    ${apk}${samsung ? sam + chr : chr + sam}`, 'התקנה');
+    ${ios ? saf : apk + (samsung ? sam + chr : chr + sam)}`, 'התקנה');
 }
 
 /* ---------- narrator voice (the phone's Hebrew text-to-speech) ---------- */
