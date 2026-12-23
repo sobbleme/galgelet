@@ -261,6 +261,22 @@ def ui_tap_text(words, timeout=40):
     return None
 
 
+def explain(p):
+    """what was on the screen when a system screen did not appear: said in the job's own log, no download needed"""
+    try:
+        print('   the app says:', p.js("(document.querySelector('#sheet.on .pan') || {}).innerText || 'no sheet open'").replace('\n', ' | ')[:500])
+    except Exception as e:
+        print('   the page does not answer:', repr(e)[:160])
+    x = adb('shell', 'dumpsys', 'activity', 'activities', check=False)
+    print('   in front:', ' · '.join(dict.fromkeys(m.strip()[:160] for m in re.findall(r'(?:topResumedActivity|mCurrentFocus|mFocusedApp)=.*', x))))
+    d = adb('shell', 'uiautomator dump /sdcard/ui.xml 2>&1', check=False, timeout=30)
+    x = adb('shell', 'cat', '/sdcard/ui.xml', check=False)
+    print('   screen reader:', d.strip()[:160], '· texts:', [t for t in re.findall(r' text="([^"]+)"', x)][:25])
+    for ln in adb('logcat', '-d', '-v', 'time', check=False, timeout=60).splitlines():
+        if re.search(r'PackageInstaller|InstallStaging|Background activity|BAL_|apk-update|InstallReceiver|INSTALL_FAILED|ANR in', ln):
+            print('   log:', ln[:260])
+
+
 def make_old(site):
     """the clips inside the test APK become an older version: a lower version number, and a few files marked as
     different from the live ones (so the update really downloads them, through the cut connections)"""
@@ -480,6 +496,8 @@ def main():
     p.tap('#sheet [data-apk]')
     word = ui_tap_text(['Update', 'Install', 'עדכון', 'התקנה'], 60)
     shot('apk-confirm')
+    if not word:
+        explain(p)
     ok("Android's install screen appeared and was confirmed", word, word)
     t0 = time.time()
     vc = 0
