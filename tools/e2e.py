@@ -360,15 +360,16 @@ def main():
     # 3. an update interrupted by closing the app continues where it stopped
     print('3. resume after closing the app', flush=True)
     p.close()
-    State.hits.clear(); State.done.clear(); State.done_at.clear(); State.cut_first = False; State.slow = 0.25
+    State.hits.clear(); State.done.clear(); State.done_at.clear(); State.cut_first = False; State.slow = 2.0
     p = launch(['--ez', 'noauto', 'true'], fresh=True)
     p.tap('#start .ab [data-a=upd]')
     p.wait("!!document.querySelector('#sheet.on [data-go]')", 20)
     p.tap('#sheet [data-go]')
     t0 = time.time()
+    # two files are in, the big ones (index.html, data/g10.js) are still on their way: close the app now
     while time.time() - t0 < 60 and len(State.done) < 2:
-        time.sleep(0.3)
-    time.sleep(2)
+        time.sleep(0.2)
+    time.sleep(1)
     # what the phone itself has saved (the server ending is not enough: the last bytes may still be on their way)
     first = saved_files()
     p.close()
@@ -394,7 +395,8 @@ def main():
         time.sleep(1)
     again = [k for k in first if k != 'version.json' and State.hits.get(k)]
     ok('the update finished after the app was closed mid-download', done)
-    ok('files finished before closing were not downloaded again', first and not again, f'finished before: {len(first)}, again: {again}')
+    ok('files finished before closing were not downloaded again', 0 < len([k for k in first if not k.startswith('voice/')]) < 4 and not again,
+       f'finished before: {sorted(first)}, again: {again}')
 
     # 4. background update: nothing pressed, switched in on the start screen
     print('4. background update', flush=True)
