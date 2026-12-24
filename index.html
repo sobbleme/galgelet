@@ -1278,7 +1278,7 @@ const PR = {
   globe: ({x = 160, y = 96, label = ''}) => `<circle cx="${x}" cy="${y}" r="56" fill="#1f6fb5"/><path d="M${x - 30} ${y - 30}q20 -10 30 8t20 30q-20 10 -30 -4z" fill="#2ecc71"/><g class="drop"><path fill="#ffd60a" d="M${x} ${y}c-10-12-17-20-17-29a17 17 0 0 1 34 0c0 9-7 17-17 29z"/></g>` + (label ? `<g class="ap" style="--d:.6s"><rect x="${x - 50}" y="${y + 60}" width="100" height="26" rx="13" class="fk"/>${tx(x, y + 78, label, 'tx', 14)}</g>` : ''),
   car: ({x = 160, mv = -160}) => `<g><animateTransform attributeName="transform" type="translate" values="${mv} 0;0 0" dur="2s" calcMode="spline" keyTimes="0;1" keySplines=".2 .75 .3 1" fill="freeze"/><rect x="${x - 46}" y="140" width="92" height="30" rx="8" fill="#222"/><rect x="${x - 30}" y="122" width="56" height="22" rx="6" fill="#333"/><circle cx="${x - 26}" cy="172" r="10" fill="#111"/><circle cx="${x + 26}" cy="172" r="10" fill="#111"/></g>`,
   stone: ({x1 = 90, y1 = 110, x2 = 250, y2 = 70, d = 0}) => `<circle r="6" fill="#999"><animateMotion dur=".9s" begin="${d}s" fill="freeze" path="M${x1} ${y1}Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 60} ${x2} ${y2}"/></circle>`,
-  crowd: ({n = 9, y = 186, c}) => Array.from({length: n}, (_, i) => `<g transform="translate(${20 + i * (280 / Math.max(1, n - 1))} ${y})"><g class="ap" style="--d:${(i * .05).toFixed(2)}s"><circle cx="0" cy="-46" r="11" fill="${SK[i % 4]}"/><path d="M-15 0Q-15 -32 0 -32Q15 -32 15 0Z" fill="${c || ['#2c3e50', '#7f8c8d', '#34495e', '#8e44ad', '#16a085'][i % 5]}"/></g></g>`).join(''),
+  crowd: ({n = 9, y = 186, c}) => Array.from({length: n}, (_, i) => `<g transform="translate(${20 + i * (280 / Math.max(1, n - 1))} ${y})"><g class="ap" style="--d:${(i * .05).toFixed(2)}s"><circle cx="0" cy="-46" r="11" fill="${SOL ? ['#3a3f4a', '#444a56', '#333842'][i % 3] : SK[i % 4]}"/><path d="M-15 0Q-15 -32 0 -32Q15 -32 15 0Z" fill="${SOL ? ['#3a3f4a', '#444a56', '#333842'][i % 3] : c || ['#2c3e50', '#7f8c8d', '#34495e', '#8e44ad', '#16a085'][i % 5]}"/></g></g>`).join(''),
   cal: ({x = 260, y = 40, t = ''}) => `<g class="flip"><rect x="${x - 34}" y="${y}" width="68" height="74" rx="8" fill="#fff"/><rect x="${x - 34}" y="${y}" width="68" height="18" rx="6" fill="#e74c3c"/>${tx(x, y + 56, t, 'txd', 26)}</g>`,
   arrow: ({x1, y1, x2, y2, c = ''}) => arr(x1, y1, x2, y2, c),
   space: ({f = []}) => fig9(f, true),
@@ -4111,6 +4111,8 @@ async function regressions(err, R) {
       if (C.cue.length) err(`a drawing waits for a word that is not in the text (${C.cue.join(', ')})`);
       if (C.strip.length) err(`${C.size}: the edge of the background shows in a close-up in ${C.strip.length} scenes (${C.strip.slice(0, 5).join(', ')})`);
       if (C.wide.length) err(`${C.size}: a text card leaves the screen in ${C.wide.length} scenes (${C.wide.slice(0, 5).join(', ')})`);
+      if (C.small.length) err(`${C.size}: a label of a drawing is smaller than 12 px in ${C.small.length} scenes (${C.small.slice(0, 5).join(', ')})`);
+      if (C.face.length) err(`${C.size}: a board stands on a face in ${C.face.length} scenes (${C.face.slice(0, 5).join(', ')})`);
       if (C.size !== `${w}x${h}`) err(`small screen: the frame is ${C.size} instead of ${w}x${h}`);
       if (C.first !== 'topics') err('with a saved grade the site does not open on the topics');
       [['board', 'a board'], ['text', 'a text card'], ['play', 'or stand next to an interactive scene']].forEach(([k, n]) => { if (C[k].length) err(`${C.size}: the side buttons cover ${n} in ${C[k].length} scenes (${C[k].slice(0, 5).join(', ')})`); });

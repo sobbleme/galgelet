@@ -199,7 +199,7 @@ def main():
               + (f" · {L.get('practice')} practice questions" if 'practice' in L else ''))
         for size, c in (R.get('cover') or {}).items():
             print(f"  screen {size}: side buttons over a board in {c['board']}, a text card in {c['text']}, an interactive scene in {c['play']} of {c['scenes']} scenes"
-                  + (f" · close-ups with an edge {c['strip']} · cards off the screen {c['wide']}" if 'strip' in c else ''))
+                  + (f" · close-ups with an edge {c['strip']} · cards off the screen {c['wide']} · small labels {c.get('small')} · boards on a face {c.get('face')}" if 'strip' in c else ''))
         if isinstance(R.get('order'), dict):
             print(f"  reading order: {R['order']['wrong']} wrong of {R['order']['captions']} captions, all the titles and the quiz texts")
     for w in warnings:
