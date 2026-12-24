@@ -420,6 +420,7 @@ svg.measure *{animation:none!important}
 .vis9.full9 svg{overflow:hidden;border-radius:11px}
 .pv [data-off]{transition:opacity .45s}.pv .gone{opacity:0}
 .pnl.tall svg,.pv.t9 .pnl.tall:not(:only-child) svg{max-height:min(38vh,330px)}
+@media (max-height:760px){.pv.t9 .pnl:not(:only-child):not(.tall) svg{max-height:27vh}}
 @media (max-height:700px){.pv.s9 .pnl.tall svg{max-height:32vh}} /* the face of whoever explains stays under the panel */
 @keyframes tn9{from{transform:var(--f)}}
 @keyframes mv9{0%,8%{transform:none;opacity:1}58%,86%{transform:translateX(var(--x));opacity:1}93%{transform:translateX(var(--x));opacity:0}94%{transform:none;opacity:0}100%{transform:none;opacity:1}}
@@ -686,7 +687,8 @@ const VIS = {
   mask: () => `<path d="M100 26Q160 10 220 26Q234 108 160 192Q86 108 100 26Z" class="f ap"/><ellipse cx="134" cy="86" rx="14" ry="10" class="fk"/><ellipse cx="186" cy="86" rx="14" ry="10" class="fk"/><path d="M116 66Q132 58 150 70M170 70Q188 58 204 66" class="st sd"/><path d="M128 150Q160 124 192 150" class="st sd thick"/><path d="M134 100q-6 10 0 13q6-3 0-13z" class="fy tear"/>`,
   knesset: () => `<rect x="40" y="152" width="240" height="14" class="f"/><rect x="50" y="62" width="220" height="16" class="f"/>` + Array.from({length: 10}, (_, i) => `<rect x="${58 + i * 21}" y="80" width="10" height="70" class="f growy" style="--d:${(i * .06).toFixed(2)}s"/>`).join('') + `<path d="M160 62V16" class="st"/><path d="M162 16h32v20h-32z" class="fy wave"/>`,
   blocks: ({n = 13, miss} = {}) => { const tot = n + (miss ? 1 : 0), rows = Math.ceil(tot / 5), y0 = 100 - rows * 21; let o = ''; for (let i = 0; i < tot; i++) { const x = 55 + (i % 5) * 42, y = y0 + (i / 5 | 0) * 42; o += i < n ? `<rect x="${x}" y="${y}" width="34" height="34" rx="5" class="${i % 2 ? 'f' : 'fy'} ap" style="--d:${(i * .08).toFixed(2)}s"/>` : `<rect x="${x + 2}" y="${y + 2}" width="30" height="30" rx="5" class="st" stroke-dasharray="6 5"><animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></rect>`; } return o; },
-  chess: () => { let o = ''; for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) o += `<rect x="${80 + c * 20}" y="${20 + r * 20}" width="20" height="20" class="${(r + c) % 2 ? 'fd' : 'f op'}"/>`; [1, 2, 4, 8, 16, 32, 64, 128].forEach((n, i) => { o += `<g class="ap" style="--d:${(.2 + i * .3).toFixed(1)}s"><rect x="${80 + i * 20}" y="20" width="20" height="20" class="fy"/>${tx(90 + i * 20, 34, n, 'txd', n > 99 ? 8 : 10)}</g>`; }); return o; },
+  // (the squares are wide, as when you look at the board from the side: the numbers need the room)
+  chess: () => grid9(8, 20, 8, 8, 38, 20, (x, y, c, r) => `<rect x="${x}" y="${y}" width="38" height="20" class="${(r + c) % 2 ? 'fd' : 'f op'}"/>`) + [1, 2, 4, 8, 16, 32, 64, 128].map((n, i) => `<g class="ap" style="--d:${(.2 + i * .3).toFixed(1)}s"><rect x="${8 + i * 38}" y="20" width="38" height="20" class="fy"/>${tx(27 + i * 38, 36, n, 'txd', 16)}</g>`).join(''),
   curve: ({tan} = {}) => `<path d="M40 182H300M40 182V14" class="st"/><path d="M40 176C150 172 230 140 290 20" class="st thick sy dr" pathLength="1"/>` + (tan ? `<path d="M170 174L300 28" class="st dr" pathLength="1" style="--d:1s"/><circle cx="241" cy="94" r="8" class="f ap" style="--d:1.4s"/>` : ''),
   dots2: ({a = 20, b = 20, la = 'חיידקים', lb = 'תאים'} = {}) => { const g = (n, cx, cls, d0) => { const cols = 6, rows = Math.ceil(n / cols), y0 = 92 - rows * 7; return Array.from({length: n}, (_, i) => `<circle cx="${cx - 35 + (i % cols) * 14}" cy="${y0 + (i / cols | 0) * 14}" r="5.5" class="${cls} ap" style="--d:${(d0 + i * .02).toFixed(2)}s"/>`).join(''); }; return g(a, 85, 'fy', 0) + g(b, 235, 'f', .3) + tx(85, 188, la) + tx(235, 188, lb) + '<path d="M160 30V160" class="st op"/>'; },
   microbes: () => [[70, 60, 20], [150, 40, -30], [240, 70, 40], [100, 140, -10], [200, 150, 25], [270, 160, -40], [40, 170, 60]].map(([x, y, r], i) => `<g transform="translate(${x} ${y}) rotate(${r})"><g class="wig" style="--d:${i * .15}s"><rect x="-24" y="-10" width="48" height="20" rx="10" class="${i % 3 ? 'f' : 'fy'}"/><path d="M24 0q8-6 14 0t14 0" class="st"/></g></g>`).join(''),
@@ -714,7 +716,7 @@ const VIS = {
   periodic: ({col} = {}) => { let o = ''; for (let r = 0; r < 7; r++) for (let c = 0; c < 18; c++) { if (r === 0 && c > 0 && c < 17) continue; if (r < 3 && r > 0 && c > 1 && c < 12) continue; const hi = col ? c === col - 1 : (r * 7 + c) % 11 === 0; o += `<rect x="${21 + c * 15.5}" y="${40 + r * 15.5}" width="14" height="14" rx="2" class="${hi ? 'fy' : 'f op2'} ap" style="--d:${(c * .04).toFixed(2)}s"/>`; } return o; },
   share: () => `<circle cx="125" cy="100" r="60" class="st op"/><circle cx="195" cy="100" r="60" class="st op"/><circle cx="125" cy="100" r="24" class="fy"/><circle cx="195" cy="100" r="24" class="f"/>${tx(125, 106, 'H', 'txd')}${tx(195, 106, 'H', 'txd')}<g class="pulse"><circle cx="160" cy="86" r="7" class="fy"/><circle cx="160" cy="114" r="7" class="fy"/></g>`,
   water: () => `<path d="M134 106L112 122M186 106L208 122" class="st thick"/><circle cx="160" cy="80" r="44" class="f ap"/>${tx(160, 89, 'O', 'txd', 26)}<circle cx="98" cy="134" r="28" class="fy ap" style="--d:.3s"/><circle cx="222" cy="134" r="28" class="fy ap" style="--d:.4s"/>${tx(98, 141, 'H', 'txd', 20)}${tx(222, 141, 'H', 'txd', 20)}<g class="ap" style="--d:.8s">${tx(160, 26, 'δ−', 'tx', 20)}${tx(64, 190, 'δ+', 'tx', 18)}${tx(256, 190, 'δ+', 'tx', 18)}</g>`,
-  cell: () => `<ellipse cx="160" cy="100" rx="140" ry="88" class="fd"/><ellipse cx="160" cy="100" rx="140" ry="88" class="st thick"/><circle cx="150" cy="92" r="36" class="fy ap"/><circle cx="158" cy="86" r="10" class="fk"/>${tx(150, 146, 'גרעין', 'tx', 13)}` + [[70, 70, 20], [246, 128, -20], [240, 62, 30]].map(([x, y, r], i) => `<g transform="translate(${x} ${y}) rotate(${r})"><g class="float" style="--d:${i * .5}s"><ellipse rx="24" ry="12" class="f"/><path d="M-16 0l5-6 5 12 5-12 5 12 5-6" class="st sd" style="stroke-width:2"/></g></g>`).join('') + [[90, 130], [110, 150], [210, 90], [200, 160], [80, 100], [230, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" class="f"/>`).join('') + tx(250, 160, 'מיטוכונדריה', 'tx', 12),
+  cell: () => `<ellipse cx="160" cy="100" rx="140" ry="88" class="fd"/><ellipse cx="160" cy="100" rx="140" ry="88" class="st thick"/><circle cx="150" cy="92" r="36" class="fy ap"/><circle cx="158" cy="86" r="10" class="fk"/>${tx(150, 146, 'גרעין', 'tx', 13)}` + [[70, 70, 20], [246, 128, -20], [240, 62, 30]].map(([x, y, r], i) => `<g transform="translate(${x} ${y}) rotate(${r})"><g class="float" style="--d:${i * .5}s"><ellipse rx="24" ry="12" class="f"/><path d="M-16 0l5-6 5 12 5-12 5 12 5-6" class="st sd" style="stroke-width:2"/></g></g>`).join('') + [[90, 130], [110, 150], [210, 90], [200, 160], [80, 100], [230, 100]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.5" class="f"/>`).join('') + `<path d="M254 142L272 186" class="st" style="stroke-width:2.4"/>` + tx(262, 204, 'מיטוכונדריה', 'tx', 15),
   membrane: () => `<path d="M160 10V180" class="st thick" stroke-dasharray="14 8"/>` + [[70, 60], [100, 130], [50, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" class="fy"/>`).join('') + [[200, 40], [240, 60], [280, 40], [210, 100], [260, 110], [290, 90], [220, 150], [270, 160], [300, 140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" class="fy"/>`).join('') + [[60, 40], [90, 90], [40, 110], [120, 60], [80, 170]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="5" class="f cross" style="--d:${(i * .45).toFixed(2)}s"/>`).join('') + tx(80, 198, 'מעט מומסים', 'tx', 13) + tx(250, 198, 'הרבה מומסים', 'tx', 13),
   lock: () => `<path d="M40 120Q40 60 100 60H130V90H190V60H220Q280 60 280 120Q280 180 160 180Q40 180 40 120Z" class="fy"/>${tx(160, 140, 'אנזים', 'txd', 18)}<g class="key"><rect x="131" y="60" width="58" height="30" rx="3" class="f"/>${tx(160, 80, 'מצע', 'txd', 13)}</g>`,
   leaf: () => `<g style="transform-box:view-box;transform-origin:60px 50px;animation:spin 12s linear infinite">${Array.from({length: 8}, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${(60 + 30 * Math.cos(a)).toFixed(1)} ${(50 + 30 * Math.sin(a)).toFixed(1)}L${(60 + 42 * Math.cos(a)).toFixed(1)} ${(50 + 42 * Math.sin(a)).toFixed(1)}" class="st sy"/>`; }).join('')}</g><circle cx="60" cy="50" r="22" class="fy"/><path d="M86 66L170 108" class="st sy op" stroke-dasharray="6 6"/><path d="M120 176Q110 76 260 40Q276 156 120 176Z" class="f ap"/><path d="M120 176Q196 116 260 40" class="st sd"/>${arr(310, 160, 250, 140)}${tx(292, 186, 'CO₂', 'tx', 15)}${arr(150, 130, 96, 150, 'sy')}${tx(70, 178, 'O₂', 'tx', 15)}`,
@@ -725,8 +727,8 @@ const VIS = {
   nephron: () => `<circle cx="248" cy="62" r="34" class="st"/><g class="ap"><path d="M232 46q32-6 30 12t-30 8q-10 16 14 16" fill="none" stroke="#ff5a5f" stroke-width="7" stroke-linecap="round"/></g><path d="M214 66Q186 66 186 98V150Q186 178 164 178T142 150V84Q142 58 116 58T90 84V184" class="st thick sy dr" pathLength="1" style="--d:.4s"/><path d="M212 118Q202 172 164 194M118 120Q120 90 116 80" fill="none" stroke="#ff5a5f" stroke-width="6" stroke-linecap="round"/><g class="ap" style="--d:.7s">${tx(252, 16, '1. סינון', 'tx', 15)}</g><g class="ap" style="--d:1.2s">${tx(256, 140, '2. ספיגה', 'tx', 15)}${tx(256, 158, 'חוזרת', 'tx', 15)}</g><g class="ap" style="--d:1.7s">${tx(44, 176, '3. שתן', 'tx', 15)}</g>`,
   neuron: () => `<path d="M58 100L24 64M58 100L18 104M58 100L30 142M66 78L56 42M66 122L62 160" class="st thick"/><circle cx="72" cy="100" r="30" class="fy ap"/><circle cx="72" cy="100" r="11" class="fk"/><path d="M102 100H262" class="st"/>` + [118, 156, 194, 232].map((x, i) => `<rect x="${x}" y="88" width="28" height="24" rx="11" class="f ap" style="--d:${(.2 + i * .12).toFixed(2)}s"/>`).join('') + `<path d="M262 100L292 70M262 100L300 100M262 100L292 130" class="st thick"/><circle r="8" fill="#ff5a5f"><animateMotion dur="1.6s" repeatCount="indefinite" path="M72 100H262L292 70"/></circle>${tx(72, 184, 'גוף התא', 'tx', 14)}${tx(182, 72, 'אקסון', 'tx', 15)}${tx(182, 140, 'מיאלין', 'tx', 14)}`,
   synapse: () => `<path d="M0 60H92Q132 60 132 100T92 140H0Z" class="fy"/><path d="M320 50H226Q194 50 194 100T226 150H320Z" class="f op2"/>${tx(50, 106, 'תא 1', 'txd', 16)}${tx(268, 106, 'תא 2', 'txd', 16)}` + [[84, 0], [100, .5], [116, 1], [92, 1.5]].map(([y, d], i) => `<circle r="6" fill="#ff5a5f"><animateMotion dur="2s" begin="${d}s" repeatCount="indefinite" path="M112 ${y}L198 ${y + (i % 2 ? 8 : -8)}"/></circle>`).join('') + tx(163, 184, 'סינפסה', 'tx', 16),
-  loop: ({a = '', b = '', c = '', d = ''} = {}) => `<path d="M206 40Q268 52 268 84M268 122Q262 160 206 168M114 168Q52 160 52 122M52 84Q52 52 114 40" class="st sy dr" pathLength="1"/>` + [[268, 84, 276, 70, 256, 72], [206, 168, 220, 158, 220, 176], [52, 122, 42, 136, 64, 134], [114, 40, 100, 32, 100, 50]].map(p => `<path d="M${p[2]} ${p[3]}L${p[0]} ${p[1]}L${p[4]} ${p[5]}" class="st sy"/>`).join('') + [[160, 38, a, 'fy'], [262, 103, b, 'f'], [160, 170, c, 'fy'], [58, 103, d, 'f']].map(([x, y, l, k], i) => l ? `<g class="ap" style="--d:${(i * .35).toFixed(2)}s"><rect x="${x - 48}" y="${y - 17}" width="96" height="34" rx="12" class="${k}"/>${tx(x, y + 6, l, 'txd', 14)}</g>` : '').join(''),
-  cycle: () => `<circle cx="160" cy="100" r="74" class="st op"/><path d="M160 26A74 74 0 0 1 226 66" fill="none" stroke="#ff5a5f" stroke-width="13" stroke-linecap="round" class="dr" pathLength="1"/><circle cx="160" cy="174" r="15" class="fy ap" style="--d:.8s"/>${tx(160, 16, 'יום 1', 'tx', 15)}${tx(264, 52, 'וסת', 'tx', 16)}<g class="ap" style="--d:1s">${tx(160, 146, 'ביוץ', 'tx', 17)}${tx(220, 192, 'בערך יום 14', 'tx', 13)}</g>${tx(160, 98, 'כ־28 יום', 'tx', 18)}<circle r="8" class="f"><animateMotion dur="6s" repeatCount="indefinite" path="M160 26A74 74 0 1 1 159.9 26"/></circle>`,
+  loop: ({a = '', b = '', c = '', d = ''} = {}) => `<path d="M206 40Q268 52 268 84M268 122Q262 160 206 168M114 168Q52 160 52 122M52 84Q52 52 114 40" class="st sy dr" pathLength="1"/>` + [[268, 84, 276, 70, 256, 72], [206, 168, 220, 158, 220, 176], [52, 122, 42, 136, 64, 134], [114, 40, 100, 32, 100, 50]].map(p => `<path d="M${p[2]} ${p[3]}L${p[0]} ${p[1]}L${p[4]} ${p[5]}" class="st sy"/>`).join('') + [[160, 38, a, 'fy'], [262, 103, b, 'f'], [160, 170, c, 'fy'], [58, 103, d, 'f']].map(([x, y, l, k], i) => l ? `<g class="ap" style="--d:${(i * .35).toFixed(2)}s"><rect x="${x - Math.max(48, l.length * 4.8 + 9)}" y="${y - 17}" width="${Math.max(96, l.length * 9.6 + 18)}" height="34" rx="12" class="${k}"/>${tx(x, y + 6, l, 'txd', 14)}</g>` : '').join(''),
+  cycle: () => `<circle cx="160" cy="100" r="74" class="st op"/><path d="M160 26A74 74 0 0 1 226 66" fill="none" stroke="#ff5a5f" stroke-width="13" stroke-linecap="round" class="dr" pathLength="1"/><circle cx="160" cy="174" r="15" class="fy ap" style="--d:.8s"/>${tx(160, 16, 'יום 1', 'tx', 15)}${tx(264, 52, 'וסת', 'tx', 16)}<g class="ap" style="--d:1s">${tx(160, 146, 'ביוץ', 'tx', 17)}${tx(238, 194, 'בערך יום 14', 'tx', 15)}</g>${tx(160, 98, 'כ־28 יום', 'tx', 18)}<circle r="8" class="f"><animateMotion dur="6s" repeatCount="indefinite" path="M160 26A74 74 0 1 1 159.9 26"/></circle>`,
   tiers: ({labels = ['צמחים', 'חגבים', 'לטאות', 'נץ'], nums = ['10,000', '1,000', '100', '10']} = {}) => labels.map((l, i) => { const w = 280 - i * 62, y = 152 - i * 46; return `<g class="ap" style="--d:${(i * .4).toFixed(1)}s"><rect x="${160 - w / 2}" y="${y}" width="${w}" height="40" rx="6" class="${i % 2 ? 'f' : 'fy'}"/>${i < 3 ? tx(160 + w / 2 - 48, y + 26, l, 'txd', 16) + tx(160 - w / 2 + 38, y + 26, nums[i], 'txd', 15) : tx(160, y + 18, l, 'txd', 15) + tx(160, y + 34, nums[i], 'txd', 13)}</g>`; }).join(''),
   plasmid: () => `<path d="M92 34A62 62 0 1 0 148 72" class="st thick dr" pathLength="1"/><g class="drop"><path d="M98 34A62 62 0 0 1 144 64" class="st thick sy"/></g>${tx(92, 102, 'פלסמיד', 'tx', 16)}<g class="ap" style="--d:.5s">${tx(150, 28, 'גן', 'tx', 18)}</g>${arr(170, 100, 206, 100, 'sy')}<g class="ap" style="--d:1.1s"><rect x="216" y="58" width="92" height="84" rx="38" class="f"/><circle cx="262" cy="88" r="16" class="st sd"/><path d="M240 116q10-8 20 0t24 0" class="st sd"/>${tx(262, 168, 'חיידק', 'tx', 16)}</g>`,
   reaction: ({endo, cat} = {}) => { const y1 = endo ? 142 : 92, y2 = endo ? 84 : 146, p = 26; return `<path d="M36 188H304M36 188V12" class="st"/>${tx(20, 26, 'E', 'tx', 16)}<path d="M44 ${y1}H92C126 ${y1} 132 ${p} 160 ${p}S196 ${y2} 230 ${y2}H296" class="st thick sy dr" pathLength="1"/>` + (cat ? `<path d="M92 ${y1}C126 ${y1} 134 ${p + 32} 160 ${p + 32}S196 ${y2} 230 ${y2}" class="st dr" stroke-width="5" pathLength="1" style="--d:1s"/><g class="ap" style="--d:1.6s">${tx(252, 48, 'עם זרז: נמוך', 'tx', 14)}</g>` : `<g class="ap" style="--d:1s"><path d="M262 ${y1}V${y2}" class="st" stroke-dasharray="5 7"/><path d="M92 ${y1}H270" class="st op" stroke-dasharray="4 8"/>${tx(286, (y1 + y2) / 2 + 6, 'ΔH', 'tx', 17)}</g>`) + `${tx(66, y1 + (endo ? 24 : -12), 'מגיבים', 'tx', 13)}${tx(262, y2 + (endo ? -12 : 24), 'תוצרים', 'tx', 13)}`; },
@@ -737,7 +739,7 @@ const VIS = {
   bfield: ({ring} = {}) => { let o = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { const x = 46 + c * 38, y = 32 + r * 46; o += `<path d="M${x - 6} ${y - 6}l12 12M${x + 6} ${y - 6}l-12 12" class="st op" style="stroke-width:3"/>`; } return o + (ring ? `<circle cx="160" cy="100" r="62" class="st" stroke-dasharray="8 9"/><g><circle r="14" class="fy"/><path d="M-6 0H6M0-6V6" class="st sd" style="stroke-width:3"/><animateMotion dur="3s" repeatCount="indefinite" path="M222 100A62 62 0 1 0 98 100A62 62 0 1 0 222 100"/></g>` : `<circle cx="110" cy="124" r="16" class="fy"/><path d="M103 124h14M110 117v14" class="st sd" style="stroke-width:3"/>${arr(130, 124, 224, 124, 'sy')}${arr(110, 104, 110, 34)}${tx(242, 131, 'v', 'tx', 22)}${tx(130, 46, 'F', 'tx', 22)}`) + tx(294, 196, 'B', 'tx', 20); },
   levels: ({up} = {}) => [[176, '1'], [112, '2'], [72, '3'], [46, '4']].map(([y, n], i) => `<path d="M70 ${y}H214" class="st dr" pathLength="1" style="--d:${(i * .2).toFixed(1)}s"/>${tx(48, y + 6, 'n=' + n, 'tx', 14)}`).join('') + `<circle r="10" class="fy" cx="0" cy="0"><animateMotion dur="2.2s" repeatCount="indefinite" keyPoints="${up ? '0;0;1;1' : '0;0;1;1'}" keyTimes="0;.35;.5;1" calcMode="linear" path="${up ? 'M142 176V112' : 'M142 72V112'}"/></circle><path d="${up ? 'M300 124q-8-14-16 0t-16 0-16 0-16 0' : 'M224 92q8-14 16 0t16 0 16 0 16 0'}" class="st sy dr" pathLength="1" style="--d:1s"/>${tx(272, up ? 156 : 66, 'פוטון', 'tx', 15)}`,
   box3: () => `<path d="M60 150H200L262 112V32H122L60 70ZM60 70H200V150M200 70L262 32" class="st"/><path d="M60 150L122 112H262M122 112V32" class="st op" stroke-dasharray="6 7"/><path d="M60 150L262 112" class="st sy" stroke-dasharray="9 8"/><path d="M60 150L262 32" class="st thick sy dr" pathLength="1" style="--d:.4s"/><path d="M262 112V32" class="st thick dr" pathLength="1" style="--d:.8s"/><path d="M112 140A52 52 0 0 0 105 124" class="st"/><g class="ap" style="--d:1.2s">${tx(126, 134, 'α', 'tx', 19)}</g>${tx(150, 178, 'היטל', 'tx', 15)}${tx(142, 88, 'אלכסון', 'tx', 15)}${tx(286, 78, 'גובה', 'tx', 15)}`,
-  pyr3: () => `<path d="M34 158H196L286 104H124Z" class="fd"/><path d="M34 158H196L286 104" class="st"/><path d="M34 158L124 104H286" class="st op" stroke-dasharray="6 7"/><path d="M34 158L160 14L196 158M160 14L286 104" class="st"/><path d="M160 14L124 104" class="st op" stroke-dasharray="6 7"/><path d="M160 14L115 158" class="st op" style="stroke:#7fd4ff" stroke-dasharray="3 5"/><path d="M160 14V131" class="st thick dr" pathLength="1" style="--d:.3s"/><path d="M160 131L196 158" class="st thick sy dr" pathLength="1" style="--d:.8s"/><path d="M160 131L115 158" class="st thick dr" pathLength="1" style="--d:1.2s;stroke:#7fd4ff"/><g class="ap" style="--d:.5s">${tx(182, 84, 'גובה', 'tx', 14)}</g><g class="ap" style="--d:1.1s">${tx(236, 184, 'חצי אלכסון', 'tx', 15)}</g><g class="ap" style="--d:1.5s">${tx(92, 184, 'חצי צלע', 'tx', 15)}</g>`,
+  pyr3: () => `<path d="M34 158H196L286 104H124Z" class="fd"/><path d="M34 158H196L286 104" class="st"/><path d="M34 158L124 104H286" class="st op" stroke-dasharray="6 7"/><path d="M34 158L160 14L196 158M160 14L286 104" class="st"/><path d="M160 14L124 104" class="st op" stroke-dasharray="6 7"/><path d="M160 14L115 158" class="st op" style="stroke:#7fd4ff" stroke-dasharray="3 5"/><path d="M160 14V131" class="st thick dr" pathLength="1" style="--d:.3s"/><path d="M160 131L196 158" class="st thick sy dr" pathLength="1" style="--d:.8s"/><path d="M160 131L115 158" class="st thick dr" pathLength="1" style="--d:1.2s;stroke:#7fd4ff"/><g class="ap" style="--d:.5s"><path d="M202 73H164" class="st" style="stroke-width:2" stroke-dasharray="3 4"/>${tx(222, 78, 'גובה', 'tx', 15)}</g><g class="ap" style="--d:1.1s">${tx(236, 184, 'חצי אלכסון', 'tx', 15)}</g><g class="ap" style="--d:1.5s">${tx(92, 184, 'חצי צלע', 'tx', 15)}</g>`,
   hatom: () => `<g class="st op"><circle cx="160" cy="100" r="30"/><circle cx="160" cy="100" r="56"/><circle cx="160" cy="100" r="88"/></g><circle cx="160" cy="100" r="13" class="fy"/>${tx(160, 106, '+', 'txd', 18)}<circle r="8" class="f"><animateMotion dur="2.6s" repeatCount="indefinite" path="M216 100A56 56 0 1 0 104 100A56 56 0 1 0 216 100"/></circle>${tx(198, 78, '1', 'tx', 14)}${tx(218, 56, '2', 'tx', 14)}${tx(242, 34, '3', 'tx', 14)}`,
   plane3: ({par} = {}) => `<path d="M30 150L112 86H300L222 150Z" class="fd"/><path d="M30 150L112 86H300L222 150Z" class="st"/>` + (par ? `<path d="M70 58H262" class="st thick sy dr" pathLength="1"/>` : `<path d="M232 14L166 118" class="st thick sy dr" pathLength="1"/><path d="M166 118L140 158" class="st sy op" stroke-dasharray="6 7"/><circle cx="166" cy="118" r="7" class="f ap" style="--d:.8s"/>`) + `<g class="ap" style="--d:.6s">${arr(98, 122, 98, 30)}${tx(80, 44, 'n', 'tx', 20)}</g>${tx(228, 184, 'π', 'tx', 22)}`,
   bits: () => [0, 0, 0, 0, 1, 0, 1, 1].map((b, i) => `<g class="ap" style="--d:${(i * .12).toFixed(2)}s"><rect x="${24 + i * 35}" y="62" width="30" height="44" rx="6" class="${b ? 'fy' : 'f op'}"/>${tx(39 + i * 35, 93, b, 'txd', 22)}${tx(39 + i * 35, 130, [128, 64, 32, 16, 8, 4, 2, 1][i], 'tx', 12)}</g>`).join('') + '<rect x="24" y="150" width="14" height="4" class="fy"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>'
@@ -2618,22 +2620,50 @@ function text9(sc, k) {
   return `${sun}<div class="pv t9">${k}${pic}${m}${syl9(sc)}</div>`;
 }
 // a text card: the captions stay where they were in the scene before, unless they would cover the card. Then they go down, and if that is not enough the drawing gets smaller
-function room9t(pv, cap) {
+// a card of text ends above its captions, also above the tallest of them: first the picture gets shorter, then the words smaller
+function room9t(pv, cap, say) {
   if (!pv || !pv.classList.contains('t9') || !cap) return;
-  const card = cap.closest('.card'), e = pv.lastElementChild, g = pv.querySelector('.pnl svg'), cs = getComputedStyle(cap), h = parseFloat(cs.fontSize) * 1.7, low = card.offsetHeight - (parseFloat(cs.bottom) || 120) - parseFloat(cs.fontSize) * .55;
-  const end = () => pv.offsetTop + e.offsetTop + e.offsetHeight + 4 + h / 2; if (!e) return;
-  if (cap.style.top && parseFloat(cap.style.top) < end()) cap.style.top = Math.max(parseFloat(cap.style.top), Math.min(low, end())) + 'px';
-  if (g) for (let n = 0; n < 4; n++) { const over = end() - low, was = parseFloat(getComputedStyle(g).height); if (over < 1 || was <= 120) break; g.style.maxHeight = Math.max(120, was - over - 2) + 'px'; }
+  // the captions stay at the height they had in the scene before, as long as the card leaves them that place
+  const was9 = parseFloat(cap.style.top) || 0; cap.style.top = cap.style.bottom = cap.style.translate = '';
+  const card = cap.closest('.card'), e = pv.lastElementChild, g = pv.querySelector('.pnl svg'), cs = getComputedStyle(cap), fs = parseFloat(cs.fontSize), B = parseFloat(cs.bottom) || 120; if (!e) return;
+  const {ws, ch} = chunks9(say || ''), L = ch.map(k => { const c = cap.cloneNode(false); c.style.cssText = 'top:auto;translate:none;animation:none;visibility:hidden'; c.innerHTML = capHTML(k.map(j => ws[j])); return c; });
+  card.append(...L); const high = Math.max(fs * 1.1, ...L.map(c => c.offsetHeight)); L.forEach(c => c.remove());
+  const low = card.offsetHeight - B - high, end = () => pv.offsetTop + e.offsetTop + e.offsetHeight + 5;
+  if (g) for (let n = 0; n < 4; n++) { const over = end() - low, was = g.clientHeight; if (over < 1 || was <= 112) break; g.style.maxHeight = Math.max(112, was - over - 2) + 'px'; fitPanels(pv); }
+  const T = [...pv.children].filter(x => !x.matches('.pnl')); T.forEach(x => { x.style.zoom = ''; });
+  for (let z = .94; end() - low > 1 && z > .66; z -= .06) T.forEach(x => { x.style.zoom = z.toFixed(2); });
+  if (was9) { cap.style.top = Math.min(low, Math.max(was9 - high / 2, end())) + high / 2 + 'px'; cap.style.bottom = 'auto'; cap.style.translate = '0 -50%'; }
 }
 // panels show their content as big as it fits: measure it once drawn and zoom the panel onto it
+// A low screen: a board never stands on a face. The people under it get smaller (they stay on the floor), and if that is not
+// enough, the board gets shorter too. toU: from the pixels of the scene to the units of the stage; d: pixels in one unit
+function room4face(pv, toU, d) {
+  const pn = pv.querySelector('.pvtop .pnl'), E = [...pv.querySelectorAll('.ch9 [data-av]')]; if (!pn || !E.length) return;
+  if (!pv._A9) { const L = LAST9 && LAST9.acts.length === E.length ? LAST9.acts : []; pv._A9 = E.map((e, i) => { const [x, , f, s] = e.getAttribute('transform').match(/-?[\d.]+/g).map(Number); return {e, x, f, s, a: L[i], v: L[i] && [L[i].headY, L[i].top, L[i].s]}; }); }
+  const A = pv._A9, tall = 228 * Math.max(...A.map(a => a.s)), low = () => toU(pn.parentNode.offsetTop + pn.offsetTop + pn.offsetHeight) + 4, sv = pn.querySelector('svg');
+  let k = (FL - low()) / tall;
+  if (k < .62 && sv) { const h = sv.clientHeight, cut = Math.min((.62 - k) * tall * d, h - 104); if (cut > 0) { sv.style.maxHeight = h - cut + 'px'; fitPanels(pv); k = (FL - low()) / tall; } }
+  k = Math.max(.58, Math.min(1, k));
+  if (k === (pv._k9 || 1)) return;
+  pv._k9 = k;
+  const y = v => FL - (FL - v) * k, bs = [...pv.querySelectorAll('.bb [data-b]')];
+  A.forEach(({e, x, f, s, a, v}, i) => {
+    e.setAttribute('transform', `translate(${x} ${FL}) scale(${(f * k).toFixed(3)} ${(s * k).toFixed(3)})`);
+    if (a) { a.headY = y(v[0]); a.top = y(v[1]); a.s = v[2] * k; }
+  });
+  bs.forEach(g => { g._h = g._h || [+g.dataset.ht, +g.dataset.hw]; const n = y(g._h[0]); g.dataset.ht = n.toFixed(0); g.dataset.hw = (g._h[1] * k).toFixed(0); g._dy = n - g._h[0]; });
+  if (pv.dataset.ac) { pv._ac = pv._ac || pv.dataset.ac; pv.dataset.ac = pv._ac.split(';').map(t => { const n = t.split(',').map(Number); return [n[0], ...n.slice(1).map(v => Math.round(y(v)))].join(); }).join(';'); }
+}
 function layout9(root, cap) {
+  root.querySelectorAll('.pnl svg').forEach(e => { e.style.maxHeight = ''; });
   fitPanels(root);
   const pv = root.querySelector('.pv'), w = root.querySelector('.w9');
-  if (pv && pv.classList.contains('b9')) { fit9(pv); if (cap) { cap.style.top = ''; cap.style.translate = ''; } return; }
+  if (pv && pv.classList.contains('b9')) { fit9(pv); if (cap) { cap.style.top = cap.style.bottom = cap.style.translate = ''; } return; }
   if (!pv || !w || !w.getScreenCTM) return;
   const m = w.getScreenCTM(); if (!m) return;
   const toU = py => (py - m.f) / m.d, toPx = u => m.f + u * m.d;
   const pr = pv.getBoundingClientRect(), zs = pr.width / (pv.offsetWidth || pr.width) || 1;
+  room4face(pv, u => toU(pr.top + u * zs), m.d / zs);
   pv.querySelectorAll('.camw').forEach(e => { const [x, y] = e.dataset.o.split(' ').map(Number); e.style.transformOrigin = `${((m.e + x * m.a - pr.left) / zs).toFixed(1)}px ${((m.f + y * m.d - pr.top) / zs).toFixed(1)}px`; });
   const pnl = pv.querySelector('.pvtop'), bb = pv.querySelector('.bb'), wg = pv.querySelector('[data-w9]');
   if (wg && pnl && pnl.children.length) { const s = Math.max(.86, Math.min(1, (492 - toU(pnl.getBoundingClientRect().bottom) - 8) / 294)); if (s < 1) wg.setAttribute('transform', `translate(${(180 * (1 - s)).toFixed(1)} ${(492 * (1 - s)).toFixed(1)}) scale(${s.toFixed(3)})`); } // a high headline (a low or a wide screen): the drawing gets a little smaller
@@ -2642,10 +2672,11 @@ function layout9(root, cap) {
     const psvg = pnl.querySelector('.pnl svg');
     bb.querySelectorAll('[data-b]').forEach(g => {
       let b; try { b = g.getBBox(); } catch (e) { return; }
+      const dy9 = g._dy || 0;
       let lim = toU(pnl.getBoundingClientRect().bottom) + 10;
       // a bubble pushed down onto its speaker's face: make the panel shorter instead (down to a small panel)
       const over = lim + b.height - (+g.dataset.ht - 4);
-      if (over > 0 && psvg) { const ph = parseFloat(getComputedStyle(psvg).height) || 1, zs = psvg.getBoundingClientRect().height / ph || 1, cut = Math.min(over * m.d / zs, ph - 160); if (cut > 0) { psvg.style.maxHeight = ph - cut + 'px'; lim = toU(pnl.getBoundingClientRect().bottom) + 10; } }
+      if (over > 0 && psvg) { const ph = parseFloat(getComputedStyle(psvg).height) || 1, zs = psvg.getBoundingClientRect().height / ph || 1, cut = Math.min(over * m.d / zs, ph - 160); if (cut > 0) { psvg.style.maxHeight = ph - cut + 'px'; fitPanels(root); lim = toU(pnl.getBoundingClientRect().bottom) + 10; } }
       const hx = +g.dataset.hx, hw = +g.dataset.hw, ht = +g.dataset.ht;
       if (lim + b.height > ht - 4) {
         // still no room above the head: the bubble goes beside the head (on the roomier side), without its tail
@@ -2653,13 +2684,14 @@ function layout9(root, cap) {
         const nx = side > 0 ? Math.min(324 - b.width, hx + hw + 6) : Math.max(36, hx - hw - 6 - b.width);
         g.querySelectorAll('[data-tail]').forEach(e => e.style.display = 'none');
         g.setAttribute('transform', `translate(${(nx - b.x).toFixed(1)} ${(Math.max(lim, ht + 10) - b.y).toFixed(1)})`);
-      } else if (b.y < lim) g.setAttribute('transform', `translate(0 ${(lim - b.y).toFixed(1)})`);
+      } else if (dy9 || b.y < lim) g.setAttribute('transform', `translate(0 ${Math.max(dy9, lim - b.y).toFixed(1)})`);
     });
     bb.classList.remove('measure');
   }
   if (bb) sep9(bb, pnl ? toU(pnl.getBoundingClientRect().bottom) + 10 : 96);
   if (cap) {
     const card = cap.closest('.card'), r = card.getBoundingClientRect(), h = r.height / (card.offsetHeight || r.height) || 1;
+    cap.style.bottom = '';
     if (pv.dataset.cy) { cap.style.top = Math.max(.6 * r.height, Math.min(.8 * r.height, toPx(+pv.dataset.cy) - r.top)) / h + 'px'; cap.style.translate = '0 -50%'; }
     else { cap.style.top = ''; cap.style.translate = ''; }
   }
@@ -2746,7 +2778,7 @@ function shots9(pv, m, pr, zs, cap) {
   if (pv.dataset.cam && S.length > 1) { const k = S.indexOf(wide); if (k > 0) S = [...S.slice(k), ...S.slice(0, k)]; }
   if (S.filter(s => s !== wide).length) pv._shots = S;
 }
-function fitPanels(root) {
+function fitPanels(root, more = 1) {
   root.querySelectorAll('.pnl:not(.full9) svg').forEach(svg => {
     const g = svg.querySelector('.pc') || svg;
     svg.classList.add('measure');
@@ -2758,6 +2790,14 @@ function fitPanels(root) {
     if (w / h > 3.2) { const nh = w / 3.2; y -= (nh - h) / 2; h = nh; }      // very flat content: keep some height
     if (h / w > 1.15) { const nw = h / 1.15; x -= (nw - w) / 2; w = nw; }    // very tall content: keep some width
     svg.setAttribute('viewBox', `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  });
+  if (more) root.querySelectorAll('.pnl:not(.full9) svg').forEach(svg => { // a label is at least 12 px high on any phone
+    let grew = 0; svg.classList.add('measure');
+    svg.querySelectorAll('text').forEach(e => {
+      const m = e.getCTM(), f0 = +(e.dataset.f0 || (e.dataset.f0 = parseFloat(getComputedStyle(e).fontSize))), f = m && f0 * Math.hypot(m.a, m.b);
+      const want = f && f < 12.1 ? f0 * Math.min(1.9, 12.3 / f) : f0; if (Math.abs(want - parseFloat(getComputedStyle(e).fontSize)) > .05) { e.style.fontSize = want.toFixed(2) + 'px'; grew = 1; }
+    });
+    svg.classList.remove('measure'); if (grew) fitPanels(root, 0);
   });
 }
 
@@ -3509,7 +3549,7 @@ function drawScene() {
   if (sc.t === 'play') initPlay(st, () => { if (cur && !cur.classList.contains('paused') && !cur.classList.contains('quizzing')) { togglePause(); toast('עצרנו כדי שתשחקו. נגיעה במסך ממשיכה ▶'); } });
   const A = engine() === 'audio' && audFor(vid);
   capRun(cap, sc.say, ms, A && Array.isArray(A.w) ? A.w[si] : null);
-  room9t(st.querySelector('.pv'), cap);
+  room9t(st.querySelector('.pv'), cap, sc.say);
   cur.querySelectorAll('.bars b').forEach((b, i) => {
     b.style.animation = 'none';
     b.style.transform = i < si ? 'scaleX(1)' : 'scaleX(0)';
@@ -3960,7 +4000,7 @@ function misread9(el, rtl) {
 /* how many scenes have a side button on top of a board, a panel, a text card or a slider, in this window's size.
    The self-test opens the site in small frames (360×640...) and asks each one. */
 async function railCover(words) {
-  const R = {order: [], cue: [], captions: 0, strip: [], wide: [], size: innerWidth + 'x' + innerHeight, first: !$('#browse').hidden && $('#start').hidden && $('#subs button') && $('#tools button') ? 'topics' : 'grade', scenes: 0, board: [], text: [], play: []}, still = document.createElement('style');
+  const R = {order: [], cue: [], captions: 0, strip: [], wide: [], small: [], face: [], size: innerWidth + 'x' + innerHeight, first: !$('#browse').hidden && $('#start').hidden && $('#subs button') && $('#tools button') ? 'topics' : 'grade', scenes: 0, board: [], text: [], play: []}, still = document.createElement('style');
   still.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(still);
   muted = true; playList([VIDEOS[0].id], 'בדיקה'); stop();
   const card = cur, st = card.querySelector('.stage'), cap = card.querySelector('.cap');
@@ -3987,7 +4027,17 @@ async function railCover(words) {
         st.querySelectorAll('.rows9 li>span').forEach((e, k) => read(e, sc.items[k], at));
         st.querySelectorAll('.pill.t2,.pnl svg text,.bb text').forEach(e => { const s = e.textContent.replace(/[\u2066-\u2069]/g, ''); if (/[\u05D0-\u05EA]/.test(s) && !/_ /.test(s) && !e.querySelector('textPath')) read(e, s, at); });
       }
+      // the labels of the drawings can be read on a small phone (12 px), and no board stands on a face
+      const tiny = [...st.querySelectorAll('.pnl svg text,.w9:not(.bb) text')].map(e => { const m = e.getScreenCTM(); return [m ? parseFloat(getComputedStyle(e).fontSize) * Math.hypot(m.a, m.b) : 99, e.textContent.replace(/[\u2066-\u2069]/g, '')]; }).filter(x => x[0] < 11.95).sort((a, b) => a[0] - b[0]);
+      if (tiny.length) R.small.push(`${at} ${tiny[0][0].toFixed(1)} "${tiny[0][1].slice(0, 14)}" (${tiny.length})`);
+      const pn = st.querySelector('.pnl'), c9 = st.querySelector('.ch9');
+      if (pn && c9 && LAST9 && LAST9.acts.length) { const b = pn.getBoundingClientRect(), m = c9.getScreenCTM(), d = Math.max(...LAST9.acts.map(a => { const x = m.e + a.X * m.a, r = 34 * a.s * m.a, y0 = m.f + (a.headY - 40 * a.s) * m.d, y1 = m.f + (a.headY + 36 * a.s) * m.d; return x + r > b.left && x - r < b.right ? (b.bottom - y0) / (y1 - y0) : 0; })); if (d > .06) R.face.push(`${at} ${(d * 100).toFixed(0)}%`); }
       // every close-up: the background reaches the edges of the screen, and a card of text stays inside it
+      if (pv.classList.contains('t9')) {
+        room9t(pv, cap, sc.say);
+        const y = Math.max(...[...pv.children].map(e => e.getBoundingClientRect().bottom)), {ws, ch} = chunks9(sc.say), L = ch.map(k => { const c = cap.cloneNode(false); c.innerHTML = capHTML(k.map(j => ws[j])); return c; });
+        card.append(...L); const c = Math.min(...L.map(e => e.getBoundingClientRect().top)); L.forEach(e => e.remove()); if (y > c + 1) R.text.push(`${at} (over the captions, ${(y - c).toFixed(0)} px)`);
+      }
       const C = card.getBoundingClientRect(), W = pv.offsetWidth, H = pv.offsetHeight, t9 = pv.classList.contains('t9'), U = [...pv.querySelectorAll('[data-u]')]; let gap = 0, out = 0;
       for (let k = pv._shots ? pv._shots.length : t9 ? 4 : 0; k > 0; k--) {
         cut9(card, false);
@@ -4056,7 +4106,7 @@ async function regressions(err, R) {
     const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;top:0;left:0;width:${w}px;height:${h}px;border:0;z-index:99`;
     const ready = new Promise(r => fr.addEventListener('load', r)); fr.src = location.pathname; document.body.appendChild(fr); await ready; await sleep(100);
     try {
-      const C = await fr.contentWindow.__galgeletRailCover(w === 390); R.cover[C.size] = {scenes: C.scenes, board: C.board.length, text: C.text.length, play: C.play.length, strip: C.strip.length, wide: C.wide.length}; if (C.captions) R.order = {captions: C.captions, wrong: C.order.length};
+      const C = await fr.contentWindow.__galgeletRailCover(w === 390); R.cover[C.size] = {scenes: C.scenes, board: C.board.length, text: C.text.length, play: C.play.length, strip: C.strip.length, wide: C.wide.length, small: C.small.length, face: C.face.length}; if (C.captions) R.order = {captions: C.captions, wrong: C.order.length};
       if (C.order.length) err(`${C.order.length} lines are not read in the right order (${C.order.slice(0, 4).join(' · ')})`);
       if (C.cue.length) err(`a drawing waits for a word that is not in the text (${C.cue.join(', ')})`);
       if (C.strip.length) err(`${C.size}: the edge of the background shows in a close-up in ${C.strip.length} scenes (${C.strip.slice(0, 5).join(', ')})`);
