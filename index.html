@@ -270,7 +270,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .vis.stg svg{background:#ffffff17;border:3px solid #151515;border-radius:18px;box-shadow:0 6px 0 #00000059}
 .k{background:#1e3a8a;color:#fff;border:2.5px solid #fff;border-radius:12px;padding:5px 12px;font-size:15px;transform:rotate(-2deg);box-shadow:0 4px 0 #00000066}
 .cap{background:none;inset-inline:10px 66px;bottom:96px;padding:0 4px;text-align:center;font-size:clamp(22px,6.6vw,30px);font-weight:900;line-height:1.22;color:#fff;text-shadow:2px 2px 0 #111,-2px 2px 0 #111,2px -2px 0 #111,-2px -2px 0 #111,0 3px 0 #111,3px 0 0 #111,0 -3px 0 #111,-3px 0 0 #111,0 6px 10px #0009}
-.cap em{font-style:normal;color:var(--y)}
+.cap em{font-style:normal;color:var(--y);display:inline-block}
 .big,.year,.num{text-shadow:2px 2px 0 #111,-2px 2px 0 #111,2px -2px 0 #111,-2px -2px 0 #111,0 4px 0 #111}
 /* interactive scenes (t:'play'): drag the sliders and watch the graph change */
 .play{width:calc(100% + 58px);margin-inline-end:-58px;background:#0000002e;border:3px solid #151515;border-radius:18px;padding:6px 10px 10px;box-shadow:0 6px 0 #00000059}
@@ -313,6 +313,7 @@ svg.measure *{animation:none!important}
 .pill{display:inline-block;max-width:92%;background:#2b59c3;color:#fff;border:3px solid #1b1b1b;border-radius:14px;padding:4px 16px 6px;font-weight:900;font-size:clamp(17px,5vw,22px);line-height:1.25;transform:rotate(-3deg);box-shadow:0 5px 0 #0006;animation:pop .4s cubic-bezier(.2,.9,.3,1.3) both;text-align:center}
 .pill.t2{background:var(--bg);color:var(--fg);transform:rotate(var(--r));font-size:clamp(16px,4.6vw,20px)}
 .syl{display:inline-block;max-width:94%;background:#fff;color:#1b1b1b;border:2.5px solid #1b1b1b;border-radius:10px;padding:3px 11px 4px;font-weight:800;font-size:clamp(13px,3.8vw,16px);line-height:1.3;text-align:center;box-shadow:0 3px 0 #0006;animation:pop .4s .5s both} /* what is out of this year's exam (scene field syl): on the screen only, so next year the recording stays good */
+.pill bdi{display:inline-block}
 .hl{margin:0;font-size:clamp(26px,7.6vw,38px);font-weight:900;line-height:1.08;text-align:center;color:#fff;text-shadow:var(--ol),0 6px 10px #0008;text-wrap:balance;animation:pop .45s .1s both}
 .hl.sm{font-size:clamp(20px,5.6vw,28px)}
 .hud{position:absolute;top:calc(var(--bt) + 12px);inset-inline-start:12px;z-index:4;display:flex;gap:6px;pointer-events:none}
@@ -435,7 +436,7 @@ svg.measure *{animation:none!important}
 .bd9.nb{background:repeating-linear-gradient(#0000 0 calc(1.42em - 1px),#9fc3e6 calc(1.42em - 1px) 1.42em) 0 6px,#fffdf4;border-color:#d8d2bd;color:#22304f}.bd9.nb .ln.lit,.bd9.nb .ln{color:#22304f}
 .nt9{flex:none;white-space:pre;font-size:clamp(13px,3.7vw,16px);font-weight:700;color:#c9d5f0;text-align:center}
 .card.bs9.txs .cap{bottom:max(90px,calc(env(safe-area-inset-bottom) + 78px));inset-inline:16px;font-size:clamp(22px,6.5vw,33px);line-height:1.12}
-.card.bs9 .cap bdi{white-space:nowrap}
+.card.bs9 .cap .fm{white-space:nowrap}
 @media (min-height:881px){.pv.b9{bottom:max(300px,calc(env(safe-area-inset-bottom) + 296px))}.card.bs9.txs .cap{bottom:max(200px,calc(env(safe-area-inset-bottom) + 196px));inset-inline:64px}} /* here the side buttons stand in a column: the board ends above them, the caption is beside them */
 .guess.hold{background:none;inset:auto 0 0;padding:0 18px max(20px,env(safe-area-inset-bottom));gap:8px;overflow:visible;text-align:center}
 .guess.hold h3{font-size:clamp(20px,6vw,28px)}.guess.hold .gskip{background:#ffd60a;color:#111;border:3px solid #1b1b1b;box-shadow:0 4px 0 #0006;font-size:18px;padding:10px 24px;min-height:50px}
@@ -604,7 +605,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;',
 /* ======================================================================= */
 
 /* ---------- illustrations (320×200, drawn as SVG) ---------- */
-const tx = (x, y, s, cls = 'tx', size) => `<text x="${x}" y="${y}" class="${cls}"${size ? ` style="font-size:${size}px"` : ''}>${esc(s)}</text>`;
+const tx = (x, y, s, cls = 'tx', size) => `<text x="${x}" y="${y}" class="${cls}"${size ? ` style="font-size:${size}px"` : ''}${rtl(s)}>${esc(iso(s))}</text>`;
 const arr = (x1, y1, x2, y2, c = '') => { const a = Math.atan2(y2 - y1, x2 - x1), h = 14, p = d => `${(x2 - h * Math.cos(a + d)).toFixed(1)} ${(y2 - h * Math.sin(a + d)).toFixed(1)}`; return `<path d="M${x1} ${y1}L${x2} ${y2}M${p(-.5)}L${x2} ${y2}L${p(.5)}" class="st thick ${c}"/>`; };
 const die = (x, y, r, p, d) => `<g transform="translate(${x} ${y}) rotate(${r})"><g class="wig" style="--d:${d}s"><rect x="-38" y="-38" width="76" height="76" rx="14" class="f"/>${p.map(([a, b]) => `<circle cx="${a * 22}" cy="${b * 22}" r="7" class="fk"/>`).join('')}</g></g>`;
 const P = (x, y, s, d = 0, cls = 'f') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="ap ${cls}" style="--d:${d}s"><circle cx="0" cy="-34" r="10"/><path d="M-14 0Q-14-20 0-20Q14-20 14 0Z"/></g></g>`;
@@ -773,18 +774,30 @@ const ACT = {
   shrug: {fa: '-95', ba: '95', hd: '-6;6;-6', hdd: 1, m: 'n', mood: 'think'},
   wave:  {fa: '-150;-120;-150', fd: .5, ba: '6', m: 'happy', mood: 'happy'}
 };
-const heFirst = s => { const m = String(s).match(/[A-Za-z\u0370-\u03FF\u0590-\u05FF]/); return !!m && /[\u0590-\u05FF]/.test(m[0]); };
+// is this line read from right to left? Yes if it starts in Hebrew, and also if it is a Hebrew sentence that only starts with an
+// English word or a formula ("agree הוא פועל, ולכן…", "Passive: כשמה שקרה חשוב…"). A formula with a Hebrew unit or name in it is not
+const heFirst = s => {
+  s = String(s); const i = s.search(/[A-Za-z\u0370-\u03FF\u0590-\u05FF]/); if (i < 0 || !/[\u05D0-\u05EA]/.test(s)) return false;
+  if (/[\u0590-\u05FF]/.test(s[i])) return true;
+  const a = s.slice(0, s.search(/[\u0590-\u05FF]/)), n = s.match(/[\u05D0-\u05EA][\u0590-\u05FF"]*/g).length;
+  return /[,;.?!]\s[\u0590-\u05FF]/.test(s) || !/[=<>+\u2212\u00d7\u00f7\u00b7:|/\u2190-\u21FF\u2248-\u22FF]/.test(a) && /\s$/.test(a) || n > 1 && /[A-Za-z]:\s(\d+\s)?$/.test(a) || n > 4;
+};
 const rtl = s => heFirst(s) ? ' direction="rtl"' : '';
 // in Hebrew-first text, keep each math/Latin run in its own left-to-right island
 // a colon ends an island: in "ב־2: (2, 0, −4)" the 2 is read first · arrows stay outside the islands and point the way the line is read (⇐ in Hebrew lines, ⇒ in math lines)
 // an operator that joins Hebrew and a formula stays outside the island ("מחזור = 2π/B"), so that it is read in its place
 const ARR = /([\u21D0\u21D2\u2190\u2192])/, toR = {'\u2192': '\u2190', '\u21D2': '\u21D0'}, toL = {'\u2190': '\u2192', '\u21D0': '\u21D2'};
-const runs = (s, wrap, wrapR) => { s = String(s); return heFirst(s) ? s.replace(/[^\u0590-\u05FF]+/g, (m, at, all) => m.replace(/(\S):(?=\s)/g, '$1\u0001:').replace(/([+\u00b7]) \.\.\./g, '$1 \u2026').split(/([\u21D0\u21D2\u2190\u2192])|\u0001/).filter(p => p).map((p, k, P) => { if (ARR.test(p)) return toR[p] || p; const r = p.match(/^([\s,:!?.\u00b7]*)([\s\S]*?)([\s,:!?.\u00b7]*)$/), o = at && !k && r[2].match(/^[=+\u2212\u00d7\u00f7<>\u2248\u2260\u2264\u2265]\s+/), e = at + m.length < all.length && k === P.length - 1 && r[2].match(/\s+[=+\u2212\u00d7\u00f7<>\u2248\u2260\u2264\u2265]$/); if (o) { r[1] += o[0]; r[2] = r[2].slice(o[0].length); } if (e && r[2].length > e[0].length) { r[2] = r[2].slice(0, -e[0].length); r[3] = e[0] + r[3]; } return /[A-Za-z0-9\u0370-\u03FF]/.test(r[2]) ? r[1] + wrap(r[2]) + r[3] : p; }).join('')) : s.replace(/[\u21D0\u2190]/g, c => toL[c]).replace(/[\u0590-\u05FF]+(?:[\s\u05BE]+[\u0590-\u05FF]+)*/g, wrapR); };
+// a line with both ← and → ("0 ← 7 → 14") shows directions, not a next step: its arrows stay as they were written
+const runs = (s, wrap, wrapR, he = heFirst(s)) => { s = String(s); const both = /\u2190/.test(s) && /\u2192/.test(s), flip = m => (c => both ? c : m[c] || c); return he ? s.replace(/[^\u0590-\u05FF]+/g, (m, at, all) => m.replace(/(\S)(\s?):(?=\s)/g, '$1\u0001$2:').replace(/([+\u00b7]) \.\.\./g, '$1 \u2026').split(/([\u21D0\u21D2\u2190\u2192])|\u0001/).filter(p => p).map((p, k, P) => { if (ARR.test(p)) return flip(toR)(p); const r = p.match(/^([\s,:!?.\u00b7]*)([\s\S]*?)([\s,:!?.\u00b7]*)$/), o = at && !k && r[2].match(/^[=+\u2212\u00d7\u00f7<>\u2248\u2260\u2264\u2265]\s+/), e = at + m.length < all.length && k === P.length - 1 && r[2].match(/\s+[=+\u2212\u00d7\u00f7<>\u2248\u2260\u2264\u2265]$/); if (o) { r[1] += o[0]; r[2] = r[2].slice(o[0].length); } if (e && r[2].length > e[0].length) { r[2] = r[2].slice(0, -e[0].length); r[3] = e[0] + r[3]; } if (/=$/.test(r[2]) && r[3].trim() === '?') { r[2] += r[3]; r[3] = ''; } return /[A-Za-z0-9\u0370-\u03FF]/.test(r[2]) ? r[1] + wrap(r[2]) + r[3] : p; }).join('')) : s.replace(/[\u21D0\u2190]/g, flip(toL)).replace(/[\u0590-\u05FF]+(?:(?:[\s\u05BE]+|\/)[\u0590-\u05FF]+)*(?:\s\([\s\u0590-\u05FF]+\))?/g, wrapR); };
 const iso = s => runs(s, x => '\u2066' + x + '\u2069', x => '\u2067' + x + '\u2069');
 const bdi = s => { const t = esc(iso(s)).replace(/\u2066/g, '<bdi dir="ltr">').replace(/\u2067/g, '<bdi dir="rtl">').replace(/\u2069/g, '</bdi>'); return heFirst(s) ? t : `<bdi dir="ltr">${t}</bdi>`; };
+// a title whose words pop in one by one (a line never starts with = or ⇒): every English or math run is one piece, and so are the Hebrew words of a line that is read
+// from left to right ("f′(x₀) = שיפוע המשיק")
+const head9 = s => { const he = heFirst(s), out = ['']; const t = iso(s); let d = 0, i = -1; for (const c of t) { i++; if (c === '\u2066' || c === '\u2067') d++; if (c === '\u2069') d--; if (c === ' ' && !d && (he || !/^ [=\u21D2\u2192] /.test(t.slice(i)))) out.push(''); else out[out.length - 1] += c; }
+  return `${he ? '' : ' dir="ltr"'}>` + out.filter(Boolean).map((w, i) => `<span style="--i:${i}">${esc(w).replace(/\u2066/g, '<bdi dir="ltr">').replace(/\u2067/g, '<bdi dir="rtl">').replace(/\u2069/g, '</bdi>')}</span>`).join(' '); };
 const rot = (v, d, begin = '0s') => !v ? '' : String(v).includes(';') ? `<animateTransform attributeName="transform" type="rotate" values="${v}" dur="${d}s" begin="${begin}" repeatCount="indefinite"/>` : '';
 const rotA = v => v && !String(v).includes(';') ? ` transform="rotate(${v})"` : '';
-const wrapT = (t, n = 15) => { const out = []; let line = ''; String(t).split(' ').forEach(w => { if (line && (line + ' ' + w).length > n) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; }); if (line) out.push(line); return out.slice(0, 4); };
+const wrapT = (t, n = 15) => { const out = []; let line = ''; String(t).replace(/ ([=<>\u2248\u2264\u2265]) (?=[^\u0590-\u05FF]{1,6}$)/g, '\u00a0$1\u00a0').split(' ').forEach(w => { if (line && (line + ' ' + w).length > n) { out.push(line); line = w; } else line = line ? line + ' ' + w : w; }); if (line) out.push(line); return out.slice(0, 4); };
 function bubble(x, yb, t, think, d = .4) {
   const L = wrapT(t), w = Math.max(54, Math.max(...L.map(l => l.length)) * 7.6 + 22), h = L.length * 16 + 12, cx = Math.min(316 - w / 2, Math.max(4 + w / 2, x)), top = Math.max(2, yb - h);
   const tail = think ? `<circle cx="${x + 4}" cy="${top + h + 6}" r="3.5" fill="#fff"/><circle cx="${x + 8}" cy="${top + h + 13}" r="2.2" fill="#fff"/>` : `<path d="M${Math.min(cx + w / 2 - 12, Math.max(cx - w / 2 + 12, x)) - 6} ${top + h - 1}L${x} ${top + h + 9}L${Math.min(cx + w / 2 - 12, Math.max(cx - w / 2 + 12, x)) + 6} ${top + h - 1}Z" fill="#fff"/>`;
@@ -1761,9 +1774,7 @@ function text9(sc, k) {
     case 'list': m = `<ol class="rows9">${sc.items.map((x, i) => `<li data-u style="--d:${(i * .55).toFixed(2)}s"><b>${i + 1}</b><span>${bdi(x)}</span></li>`).join('')}</ol>`; break;
     case 'play': return `${sun}<div class="pv t9">${k}${playHTML(sc)}${sc.big ? `<h3 class="hl sm">${bdi(sc.big)}</h3>` : ''}</div>`;
     default: {
-      const s = String(sc.big ?? ''), he = heFirst(s), ch = [];
-      s.split(' ').forEach(w => { const lat = !/[\u0590-\u05FF]/.test(w); if (he && lat && ch.length && ch[ch.length - 1].lat) ch[ch.length - 1].w += ' ' + w; else ch.push({w, lat}); });
-      m = s ? `<h3 class="big9"${he ? '' : ' dir="ltr"'}>${ch.map((c, i) => `<span style="--i:${i}"${he ? (c.lat && /[A-Za-z0-9\u0370-\u03FF]/.test(c.w) ? ' dir="ltr"' : '') : (c.lat ? '' : ' dir="rtl"')}>${esc(c.w)}</span>`).join(' ')}</h3>` : '';
+      m = String(sc.big ?? '') ? `<h3 class="big9"${head9(sc.big)}</h3>` : '';
     }
   }
   const pic = sc.v && VIS[sc.v[0]] ? `<div class="pnl vis9"><svg viewBox="0 0 320 200">${VIS[sc.v[0]](sc.v[1] || {})}</svg></div>` : '';
@@ -2294,10 +2305,7 @@ function sceneHTML(sc, v) {
     case 'board': return `<div class="b9 rv9">${k}${board9(sc)}</div>`;
     case 'play': return playHTML(sc) + (sc.k || sc.big ? `<div class="txt">${k}${sc.big ? `<h3 class="big" style="font-size:clamp(20px,5.6vw,28px)">${bdi(sc.big)}</h3>` : ''}</div>` : '');
     default: {
-      // words pop in one by one; in Hebrew lines, a run of math/Latin words stays together left-to-right
-      const s = String(sc.big ?? ''), he = heFirst(s), ch = [];
-      s.split(' ').forEach(w => { const lat = !/[\u0590-\u05FF]/.test(w); if (he && lat && ch.length && ch[ch.length - 1].lat) ch[ch.length - 1].w += ' ' + w; else ch.push({w, lat}); });
-      m = `<h3 class="big"${he ? '' : ' dir="ltr"'}>${ch.map((c, i) => `<span style="--i:${i}"${he ? (c.lat && /[A-Za-z0-9\u0370-\u03FF]/.test(c.w) ? ' dir="ltr"' : '') : (c.lat ? '' : ' dir="rtl"')}>${esc(c.w)}</span>`).join(' ')}</h3>`;
+      m = `<h3 class="big"${head9(sc.big ?? '')}</h3>`;
     }
   }
   if (sc.c && !sc.big && !sc.k) return stage(sc.c);
@@ -2491,8 +2499,22 @@ function play(card) {
 }
 /* captions: a few words at a time, the key word highlighted (short-form video style) */
 let capT = 0;
-// a formula inside a caption keeps its own direction: (1, 0, 2) · AC' · −2
-const capFmt = t => { const m = String(t).match(/^([\u0590-\u05FF]*\u05BE)?([^\u0590-\u05FF]*?)([.,:;?!]*)$/); return m && /[A-Za-z0-9½]/.test(m[2]) && /['(−+=√]/.test(m[2]) ? esc(m[1] || '') + `<bdi dir="ltr">${esc(m[2])}</bdi>` + esc(m[3]) : esc(t); };
+// The words of one caption, the longest one coloured. A caption is read from right to left; every run of English words, numbers or a
+// formula in it is one left-to-right piece, with the coloured word inside it. (The coloured word is a box of its own, so the browser does
+// not see letters there: without the pieces "Past Simple" turns into "Simple Past".) A caption that is all English is read from left to right
+function capHTML(words) {
+  const w = join9(words), s = w.join(' '), n = s.length, isl = Array(n).fill(0), key = Array(n).fill(0), fm = Array(n).fill(0); let hi = 0, at = 0, k = 0;
+  w.forEach((x, i) => { if (wlen(x) > wlen(w[hi])) hi = i; });
+  if (/[A-Za-z]/.test(s) && !/[\u05D0-\u05EA]/.test(s)) isl.fill(1);
+  else for (const m of s.matchAll(/[^\u0590-\u05FF]+/g)) { // (as in runs(): a colon ends a piece, and the punctuation around it stays outside)
+    let p = m.index;
+    for (const q of m[0].replace(/(\S):(?=\s)/g, '$1\n:').split('\n')) { const r = q.match(/^([\s,:;!?.\u2026]*)([\s\S]*?)[\s,:;!?.\u2026]*$/); if (/[A-Za-z0-9\u0370-\u03FF\u00BD]/.test(r[2])) isl.fill(++k, p + r[1].length, p + r[1].length + r[2].length); p += q.length; }
+  }
+  w.forEach((x, i) => { if (i === hi && wlen(x) >= 2) key.fill(1, at, at + x.length); if (/['\u2032(\u2212+=\u221a]/.test(x)) for (let j = at; j < at + x.length; j++) fm[j] = isl[j] && 1; at += x.length + 1; });
+  const cut = (a, b, K, f) => { let o = ''; for (let i = a, e; i < b; i = e) { e = i + 1; while (e < b && K[e] === K[i]) e++; o += f(i, e); } return o; };
+  const cls = /\d/.test(w[hi]) ? ' class="g"' : '', word = (a, b) => cut(a, b, fm, (x, y) => fm[x] ? `<bdi dir="ltr" class="fm">${esc(s.slice(x, y))}</bdi>` : esc(s.slice(x, y)));
+  return cut(0, n, isl, (a, b) => { const h = cut(a, b, key, (x, y) => key[x] ? `<em${cls}>${word(x, y)}</em>` : word(x, y)); return isl[a] ? `<bdi dir="ltr">${h}</bdi>` : h; }).replace(/\u05BE(?=(<\/em>)?<bdi)/g, '\u05BE\u2060');
+}
 const join9 = w => { const o = []; let open = false; w.forEach(x => { if (open) o[o.length - 1] += ' ' + x; else o.push(x); if (/\([^)\u0590-\u05FF]*$/.test(x)) open = true; else if (x.includes(')')) open = false; }); return o; };
 /* the clock of the captions when a phone voice reads a text with pauses: it is set right at every part, and does not run ahead
    of a voice that is slower than the estimate */
@@ -2513,14 +2535,11 @@ function capRun(cap, text, ms, times) {
   const T9 = useAud ? times : estStarts9(ws, ws.map((_, i) => [i]), ms, sc), lip = {j: -1, v: []}; // when every word starts
   capSync = eachW ? (from, to, wait) => { el = eachW[from] || 0; most = to < ws.length ? eachW[to] - 1 : Infinity; return (to < ws.length ? eachW[to] : ms * .95) - el - wait * 1000 / rate; } : null; // gives back how long this part should take
   const show = k => {
-    const w = join9(ch[k].map(i => ws[i])); let hi = 0;
-    w.forEach((x, i) => { if (len(x) > len(w[hi])) hi = i; });
-    const col = /\d/.test(w[hi]) ? ' class="g"' : '';
-    cap.innerHTML = w.map((x, i) => i === hi && len(x) >= 2 ? `<em${col}>${capFmt(x)}</em>` : capFmt(x)).join(' ');
+    const one = ch[k].length < 2; cap.innerHTML = capHTML(ch[k].map(i => ws[i]));
     if (card.classList.contains('solemn')) { if (cap.animate) cap.animate([{opacity: 0}, {opacity: 1}], {duration: 260}); return; }
     an9(cap, [{opacity: 0, transform: `scale(.8) rotate(${k % 2 ? 1.6 : -1.6}deg)`}, {opacity: 1, offset: .4}, {transform: 'none'}], 240, BACK9);
-    const em = cap.querySelector('em'); if (em && w.length > 1) { em.style.display = 'inline-block'; an9(em, [{transform: 'scale(.86)'}, {transform: 'none'}], 300, BACK9, {delay: 60, fill: 'backwards'}); }
-    if (em && len(w[hi]) >= 4 && sc.t !== 'board') stress9(card);
+    const em = [...cap.querySelectorAll('em')]; if (!one) em.forEach(e => an9(e, [{transform: 'scale(.86)'}, {transform: 'none'}], 300, BACK9, {delay: 60, fill: 'backwards'}));
+    if (len(em.map(e => e.textContent).join('')) >= 4 && sc.t !== 'board') stress9(card);
   };
   const tick = () => {
     if (!card || !card.isConnected || card.classList.contains('quizzing')) return clearInterval(capT);
@@ -2911,7 +2930,7 @@ addEventListener('claude:export', e => e.detail.setRows('#feed', VIDEOS.map(v =>
 
 /* ---------- for learn.js (summaries, review, streaks, search, plan) and for the post-update check ---------- */
 window.Galgelet = {
-  VIDEOS, SUB, GRADES, byId, store, esc, bdi, askH, qs, sceneHTML, scene9, fitPanels, layout9, cut9, beat9, chunks9, estStarts9, plan9, get last9() { return LAST9; }, initPlay, toast, sfx,
+  VIDEOS, SUB, GRADES, byId, store, esc, bdi, askH, qs, sceneHTML, capHTML, rtlLine: heFirst, scene9, fitPanels, layout9, cut9, beat9, chunks9, estStarts9, plan9, get last9() { return LAST9; }, initPlay, toast, sfx,
   // what is playing now (for tests): clip, scene, which voice, is the recording sounding
   get now() { return {id: vid ? vid.id : null, si, engine: vid ? engine() : null, audio: !au.paused && auMode === 'clip', t: +au.currentTime.toFixed(2)}; },
   addXp: (n, why, quiet) => addXp(n, why, quiet), solemn,
