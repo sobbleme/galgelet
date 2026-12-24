@@ -378,6 +378,36 @@ svg.measure *{animation:none!important}
 [data-r=hd],[data-r=fc]{transition:transform .34s var(--eo)}
 [data-r=pu]{transition:transform .11s var(--eo)}[data-r=bw]{transition:transform .16s var(--eo)}
 .solemn [data-r=lo],.solemn [data-r=sw]{animation-duration:4.5s}.solemn [data-r=lo]{--a:1.2deg!important}
+/* the background: one slow thing at a time */
+[data-r=am]{animation:dr9 9s var(--sine) calc(var(--t0,0s) + var(--l,0s)) infinite alternate}
+@keyframes dr9{from{transform:translateX(calc(var(--k,8px)*-1))}to{transform:translateX(var(--k,8px))}}
+@keyframes sy9{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+@keyframes gr9{from{transform:scale(.985)}to{transform:scale(1.035)}}
+@keyframes gl9{from{opacity:.1}to{opacity:.34}}
+@keyframes tw9{from{opacity:1}to{opacity:.3}}
+@keyframes cu9{from{transform:scaleX(.98)}to{transform:scaleX(1.09)}}
+@keyframes trn9{to{transform:rotate(360deg)}}
+@keyframes ray9{to{transform:rotate(72deg)}}
+@keyframes bu9{0%{transform:none;opacity:1}100%{transform:translateY(-30px) scale(1.5);opacity:0}}
+@keyframes fly9{0%{transform:translateX(-50px)}30%,100%{transform:translateX(420px)}}
+@keyframes flap9{from{transform:scaleY(1)}to{transform:scaleY(-.5) translateY(5px)}}
+@keyframes bob9{from{transform:translateY(-5px)}to{transform:translateY(6px)}}
+@keyframes wv9{to{transform:translateX(-120px)}}
+@keyframes st9{0%,88%{transform:none;opacity:0}90%{opacity:1}97%{opacity:1}100%{transform:translateX(230px);opacity:0}}
+.bgw{animation-name:kbb}.bgw.punch{animation-name:pub}.bgw.punch2{animation-name:pub2}.bgw.kb2{animation-name:kb2b}
+@keyframes kbb{to{transform:scale(1.04)}}@keyframes kb2b{to{transform:scale(1.015)}}
+@keyframes pub{0%{transform:scale(1)}5%{transform:scale(1.1)}100%{transform:scale(1.12)}}
+@keyframes pub2{0%{transform:scale(1)}6%{transform:scale(1.045)}100%{transform:scale(1.06)}}
+/* from scene to scene (see kind9) */
+.out9{position:absolute;inset:0;pointer-events:none}
+.stage[data-in]:not([data-in=first]):not([data-in=soft]) .pv{animation:none}
+.stage[data-in=push]{animation:inL .46s var(--eio) both}.go-push{animation:outR .46s var(--eio) both}
+@keyframes inL{from{transform:translateX(-100%)}}@keyframes outR{to{transform:translateX(100%)}}
+.stage[data-in=open]{animation:iris .44s var(--eio) both}
+@keyframes iris{from{clip-path:circle(0% at 50% 60%)}to{clip-path:circle(125% at 50% 60%)}}
+.go-close{animation:goup .34s cubic-bezier(.4,0,1,1) both}.stage[data-in=close]{animation:comeup .5s var(--eo) both}
+@keyframes goup{to{transform:scale(1.35);opacity:0}}@keyframes comeup{from{transform:scale(.9)}}
+.go-fade{animation:gofade .3s var(--eo) both}@keyframes gofade{to{opacity:0}}
 /* beats: lines that wait for the voice, the line being told, the panel that comes forward */
 .pv .w8{opacity:0!important;animation:none!important}
 /* a slow lesson (scene t:'board'): a drawing, a board written row by row, and the captions under them */
@@ -1291,11 +1321,11 @@ const nod9 = (a, k = 0) => an9(jo9(a, 'hg'), NOD9[k % 3], 340);
 const brow9 = (a, y, ms) => { set9(a, 'bw', `translateY(${y}px)`); clearTimeout(a.bt); a.bt = setTimeout(() => set9(a, 'bw', 'none'), ms); };
 const mouth9 = (a, m) => { if (a.m === m) return; a.m = m; const e = jo9(a, 'mo'); if (!e) return; if (a.rest === undefined) a.rest = e.innerHTML; e.innerHTML = m ? MO9[m] : a.rest; };
 // who may move: not in a clip about the Holocaust, and not in a scene marked calm
-const alive9 = card => { const pv = card && card.querySelector('.pv'), L = pv && pv._a; return L && L.acts.length && !L.still && !card.classList.contains('paused') ? L : null; };
+const alive9 = card => { const pv = card && card.querySelector('.stage .pv'), L = pv && pv._a; return L && L.acts.length && !L.still && !card.classList.contains('paused') ? L : null; };
 /* the mouth of whoever talks follows the voice, word by word, and closes when the voice rests. When two people talk, the
    other one goes on after every sentence. T: when each word starts, un: 1 for seconds and 1000 for milliseconds */
 function lips9(card, ws, T, t, un, st) {
-  const pv = card.querySelector('.pv'), L = pv && pv._a; if (!L || !L.talk.length || RM.matches) return;
+  const pv = card.querySelector('.stage .pv'), L = pv && pv._a; if (!L || !L.talk.length || RM.matches) return;
   let j = st.j; while (j + 1 < T.length && t >= T[j + 1]) j++;
   if (j !== st.j) { if (j > 0 && st.j >= 0 && /[.!?]["”׳']?$/.test(ws[j - 1])) { mouth9(L.talk[L.sp], ''); L.sp = (L.sp + 1) % L.talk.length; } st.j = j; st.v = mouths9(ws[j] || ''); }
   if (j < 0) return;
@@ -1335,11 +1365,11 @@ function notice9(card) {
 }
 /* the camera: a shot is a point u that stays in place and a zoom z. The background is farther away, so it moves less, and
    the picture gets depth. After a cut the camera does not stand still: it goes on moving in very slowly. */
-const cam9 = (u, z, w, k) => { const q = 1 + (z - 1) * k; return `translate(${(u[0] * (1 - q)).toFixed(1)}px,${(u[1] * (1 - q)).toFixed(1)}px) scale(${q.toFixed(4)})`; };
+const cam9 = (u, z, k) => { const q = 1 + (z - 1) * k; return `translate(${(u[0] * (1 - q)).toFixed(1)}px,${(u[1] * (1 - q)).toFixed(1)}px) scale(${q.toFixed(4)})`; };
 function shoot9(pv, u, z, glide) {
   pv.querySelectorAll('.camw').forEach(e => {
     const k = e.classList.contains('bgw') ? .5 : 1, cs = getComputedStyle(e), m = new DOMMatrixReadOnly(cs.transform), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
-    const from = `translate(${(ox * (1 - m.a) + m.e).toFixed(1)}px,${(oy * (1 - m.d) + m.f).toFixed(1)}px) scale(${m.a.toFixed(4)})`, to = cam9(u, z, 0, k), end = cam9(u, z * 1.035, 0, k);
+    const from = `translate(${(ox * (1 - m.a) + m.e).toFixed(1)}px,${(oy * (1 - m.d) + m.f).toFixed(1)}px) scale(${m.a.toFixed(4)})`, to = cam9(u, z, k), end = cam9(u, z * 1.035, k);
     if (e._c) e._c.cancel();
     e.style.animation = 'none'; e.style.transformOrigin = '0 0'; e.style.transform = to;
     e._c = an9(e, glide ? [{transform: from, easing: EIO9}, {transform: to, offset: .13, easing: 'linear'}, {transform: end}] : [{transform: to}, {transform: end}], 6000, 'linear', {fill: 'forwards'});
@@ -1348,7 +1378,7 @@ function shoot9(pv, u, z, glide) {
 // a cut: the next framing of the scene (wide, close-up on the speaker, wide, a closer close-up...). The end of a sentence
 // gets a hard cut, like an edit; in the middle of one the camera glides
 function cut9(card, glide) {
-  const pv = card && card.querySelector('.pv'); if (!pv || card.classList.contains('solemn')) return;
+  const pv = card && card.querySelector('.stage .pv'); if (!pv || card.classList.contains('solemn')) return;
   const S = pv.hasAttribute('data-cut') && pv._shots, pnl = pv.querySelector('.pnl'), n = +pv.dataset.n || 0;
   pv.dataset.n = n + 1;
   if (S && S.length) {
@@ -1368,7 +1398,7 @@ function cut9(card, glide) {
 }
 // another face: the character looks the other way, changes between talking and pointing, or reacts to a question
 function face9(card, q) {
-  const pv = card.querySelector('.pv'), L = pv && pv._a; if (!L || !L.acts.length) return;
+  const pv = card.querySelector('.stage .pv'), L = pv && pv._a; if (!L || !L.acts.length) return;
   pv.querySelectorAll('.mk9').forEach(e => e.remove());
   const n = pv._f = (pv._f || 0) + 1, A = L.acts, a = q === '?' || q === '!' ? A[L.mi] : A[(L.mi + n - 1) % A.length], d = a.o.do || 'idle';
   const neutral = (a.o.mood || (ACT[d] || ACT.idle).mood || 'n') === 'n';
@@ -1392,7 +1422,7 @@ function face9(card, q) {
   }
 }
 function beat9(card, b) {
-  const pv = card.querySelector('.pv'); if (!pv) return;
+  const pv = card.querySelector('.stage .pv'); if (!pv) return;
   if (b.u !== undefined && pv.classList.contains('b9')) {
     const el = [...pv.querySelectorAll(`[data-f="${b.u}"]`)], L = [...el.filter(e => e.closest('.bd9')).map(e => e.closest('.ln')), ...pv.querySelectorAll(`.ln[data-l~="${b.u}"]`)];
     pv.querySelectorAll(`[data-o="${b.u}"]`).forEach(e => e.classList.add('gone'));
@@ -1435,16 +1465,26 @@ function bubble9(x, yb, t, think, d, hw = 50, lo = 44, hi = 316, o = {}) {
     L.map((l, i) => `<text x="${cx}" y="${top + 14 + fs * .82 + i * (fs + 5)}" class="txd" style="font-size:${fs}px"${rtl(l)}>${esc(iso(l))}</text>`).join('') + '</g></g>';
 }
 
-/* --- full-screen backgrounds (360×640, floor at y=604) --- */
-const win9 = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#bfe6ff"${ol(4)}/><ellipse cx="${x + w * .62}" cy="${y + h * .38}" rx="${w * .2}" ry="${h * .1}" fill="#fff"/><ellipse cx="${x + w * .48}" cy="${y + h * .42}" rx="${w * .14}" ry="${h * .08}" fill="#fff"/><path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h / 2}H${x + w}" stroke="${OL}" stroke-width="4"/><rect x="${x - 6}" y="${y + h}" width="${w + 12}" height="8" rx="3" fill="#e8e0d0"${ol(3)}/>`;
-const clock9 = (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="#fff"${ol(4)}/><path d="M${x} ${y}V${y - 12}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/><path d="M${x} ${y}H${x + 9}" stroke="${OL}" stroke-width="3" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" values="0 ${x} ${y};360 ${x} ${y}" dur="20s" repeatCount="indefinite"/></path>`;
+/* --- full-screen backgrounds (360×640, floor at y=604) ---
+   am9: something in the background that keeps moving, slowly: n = keyframes, t = seconds, o: at = the point it turns
+   about, once = goes one way and starts again (else there and back). All of them wait on --t0, so that a new scene in the
+   same place does not start them over. One small thing passes by now and then (a bird, a paper plane, a falling star). */
+const am9 = (n, t, h, o = {}) => { const g = `<g data-r="am" style="animation-name:${n};animation-duration:${t}s${o.once ? ';animation-direction:normal;animation-timing-function:linear' : ''}${o.l ? `;--l:${o.l}s` : ''}">${o.at ? at9(-o.at[0], -o.at[1], h) : h}</g>`; return o.at ? at9(o.at[0], o.at[1], g) : g; };
+const bird9 = (y, t, l) => at9(0, y, am9('fly9', t, `<g data-r="am" style="animation-name:flap9;animation-duration:.32s"><path d="M-13 -5Q-6 -9 0 0Q6 -9 13 -5" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>`, {once: 1, l}));
+const plane9 = () => at9(0, 300, am9('fly9', 15, `<g data-r="am" style="animation-name:bob9;animation-duration:1.1s"><path d="M-20 -7L20 0L-20 9L-11 1Z" fill="#fff"${ol(2.6)}/><path d="M-11 1L20 0" stroke="${OL}" stroke-width="2"/></g>`, {once: 1, l: -4}));
+const win9 = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#bfe6ff"${ol(4)}/>${am9('dr9', 7, `<ellipse cx="${x + w * .56}" cy="${y + h * .38}" rx="${w * .2}" ry="${h * .1}" fill="#fff"/><ellipse cx="${x + w * .42}" cy="${y + h * .42}" rx="${w * .14}" ry="${h * .08}" fill="#fff"/>`)}<path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h / 2}H${x + w}" stroke="${OL}" stroke-width="4"/><rect x="${x - 6}" y="${y + h}" width="${w + 12}" height="8" rx="3" fill="#e8e0d0"${ol(3)}/>`;
+const clock9 = (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="#fff"${ol(4)}/><path d="M${x} ${y}V${y - 12}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>` + am9('trn9', 20, `<path d="M${x} ${y}H${x + 10}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`, {at: [x, y], once: 1});
 const floor9 = (c1, c2) => `<rect x="0" y="${FL - 40}" width="360" height="${680 - FL + 40}" fill="${c1}"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>` + [0, 1, 2, 3].map(i => `<path d="M0 ${FL - 22 + i * 26}H360" stroke="${c2}" stroke-width="2.5"/>`).join('') + [40, 130, 220, 310].map((x, i) => `<path d="M${x + (i % 2) * 30} ${FL - 40}V${FL - 18}M${x + 50} ${FL - 18}V${FL + 8}" stroke="${c2}" stroke-width="2.5"/>`).join('');
 const wall9 = (c, stripe) => `<rect x="0" y="0" width="360" height="${FL}" fill="${c}"/>` + (stripe ? Array.from({length: 12}, (_, i) => `<rect x="${i * 32 + 8}" y="0" width="14" height="${FL - 40}" fill="${stripe}"/>`).join('') : '') + `<rect x="0" y="${FL - 56}" width="360" height="16" fill="${shade(c, -.22)}"/><path d="M0 ${FL - 56}H360" stroke="${OL}" stroke-width="3"/>`;
 const poster9 = (x, y, w, h, c, shape) => `<g transform="rotate(${x < 180 ? -3 : 3} ${x + w / 2} ${y + h / 2})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"${ol(3.5)}/>${shape === 'c' ? `<circle cx="${x + w / 2}" cy="${y + h / 2}" r="${w * .26}" fill="#ffd60a"${ol(3)}/>` : `<path d="M${x + w / 2} ${y + h * .25}L${x + w * .78} ${y + h * .72}H${x + w * .22}Z" fill="#fff"${ol(3)}/>`}</g>`;
 const sky9 = (a, b) => `<defs><linearGradient id="sk${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="0" y="0" width="360" height="${FL}" fill="url(#sk${a.slice(1)})"/>`;
-const cloud9 = (x, y, s = 1, d = 60) => `<g><animateTransform attributeName="transform" type="translate" values="0 0;${(24 * s).toFixed(0)} 0;0 0" dur="${d}s" repeatCount="indefinite"/><path d="M${x} ${y}q${8 * s} ${-22 * s} ${30 * s} ${-12 * s}q${16 * s} ${-18 * s} ${34 * s} ${-2 * s}q${20 * s} ${-2 * s} ${18 * s} ${14 * s}z" fill="#fff"${ol(3)}/></g>`;
+const cloud9 = (x, y, s = 1, d = 60) => `<g data-r="am" style="--k:${(20 * s).toFixed(0)}px;animation-name:dr9;animation-duration:${d / 4}s"><path d="M${x} ${y}q${8 * s} ${-22 * s} ${30 * s} ${-12 * s}q${16 * s} ${-18 * s} ${34 * s} ${-2 * s}q${20 * s} ${-2 * s} ${18 * s} ${14 * s}z" fill="#fff"${ol(3)}/></g>`;
 const bld9 = (x, w, h, c) => `<rect x="${x}" y="${FL - 40 - h}" width="${w}" height="${h}" fill="${c}"${ol(3.5)}/>` + Array.from({length: Math.floor((h - 20) / 34)}, (_, r) => Array.from({length: Math.max(1, Math.floor((w - 12) / 24))}, (_, k) => `<rect x="${x + 10 + k * 24}" y="${FL - 40 - h + 16 + r * 34}" width="14" height="20" rx="2" fill="#bfe6ff"${ol(2.4)}/>`).join('')).join('');
 const brick9 = (y, h, c, l) => `<rect x="-10" y="${y}" width="380" height="${h}" fill="${c}"/>` + Array.from({length: Math.ceil(h / 20)}, (_, r) => `<path d="M0 ${y + r * 20}H360" stroke="${l}" stroke-width="2.5"/>` + Array.from({length: 9}, (_, k) => `<path d="M${k * 44 + (r % 2) * 22} ${y + r * 20}V${Math.min(y + h, y + r * 20 + 20)}" stroke="${l}" stroke-width="2.5"/>`).join('')).join('');
+const beam9 = (d, l = 0) => am9('gl9', 5.5, `<path d="${d}" fill="#fff" opacity=".5"/>`, {l}); // light from a window or a lamp
+const tuft9 = (x, y, i, c) => am9('sy9', 1.9 + i * .3, `<path d="M${x} ${y}l4 -12l4 12" stroke="${c}" stroke-width="3" fill="none"/>`, {at: [x + 4, y], l: -i});
+const sun9 = (x, y, r, c) => am9('ray9', 40, `<g stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".55">${Array.from({length: 10}, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${(x + Math.cos(a) * (r + 11)).toFixed(1)} ${(y + Math.sin(a) * (r + 11)).toFixed(1)}L${(x + Math.cos(a) * (r + (i % 2 ? 19 : 25))).toFixed(1)} ${(y + Math.sin(a) * (r + (i % 2 ? 19 : 25))).toFixed(1)}"/>`; }).join('')}</g>`, {at: [x, y], once: 1}) + am9('gr9', 2.6, `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${ol(4)}/>`, {at: [x, y]});
+const stars9 = (n, h, a) => [0, 1, 2].map(k => am9('tw9', 1.7 + k * .9, Array.from({length: n}, (_, i) => i % 3 !== k ? '' : `<circle cx="${(i * a[0]) % 350 + 6}" cy="${(i * a[1]) % h + 16}" r="${i % 4 ? 1.6 : 2.6}" fill="#fff"/>`).join(''), {l: -k})).join('');
 const smoke9 = (x, y, s, d) => `<g opacity=".5"><animateTransform attributeName="transform" type="translate" values="0 0;${(14 * s).toFixed(0)} -10;0 0" dur="${d}s" repeatCount="indefinite"/><path d="M${x} ${y}C${x - 26 * s} ${y - 70 * s} ${x + 34 * s} ${y - 120 * s} ${x - 4 * s} ${y - 210 * s}C${x + 60 * s} ${y - 190 * s} ${x + 66 * s} ${y - 90 * s} ${x + 24 * s} ${y}Z" fill="#6c6a70"/></g>`;
 const BG9 = {
   // three quiet places for the clips about the Holocaust: the ghetto wall, a burnt street at night, a cellar
@@ -1458,42 +1498,46 @@ const BG9 = {
   cellar: () => brick9(0, FL - 40, '#3d3a40', '#2c2a2f') + `<path d="M130 0L20 ${FL}H340L230 0Z" fill="#f1dfa8" opacity=".09"/><path d="M180 0V84" stroke="#15141a" stroke-width="4"/><path d="M156 100Q180 66 204 100Z" fill="#15141a"/><circle cx="180" cy="104" r="9" fill="#f1dfa8"/>` +
     `<rect x="-10" y="28" width="380" height="20" fill="#2a2320"${ol(3)}/><rect x="6" y="${FL - 118}" width="70" height="78" fill="#57483a"${ol(3.5)}/><path d="M6 ${FL - 92}H76M6 ${FL - 66}H76" stroke="#3b3027" stroke-width="4"/><rect x="292" y="${FL - 96}" width="66" height="56" fill="#4e4135"${ol(3.5)}/><path d="M292 ${FL - 68}H358" stroke="#3b3027" stroke-width="4"/>` +
     `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#29262b"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>`,
-  room: () => wall9('#7b5cd6', '#8a6ee0') + win9(136, 96, 104, 118) + poster9(30, 120, 64, 84, '#e84a4a', 'c') + poster9(276, 112, 60, 78, '#1fb5a8', 't') + clock9(300, 250) +
+  room: () => wall9('#7b5cd6', '#8a6ee0') + win9(136, 96, 104, 118) + beam9(`M142 222H234L300 ${FL - 40}H150Z`) + poster9(30, 120, 64, 84, '#e84a4a', 'c') + poster9(276, 112, 60, 78, '#1fb5a8', 't') + clock9(300, 250) +
     `<rect x="230" y="${FL - 150}" width="124" height="12" rx="3" fill="#a8743f"${ol(3.5)}/><rect x="244" y="${FL - 138}" width="10" height="98" fill="#8a5a2b"${ol(3)}/><rect x="330" y="${FL - 138}" width="10" height="98" fill="#8a5a2b"${ol(3)}/><path d="M262 ${FL - 150}L270 ${FL - 196}H322L316 ${FL - 150}Z" fill="#3a8ee8"${ol(3)}/>` +
     `<rect x="-10" y="${FL - 132}" width="110" height="80" rx="10" fill="#9c88ff"${ol(3.5)}/><rect x="-10" y="${FL - 150}" width="40" height="34" rx="8" fill="#fff"${ol(3)}/>` + floor9('#b07a45', '#8f5e33'),
-  class: () => wall9('#f2e6c9', '#efe0bd') + win9(254, 92, 82, 110) + poster9(22, 108, 56, 72, '#3a8ee8', 'c') + clock9(186, 96) +
+  class: () => wall9('#f2e6c9', '#efe0bd') + win9(254, 92, 82, 110) + beam9(`M258 210H332L250 ${FL - 40}H110Z`) + plane9() + poster9(22, 108, 56, 72, '#3a8ee8', 'c') + clock9(186, 96) +
     `<rect x="96" y="214" width="150" height="10" rx="3" fill="#a8743f"${ol(3)}/>` + [[110, '#e84a4a'], [138, '#ffd60a'], [166, '#2ecc71'], [194, '#3a8ee8'], [222, '#e84393']].map(([x, c]) => `<rect x="${x}" y="182" width="16" height="32" rx="2" fill="${c}"${ol(2.4)}/>`).join('') +
     `<rect x="16" y="${FL - 112}" width="92" height="12" rx="3" fill="#c98b4f"${ol(3)}/><rect x="24" y="${FL - 100}" width="8" height="60" fill="#8a5a2b"/><rect x="92" y="${FL - 100}" width="8" height="60" fill="#8a5a2b"/>` + floor9('#c98b4f', '#a8743f'),
   hall: t => `<rect x="0" y="0" width="360" height="${FL}" fill="#3a2a52"/>` + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${30 + i * 60} 0L${10 + i * 60} ${FL}H${50 + i * 60}Z" fill="#ffffff08"/>`).join('') +
-    `<path d="M0 0H70Q52 200 74 ${FL}H0Z" fill="#b3202a"${ol(4)}/><path d="M360 0H290Q308 200 286 ${FL}H360Z" fill="#b3202a"${ol(4)}/><path d="M20 0Q30 300 18 ${FL}M44 0Q56 300 46 ${FL}M340 0Q330 300 342 ${FL}M316 0Q304 300 314 ${FL}" stroke="#8a1820" stroke-width="4" fill="none"/>` +
+    beam9(`M150 40H210L300 ${FL - 40}H60Z`) + // the curtains breathe
+    am9('cu9', 3.4, `<path d="M-14 0H70Q52 200 74 ${FL}H-14Z" fill="#b3202a"${ol(4)}/><path d="M20 0Q30 300 18 ${FL}M44 0Q56 300 46 ${FL}" stroke="#8a1820" stroke-width="4" fill="none"/>`) +
+    am9('cu9', 3.9, `<path d="M374 0H290Q308 200 286 ${FL}H374Z" fill="#b3202a"${ol(4)}/><path d="M340 0Q330 300 342 ${FL}M316 0Q304 300 314 ${FL}" stroke="#8a1820" stroke-width="4" fill="none"/>`, {at: [360, 0], l: -1.7}) +
     `<path d="M0 0H360V40Q300 64 180 50Q60 64 0 40Z" fill="#d4313c"${ol(4)}/>` + (t ? `<g class="ap"><rect x="74" y="74" width="212" height="44" rx="10" fill="#fff"${ol(4)}/><text x="180" y="104" class="txd" style="font-size:19px"${rtl(t)}>${esc(iso(t))}</text></g>` : '') +
     `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#6b3d1e"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/><path d="M70 ${FL - 40}L40 680M290 ${FL - 40}L320 680" stroke="#57301a" stroke-width="3"/>`,
-  street: () => sky9('#8fd3ff', '#d4f0ff') + cloud9(40, 80, 1.2) + cloud9(220, 130, 1, 80) +
+  street: () => sky9('#8fd3ff', '#d4f0ff') + cloud9(40, 80, 1.2) + cloud9(220, 130, 1, 80) + bird9(150, 17, -5) + bird9(172, 17, -4.6) +
     bld9(-10, 96, 330, '#f7c948') + bld9(80, 84, 260, '#ff8f5a') + bld9(156, 70, 360, '#4ecdc4') + bld9(220, 80, 290, '#8e7cf0') + bld9(294, 90, 230, '#5b8def') +
     `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#cfd3d8"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>` + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${i * 70 + 10} ${FL - 40}L${i * 70 - 4} 680" stroke="#b3b8bf" stroke-width="3"/>`).join(''),
-  field: () => sky9('#7cc8ff', '#d9f2ff') + `<circle cx="300" cy="96" r="34" fill="#ffd60a"${ol(4)}/>` + cloud9(30, 120, 1.3, 70) + cloud9(200, 70, 1, 90) +
+  field: () => sky9('#7cc8ff', '#d9f2ff') + sun9(300, 96, 34, '#ffd60a') + bird9(190, 19, -6) + bird9(208, 19, -5.5) + cloud9(30, 120, 1.3, 70) + cloud9(200, 70, 1, 90) +
     `<path d="M-20 ${FL - 60}Q90 ${FL - 170} 200 ${FL - 70}T380 ${FL - 90}V${FL}H-20Z" fill="#7fd36b"${ol(4)}/><path d="M-20 ${FL - 30}Q120 ${FL - 110} 240 ${FL - 40}T380 ${FL - 50}V680H-20Z" fill="#5cb85c"${ol(4)}/>` +
-    `<rect x="40" y="${FL - 200}" width="16" height="110" fill="#8a5a2b"${ol(3)}/><circle cx="48" cy="${FL - 220}" r="42" fill="#3fa34d"${ol(4)}/>` + [[100, 30], [180, 50], [260, 34], [320, 60]].map(([x, d]) => `<path d="M${x} ${FL + d - 30}l4 -12l4 12" stroke="#3a8a3a" stroke-width="3" fill="none"/>`).join(''),
+    am9('sy9', 3.1, `<rect x="40" y="${FL - 200}" width="16" height="110" fill="#8a5a2b"${ol(3)}/>` + am9('gr9', 2.3, `<circle cx="48" cy="${FL - 220}" r="42" fill="#3fa34d"${ol(4)}/>`, {at: [48, FL - 190]}), {at: [48, FL - 90]}) + [[100, 30], [180, 50], [260, 34], [320, 60]].map(([x, d], i) => tuft9(x, FL + d - 30, i, '#3a8a3a')).join(''),
   lab: () => wall9('#dff1ee', '#d2ebe7') + `<rect x="16" y="110" width="150" height="10" rx="3" fill="#a8743f"${ol(3)}/><rect x="190" y="150" width="150" height="10" rx="3" fill="#a8743f"${ol(3)}/>` +
-    [[30, '#7fe3c3'], [70, '#ffd60a'], [110, '#ff7b7b'], [140, '#9c88ff']].map(([x, c], i) => `<path d="M${x} 110V${88 - i % 2 * 8}L${x - 10} ${70 - i % 2 * 8}H${x + 10}L${x} ${88 - i % 2 * 8}" fill="${c}"${ol(2.6)}/>`).join('') +
+    [[30, '#7fe3c3'], [70, '#ffd60a'], [110, '#ff7b7b'], [140, '#9c88ff']].map(([x, c], i) => `<path d="M${x} 110V${88 - i % 2 * 8}L${x - 10} ${70 - i % 2 * 8}H${x + 10}L${x} ${88 - i % 2 * 8}" fill="${c}"${ol(2.6)}/>` + [0, 1].map(k => am9('bu9', 1.9 + i * .3, `<circle cx="${x - 3 + k * 6}" cy="${64 - i % 2 * 8}" r="${3.4 - k}" fill="${c}"${ol(1.6)}/>`, {once: 1, l: -(i * .7 + k)})).join('')).join('') +
     [[210, '#ff7b7b'], [250, '#7fe3c3'], [290, '#ffd60a'], [326, '#3a8ee8']].map(([x, c]) => `<rect x="${x - 9}" y="112" width="18" height="38" rx="5" fill="${c}"${ol(2.6)}/>`).join('') +
     `<rect x="230" y="200" width="104" height="78" rx="6" fill="#fff"${ol(3.5)}/>` + Array.from({length: 18}, (_, i) => `<rect x="${236 + (i % 6) * 16}" y="${206 + Math.floor(i / 6) * 22}" width="13" height="18" fill="${['#ff9f9f', '#9fd3ff', '#ffe08a', '#b8f0b0'][i % 4]}"/>`).join('') +
     `<rect x="0" y="${FL - 120}" width="360" height="18" fill="#3d4a5c"${ol(3.5)}/>` + floor9('#9aa8b8', '#8494a6'),
-  night: () => `<rect x="0" y="0" width="360" height="${FL}" fill="#1b1f4b"/>` + Array.from({length: 26}, (_, i) => `<circle cx="${(i * 97) % 350 + 6}" cy="${(i * 53) % 330 + 20}" r="${i % 3 ? 1.6 : 2.6}" fill="#fff"><animate attributeName="opacity" values="1;.3;1" dur="${2 + i % 4}s" repeatCount="indefinite"/></circle>`).join('') +
+  night: () => `<rect x="0" y="0" width="360" height="${FL}" fill="#1b1f4b"/>` + stars9(27, 330, [97, 53]) +
+    at9(330, 60, `<g transform="rotate(155)">${am9('st9', 9, `<path d="M0 0H-46" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`, {once: 1, l: -5})}</g>`) + // a falling star, now and then
     `<circle cx="290" cy="110" r="38" fill="#f7f1c4"${ol(4)}/><circle cx="276" cy="100" r="7" fill="#e6dda0"/><circle cx="300" cy="124" r="5" fill="#e6dda0"/>` +
     `<path d="M-10 ${FL - 120}Q60 ${FL - 200} 140 ${FL - 130}T300 ${FL - 150}T380 ${FL - 120}V${FL}H-10Z" fill="#11143a"${ol(3)}/><rect x="0" y="${FL - 40}" width="360" height="80" fill="#0d0f2c"/>`,
   palace: () => `<rect x="0" y="0" width="360" height="${FL}" fill="#7a2140"/>` + [26, 104, 256, 334].map(x => `<rect x="${x - 16}" y="60" width="32" height="${FL - 100}" fill="#f1d9a0"${ol(3.5)}/><rect x="${x - 22}" y="${FL - 60}" width="44" height="20" fill="#e0c07a"${ol(3)}/><rect x="${x - 22}" y="56" width="44" height="16" fill="#e0c07a"${ol(3)}/>`).join('') +
-    `<path d="M120 ${FL - 40}V220Q180 150 240 220V${FL - 40}" fill="#5a1430"${ol(4)}/><rect x="0" y="0" width="360" height="56" fill="#e0b84a"${ol(4)}/>` + [0, 1, 2, 3, 4, 5, 6].map(i => `<circle cx="${i * 60}" cy="56" r="10" fill="#e0b84a"${ol(3)}/>`).join('') +
+    `<path d="M120 ${FL - 40}V220Q180 150 240 220V${FL - 40}" fill="#5a1430"${ol(4)}/>` + beam9(`M160 172H200L238 ${FL - 40}H122Z`) + `<rect x="0" y="0" width="360" height="56" fill="#e0b84a"${ol(4)}/>` + [0, 1, 2, 3, 4, 5, 6].map(i => `<circle cx="${i * 60}" cy="56" r="10" fill="#e0b84a"${ol(3)}/>`).join('') +
     `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#b98a3a"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/><path d="M130 ${FL - 40}L110 680H250L230 ${FL - 40}Z" fill="#c0392b"${ol(3)}/>`,
-  desert: () => sky9('#ffb46b', '#ffe3a3') + `<circle cx="260" cy="150" r="46" fill="#fff3b0"${ol(4)}/>` +
+  desert: () => sky9('#ffb46b', '#ffe3a3') + sun9(260, 150, 46, '#fff3b0') +
     `<path d="M-20 ${FL - 90}Q80 ${FL - 180} 190 ${FL - 100}T380 ${FL - 120}V${FL}H-20Z" fill="#f0c36d"${ol(4)}/><path d="M-20 ${FL - 40}Q120 ${FL - 120} 260 ${FL - 50}T380 ${FL - 60}V680H-20Z" fill="#e0a84a"${ol(4)}/>` +
-    `<path d="M300 ${FL - 70}V${FL - 160}M300 ${FL - 130}H284V${FL - 150}M300 ${FL - 112}H316V${FL - 140}" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round" fill="none"/>`,
-  sea: () => sky9('#7cc8ff', '#d9f2ff') + `<circle cx="80" cy="110" r="30" fill="#ffd60a"${ol(4)}/>` + cloud9(180, 100, 1.2, 70) +
+    `<path d="M300 ${FL - 70}V${FL - 160}M300 ${FL - 130}H284V${FL - 150}M300 ${FL - 112}H316V${FL - 140}" stroke="#3f9a4a" stroke-width="12" stroke-linecap="round" fill="none"/>` +
+    at9(0, FL - 52, am9('fly9', 16, am9('trn9', 1.1, `<circle r="13" fill="none" stroke="#8a5a2b" stroke-width="3"/><path d="M-11 -5Q4 -12 10 7M-8 9Q0 -8 12 -3M-12 3Q2 6 4 -12" fill="none" stroke="#8a5a2b" stroke-width="2.4"/>`, {once: 1}), {once: 1, l: -7})), // a tumbleweed
+  sea: () => sky9('#7cc8ff', '#d9f2ff') + sun9(80, 110, 30, '#ffd60a') + bird9(200, 18, -6) + bird9(226, 21, -9) + cloud9(180, 100, 1.2, 70) +
     `<rect x="0" y="${FL - 220}" width="360" height="${260}" fill="#2a8fd6"/><path d="M0 ${FL - 220}H360" stroke="${OL}" stroke-width="4"/>` +
-    [0, 1, 2].map(i => `<path d="M-60 ${FL - 170 + i * 60}q30 -14 60 0t60 0t60 0t60 0t60 0t60 0t60 0" fill="none" stroke="#bfe6ff" stroke-width="4"><animateTransform attributeName="transform" type="translate" values="0 0;-60 0" dur="${3 + i}s" repeatCount="indefinite"/></path>`).join('') +
+    [0, 1, 2].map(i => am9('wv9', 7 + i * 2, am9('bob9', 1.6 + i * .5, `<path d="M-60 ${FL - 170 + i * 60}q30 -14 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0" fill="none" stroke="#bfe6ff" stroke-width="4"/>`), {once: 1})).join('') +
     `<rect x="0" y="${FL - 40}" width="360" height="80" fill="#f0d590"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>`,
-  moon: () => `<rect x="0" y="0" width="360" height="${FL}" fill="#0b0b1a"/>` + Array.from({length: 30}, (_, i) => `<circle cx="${(i * 89) % 352 + 4}" cy="${(i * 47) % 420 + 10}" r="${i % 3 ? 1.4 : 2.4}" fill="#fff"/>`).join('') +
-    `<circle cx="270" cy="130" r="44" fill="#3a7bd5"${ol(4)}/><path d="M250 118q14 -12 26 4q-10 16 -26 4zM276 150q10 -6 16 4q-8 6 -16 -4z" fill="#2ecc71"/>` +
+  moon: () => `<rect x="0" y="0" width="360" height="${FL}" fill="#0b0b1a"/>` + stars9(30, 410, [89, 47]) +
+    `<circle cx="270" cy="130" r="44" fill="#3a7bd5"${ol(4)}/>` + am9('trn9', 60, `<path d="M250 118q14 -12 26 4q-10 16 -26 4zM276 150q10 -6 16 4q-8 6 -16 -4z" fill="#2ecc71"/>`, {at: [270, 130], once: 1}) +
     `<path d="M-10 ${FL - 70}Q180 ${FL - 110} 370 ${FL - 70}V680H-10Z" fill="#a0a0a8"${ol(4)}/><ellipse cx="90" cy="${FL - 20}" rx="34" ry="9" fill="#85858e"/><ellipse cx="270" cy="${FL + 10}" rx="44" ry="11" fill="#85858e"/>`
 };
 
@@ -1564,7 +1608,8 @@ function scene9(sc, v) {
   const o = `${fx.toFixed(0)} ${fy.toFixed(0)}`;
   // each depth is a layer of its own: while a character moves, the phone does not draw the background again
   const layer = (cls, h) => h ? `<div class="camw${cls === 'bg9' ? ' bgw' : ''}${cam}" data-o="${o}"><svg class="w9 ${cls}" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice">${h}</svg></div>` : '';
-  const wp = L => L && L.length ? `<g class="wp">${L.map(prop).join('')}</g>` : '';
+  const PL = [...worldP, ...(c.pf || [])], pp = p => `<g data-r="pp" style="transform-origin:${(180 + ((p.x ?? PX9[p.p] ?? 160) - 160) * 1.06).toFixed(0)}px ${FL}px">${prop(p)}</g>`;
+  const wp = L => L && L.length ? `<g class="wp">${L.map(pp).join('')}</g>` : '';
   const world = layer('bg9', bg) + layer('pr9', wp(worldP)) + layer('ch9', acts.map(a => a.svg).join('') || '<g/>') + layer('pr9', wp(c.pf));
   const bubbles = acts.some(a => a.bubble) ? `<div class="camw bbw${cam}" data-o="${o}"><svg class="w9 bb" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice">${acts.map(a => a.bubble).join('')}</svg></div>` : '';
   const onlyBoard = panelP.length === 1 && panelP[0].p === 'board';
@@ -1572,7 +1617,7 @@ function scene9(sc, v) {
   const head = sc.big ? `<h3 class="hl${String(sc.big).length > 22 ? ' sm' : ''}">${bdi(sc.big)}</h3>` : '';
   const cy = main ? FL - 92 * main.s : 470;
   const ac = cuts ? ` data-cut data-cam="${cam.trim()}" data-mi="${mi}" data-ci="${ci}" data-ac="${acts.map(a => `${a.X.toFixed(0)},${a.headY.toFixed(0)},${a.top.toFixed(0)},${(a.headY + 48 * a.s).toFixed(0)}`).join(';')}"` : '';
-  LAST9 = {acts, mi, bg: c.bg || 'class', still, panel: hasPanel, talk: acts.filter(a => a.A.m === 'talk'), sp: 0};
+  LAST9 = {acts, mi, bg: c.bg || 'class', still, panel: hasPanel, talk: acts.filter(a => a.A.m === 'talk'), sp: 0, props: PL.map(p => JSON.stringify(p))};
   if (LAST9.talk.includes(main)) LAST9.sp = LAST9.talk.indexOf(main);
   return `<div class="pv s9${talk && hasPanel ? ' talk' : ''}" data-cy="${cy.toFixed(0)}"${ac} aria-hidden="true">${world}<div class="pvtop">${k}${tags}${head}${panel}${syl9(sc)}</div>${bubbles}</div>`;
 }
@@ -2377,7 +2422,7 @@ function stop() {
 function play(card) {
   if (!card || card === cur) return;
   // the clip you scrolled away from: clear its drawing, so its animations stop using the phone's power
-  if (cur) { cur.classList.remove('paused', 'quizzing'); guessOff(cur); const c = cur.querySelector('.cap'), st = cur.querySelector('.stage'); if (c) c.textContent = ''; if (st) st.innerHTML = ''; }
+  if (cur) { cur.classList.remove('paused', 'quizzing'); guessOff(cur); const c = cur.querySelector('.cap'), st = cur.querySelector('.stage'); if (c) c.textContent = ''; if (st) st.innerHTML = ''; cur._was = cur._t0 = null; cur.querySelectorAll('.out9').forEach(e => e.remove()); }
   cur = card;
   if (card.classList.contains('end')) { vid = null; stop(); $('#stats').hidden = false; return; }
   vid = byId[card.dataset.id];
@@ -2403,8 +2448,8 @@ function capRun(cap, text, ms, times) {
   // the changes of the picture (their times in the same unit); lines that are still to come wait hidden
   const un = useAud ? 1 : 1000, sc = vid.s[si], sol = solemn(vid), end = useAud ? (A.c[si + 1] ?? A.d) - base : ms / 1000;
   const plan = plan9(sc, ws, ch, starts.map(t => t / un), end, sol); let bi = 0;
-  if (sc.t !== 'vs' && !RM.matches) { const U = cur.querySelectorAll('.pv [data-u]'); plan.forEach(b => { if (b.u !== undefined && U[b.u]) U[b.u].classList.add('w8'); }); }
-  if (sc.t === 'board') plan.forEach(b => cur.querySelectorAll(`.pv [data-f="${b.u}"]`).forEach(e => e.classList.add('w8')));
+  if (sc.t !== 'vs' && !RM.matches) { const U = cur.querySelectorAll('.stage .pv [data-u]'); plan.forEach(b => { if (b.u !== undefined && U[b.u]) U[b.u].classList.add('w8'); }); }
+  if (sc.t === 'board') plan.forEach(b => cur.querySelectorAll(`.stage .pv [data-f="${b.u}"]`).forEach(e => e.classList.add('w8')));
   let n = -1, last = performance.now(), el = 0, most = Infinity;
   const eachW = !useAud && sc.ps ? estStarts9(ws, ws.map((_, i) => [i]), ms, sc) : null;
   const T9 = useAud ? times : estStarts9(ws, ws.map((_, i) => [i]), ms, sc), lip = {j: -1, v: []}; // when every word starts
@@ -2430,17 +2475,86 @@ function capRun(cap, text, ms, times) {
   };
   tick(); capT = setInterval(tick, 50);
 }
+/* ---------- from scene to scene ----------
+   Another place: the camera sweeps there, the old picture leaves to one side while the new one comes from the other (in
+   Hebrew the next thing is on the left). The same place: the place stays, and only the people move: whoever stays walks to
+   the new spot and changes pose, whoever is new comes in from the side, whoever is done goes out. A text card opens in a
+   circle, and closes toward the viewer. Quiet clips and prefers-reduced-motion keep the plain fade. */
+const kind9 = (was, sc, card) => {
+  if (RM.matches || card.classList.contains('solemn')) return 'soft';
+  if (!was) return 'first';
+  if (sc.t === 'board' || was.sc.t === 'board') return sc.t === was.sc.t ? 'none' : 'fade';
+  if (sc.calm) return 'fade';
+  if (sc.c && was.sc.c) return (BG9[sc.c.bg] ? sc.c.bg : 'class') === was.L?.bg ? 'same' : 'push';
+  return sc.c ? 'close' : 'open';
+};
+const camAt9 = pv => pv ? [...pv.querySelectorAll('.camw')].reduce((o, e) => { const cs = getComputedStyle(e), m = new DOMMatrixReadOnly(cs.transform), [x, y] = cs.transformOrigin.split(' ').map(parseFloat), k = e.classList.contains('bgw') ? 'bg' : 'ch'; if (!o[k]) o[k] = [m.a, x * (1 - m.a) + m.e, y * (1 - m.d) + m.f]; return o; }, {}) : null;
+function stay9(pv, L, was, cam) {
+  pv.querySelectorAll('.camw').forEach(e => {
+    const c = cam && cam[e.classList.contains('bgw') ? 'bg' : 'ch']; if (!c) return;
+    const [ox, oy] = getComputedStyle(e).transformOrigin.split(' ').map(parseFloat);
+    an9(e, [{transform: `translate(${(c[1] + ox * (c[0] - 1)).toFixed(1)}px,${(c[2] + oy * (c[0] - 1)).toFixed(1)}px) scale(${c[0].toFixed(4)})`}], 560, EIO9);
+  });
+  const had = (was.L && was.L.props || []).slice(); let k = 0;
+  pv.querySelectorAll('[data-r="pp"]').forEach((e, i) => {
+    const j = had.indexOf(L.props[i]); if (j >= 0) { had.splice(j, 1); return; } // it was already here
+    an9(e, [{transform: 'translateY(26px) scale(.7)', opacity: 0}, {opacity: 1, offset: .35}, {transform: 'none', opacity: 1}], 440, BACK9, {delay: 90 + [0, 70, 120, 155, 180][Math.min(4, k++)], fill: 'backwards'});
+  });
+}
+function people9(pv, L, was, kind) {
+  const old = kind === 'same' && was.L ? was.L.acts.slice() : [], svg = pv.querySelector('.ch9'); let fresh = 0;
+  const en = a => svg.querySelector(`[data-e="${a.idx}"]`);
+  L.acts.forEach(a => {
+    a.g = svg.querySelector(`[data-av="${a.idx}"]`);
+    if (kind === 'soft' || L.still) return;
+    if (kind === 'push') return an9(jo9(a, 'ge'), [{transform: 'rotate(7deg)'}, {transform: 'rotate(-3deg)', offset: .5}, {transform: 'rotate(1deg)', offset: .78}, {transform: 'none'}], 760, SINE9, {delay: 120, fill: 'backwards'}); // carried by the sweep, and settles after it
+    const k = old.findIndex(b => b.o.w === a.o.w), b = k < 0 ? null : old.splice(k, 1)[0];
+    if (b && b.g) {
+      // the same person: from the old spot, and from the old pose
+      const dx = b.X - a.X, z = b.s / a.s;
+      if (Math.abs(dx) > 4 || Math.abs(z - 1) > .03) an9(en(a), [{transform: `translate(${(b.X - a.X * z).toFixed(1)}px,${(FL * (1 - z)).toFixed(1)}px) scale(${z.toFixed(3)})`}, {transform: 'none'}], 520, EIO9);
+      if (!!b.o.f === !!a.o.f && !a.A.lg && !b.A.lg) ['fs', 'fe', 'bs', 'be', 'hd'].forEach(n => { const e = jo9(a, n), f = jo9(b, n); if (e && f) an9(e, [{transform: f.style.transform}, {transform: e.style.transform}], 460, BACK9); });
+    } else if (!a.A.lg && kind !== 'first') {
+      const side = a.X < 180 || (L.acts.length === 1 && !a.o.f) ? -1 : 1, d = [0, 90, 150, 190][Math.min(3, fresh++)]; // each one starts a little sooner after the one before
+      an9(en(a), [{transform: `translateX(${(side < 0 ? -a.X - 90 : 450 - a.X).toFixed(0)}px)`}, {transform: 'none'}], 520, EO9, {delay: d, fill: 'backwards'});
+      an9(jo9(a, 'ge'), [{transform: `rotate(${side * -9 * (a.o.f ? -1 : 1)}deg)`}, {transform: `rotate(${side * 4 * (a.o.f ? -1 : 1)}deg)`, offset: .55}, {transform: 'none'}], 760, SINE9, {delay: d, fill: 'backwards'});
+    }
+  });
+  // whoever is not in the new scene goes out, all together and quickly
+  if (kind === 'same') old.forEach(b => {
+    const o = b.g && b.g.closest('[data-e]'); if (!o) return;
+    const g = o.cloneNode(true); g.removeAttribute('data-e'); g.querySelectorAll('[data-av]').forEach(e => e.removeAttribute('data-av')); svg.prepend(g);
+    const go = an9(g, [{transform: 'none'}, {transform: `translateX(${(b.X < 180 ? -b.X - 90 : 450 - b.X).toFixed(0)}px)`}], 300, 'cubic-bezier(.55,0,1,.45)'); if (go) go.onfinish = () => g.remove(); else g.remove();
+  });
+  // a speech bubble pops up: its owner says it
+  L.acts.forEach(a => { if (a.say && !a.think && !L.talk.includes(a) && !L.still) { const v = mouths9(a.say); let i = 0; setTimeout(function f() { if (!a.g.isConnected) return; mouth9(a, i < v.length ? v[i++] : ''); if (a.m) setTimeout(f, 95); }, a.d * 1000); } });
+}
 const markScene = (card, sc) => { card.classList.toggle('txs', !sc.c); card.classList.toggle('bs9', sc.t === 'board'); card.classList.toggle('playing', sc.t === 'play'); };
 function drawScene() {
-  const sc = vid.s[si], st = cur.querySelector('.stage'), cap = cur.querySelector('.cap');
+  const sc = vid.s[si], cap = cur.querySelector('.cap'), was = cur._was, kind = kind9(was, sc, cur);
   const sol = solemn(vid);
+  let st = cur.querySelector('.stage');
+  cur.querySelectorAll('.out9').forEach(e => e.remove());
+  const cam = kind === 'same' ? camAt9(st.querySelector('.pv')) : null;
+  if (['push', 'open', 'close', 'fade'].includes(kind)) {
+    // the old picture stays for a moment, frozen, while the new one comes in
+    const out = st; st = out.cloneNode(false); if (kind === 'open') out.after(st); else out.before(st); // a card opens over the old picture
+    if (out.getAnimations) out.getAnimations({subtree: true}).forEach(a => a.pause());
+    out.querySelectorAll('svg').forEach(e => { try { e.pauseAnimations(); } catch (x) {} });
+    out.className = 'out9 go-' + kind; out.setAttribute('aria-hidden', 'true');
+    setTimeout(() => out.remove(), 520);
+  }
   if (!sol) sfx(si ? 'whoosh' : 'pop');
   const ms = sceneMs(si);
   st.style.setProperty('--dur', Math.round(ms + 600) + 'ms');
   st.innerHTML = scene9(sc, vid);
   { const pv = st.querySelector('.pv'); if (pv) pv._a = LAST9; }
+  if (LAST9 || !cur._t0) { cur._t0 = cur._t0 || performance.now(); const b = st.querySelector('.bgw'); if (b) b.style.setProperty('--t0', ((cur._t0 - performance.now()) / 1000).toFixed(2) + 's'); } // the clouds go on from where they were
   if (RM.matches) st.querySelectorAll('svg').forEach(e => { try { e.setCurrentTime(4); e.pauseAnimations(); } catch (x) {} });
   layout9(st, cap);
+  st.dataset.in = kind;
+  if (LAST9) { if (kind === 'same') stay9(st.querySelector('.pv'), LAST9, was, cam); people9(st.querySelector('.pv'), LAST9, was, kind); }
+  cur._was = {sc, L: LAST9};
   markScene(cur, sc);
   const n = vid.s.length, hs = cur.querySelector('.hs'), hp = cur.querySelector('.hp');
   if (hs) { hs.textContent = `${si + 1}/${n}`; hp.textContent = Math.round(si / Math.max(1, n - 1) * 100) + '%'; [hs, hp].forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }); }
@@ -2491,7 +2605,7 @@ const guessAt = i => { const g = vid && vid.s[i] && vid.s[i].guess; return g && 
 function guessOff(card) { card.classList.remove('guessing'); const g = card.querySelector('.guess'); if (g) g.remove(); }
 function askGuess(i) {
   const g = guessAt(i), card = cur;
-  if (g.stop && (si !== i - 1 || !card.querySelector('.pv'))) { si = i - 1; drawScene(); }
+  if (g.stop && (si !== i - 1 || !card.querySelector('.stage .pv'))) { si = i - 1; drawScene(); }
   stop(); card.querySelector('.cap').textContent = '';
   if (g.stop) { card.querySelectorAll('.pv .w8').forEach(e => e.classList.remove('w8')); card.querySelectorAll('.pv [data-o]').forEach(e => e.classList.add('gone')); card.querySelectorAll('.pv .lit').forEach(e => e.classList.remove('lit')); }
   card.classList.add('guessing'); card.dataset.gi = i;
@@ -2568,6 +2682,7 @@ function answer(card, btn) {
   if (AQ && q.why && AQ.q[n * 2 + 1]) { const w = AQ.q[n * 2 + 1]; if (sol) playSeg(v.id + '.q.mp3', w[0], w[1]); else playSeg(ok ? '_ok.mp3' : '_no.mp3', 0, 30, () => playSeg(v.id + '.q.mp3', w[0], w[1])); }
   else if (engine() !== 'timer' && card === cur && q.why) { if (engine() === 'tts') tts.speak((ok ? yes + ' ' : 'לא בדיוק. ') + q.why, {language: 'he', voice: VOICE, rate}).catch(() => {}); else speakWeb((ok ? yes + ' ' : 'לא בדיוק. ') + q.why, () => {}); }
 }
+const hold9 = p => { const st = cur && cur.querySelector('.stage'); if (st && st.getAnimations) st.getAnimations({subtree: true}).forEach(a => { if (!a.animationName && !a.transitionProperty) p ? a.playState === 'running' && a.pause() : a.playState === 'paused' && a.play(); }); };
 function togglePause() {
   if (!cur || !vid || cur.classList.contains('quizzing') || cur.classList.contains('guessing')) return;
   const ttsOn = engine() === 'tts';
@@ -2575,10 +2690,12 @@ function togglePause() {
     // the recording keeps its place: pause and continue from the same word
     const p = cur.classList.toggle('paused');
     if (!RM.matches) cur.querySelectorAll('.stage svg').forEach(s => { try { p ? s.pauseAnimations() : s.unpauseAnimations(); } catch (e) {} });
+    hold9(p);
     if (p) { au.pause(); musicStop(); } else { musicStart(); au.play().catch(() => startFrom(si)); }
     return;
   }
   if (!RM.matches) cur.querySelectorAll('.stage svg').forEach(s => { try { cur.classList.contains('paused') ? s.unpauseAnimations() : s.pauseAnimations(); } catch (e) {} });
+  hold9(!cur.classList.contains('paused'));
   if (cur.classList.contains('paused')) {
     cur.classList.remove('paused');
     musicStart();
