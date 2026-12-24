@@ -91,7 +91,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:100%}
 .list li{background:#0000004d;border-inline-start:6px solid var(--y);padding:10px 14px;border-radius:8px;font-weight:800;font-size:clamp(18px,5vw,24px);animation:slide .5s both;animation-delay:var(--d)}
 @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.9)}}
-@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
 @keyframes slide{from{opacity:0;transform:translateX(-40px)}}
 
 /* scene illustrations */
@@ -335,18 +335,21 @@ svg.measure *{animation:none!important}
 .box9 b{display:block;text-shadow:none}
 .box9 .year{color:var(--ok);font-size:clamp(64px,21vw,112px);animation:none}
 .box9 .num{color:var(--y);font-size:clamp(40px,12vw,64px);animation:none}
-.box9 .num bdi{white-space:nowrap}
+.box9 .num bdi{white-space:nowrap}.box9 .num,.box9 .year{font-variant-numeric:tabular-nums}
 .box9 .num.mid{white-space:nowrap;font-size:clamp(32px,9.6vw,54px)}
 .box9 .num.long{font-size:clamp(24px,7vw,36px)}
 .vs9{display:grid;gap:0;width:100%;max-width:380px;justify-items:center}
-.vs9 div{width:100%;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;padding:10px 16px;font-weight:900;font-size:clamp(20px,6vw,30px);box-shadow:0 6px 0 #0006;animation:slide .45s both}
-.vs9 div:last-child{background:#ffd60a;animation-delay:.45s}
-.vs9 i{position:relative;z-index:1;margin:-12px 0;width:54px;height:54px;border-radius:50%;background:#e84a4a;border:3.5px solid #1b1b1b;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:20px;color:#fff;transform:rotate(-8deg);animation:pop .4s .3s both;box-shadow:0 4px 0 #0006}
+.vs9 div{--x:64%;width:100%;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;padding:10px 16px;font-weight:900;font-size:clamp(20px,6vw,30px);box-shadow:0 6px 0 #0006;animation:vsa .5s .08s both}
+.vs9 div:last-child{--x:-64%;background:#ffd60a;animation-delay:.26s}
+@keyframes vsa{0%{opacity:0;transform:translateX(var(--x)) rotate(3deg);animation-timing-function:var(--eo)}60%{opacity:1;transform:none}72%{transform:none}84%{transform:translateX(calc(var(--x)*-.035)) scale(.985)}100%{transform:none}}
+@keyframes vsi{0%{opacity:0;transform:scale(1.9) rotate(20deg);animation-timing-function:cubic-bezier(.55,0,1,.45)}45%{opacity:1;transform:scale(.88) rotate(-12deg);animation-timing-function:var(--eo)}100%{transform:rotate(-8deg)}}
+.vs9 i{position:relative;z-index:1;margin:-12px 0;width:54px;height:54px;border-radius:50%;background:#e84a4a;border:3.5px solid #1b1b1b;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:20px;color:#fff;transform:rotate(-8deg);animation:vsi .42s .5s both;box-shadow:0 4px 0 #0006}
 .rows9{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:100%;max-width:400px}
-.rows9 li{display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;padding:8px 12px;box-shadow:0 5px 0 #0006;font-weight:900;font-size:clamp(17px,5vw,23px);line-height:1.2;text-align:start;animation:slide .45s both;animation-delay:var(--d)}
-.rows9 b{flex:none;width:38px;height:38px;border-radius:50%;background:#ffd60a;border:3px solid #1b1b1b;display:grid;place-items:center;font-size:20px}
+.rows9 li{display:flex;align-items:center;gap:12px;background:#fff;color:#111;border:3.5px solid #1b1b1b;border-radius:16px;padding:8px 12px;box-shadow:0 5px 0 #0006;font-weight:900;font-size:clamp(17px,5vw,23px);line-height:1.2;text-align:start;animation:row9 .5s var(--eo) both;animation-delay:var(--d)}
+@keyframes row9{from{opacity:0;transform:translateX(56px)}} /* from the right: where the line starts */
+.rows9 b{animation:pop .36s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--d) + .16s);flex:none;width:38px;height:38px;border-radius:50%;background:#ffd60a;border:3px solid #1b1b1b;display:grid;place-items:center;font-size:20px}
 .big9{margin:0;font-weight:900;font-size:clamp(32px,9.5vw,50px);line-height:1.08;color:#fff;text-shadow:var(--ol),0 7px 12px #0008;text-wrap:balance}
-.big9 span{display:inline-block;animation:rise .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i)*70ms)}
+.big9 span{display:inline-block;animation:rise .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i)*(84ms - var(--i)*3ms))}
 .pv.t9 .play{width:100%;margin:0}
 /* ===== motion: the joints of the characters (see "the puppet" in the script). Only transform and opacity move. ===== */
 :root{--eo:cubic-bezier(.23,1,.32,1);--eio:cubic-bezier(.77,0,.175,1);--back:cubic-bezier(.34,1.56,.64,1);--sine:cubic-bezier(.37,0,.63,1)}
@@ -360,7 +363,7 @@ svg.measure *{animation:none!important}
 @keyframes bl9{0%,30%,33.5%,66%,69%,71.5%,74.5%,100%{transform:none}31.5%,67.3%,72.8%{transform:scale(1.08,.07)}}
 [data-r=wk]{animation:wk9 var(--t) cubic-bezier(.33,1,.68,1) both}
 @keyframes wk9{from{transform:translateX(var(--x))}}
-[data-r=dn]{animation:dn9 .75s .5s both}
+[data-r=dn]{transform:rotate(84deg);animation:dn9 .75s .5s both}
 @keyframes dn9{0%{transform:none;animation-timing-function:cubic-bezier(.55,0,1,.45)}62%{transform:rotate(86deg);animation-timing-function:var(--eo)}78%{transform:rotate(79deg);animation-timing-function:cubic-bezier(.55,0,1,.45)}100%{transform:rotate(84deg)}}
 [data-b=hop]{animation:hop9 .56s infinite}
 @keyframes hop9{0%,100%{transform:scale(1.07,.92);animation-timing-function:var(--eo)}14%{transform:scale(.97,1.05)}46%{transform:translateY(-22px) scale(.99,1.02);animation-timing-function:cubic-bezier(.55,0,1,.45)}88%{transform:scale(.98,1.04)}}
@@ -372,8 +375,8 @@ svg.measure *{animation:none!important}
 @keyframes sig9{from{transform:scale(1,1.004)}to{transform:scale(1.02,.968)}}
 [data-b=step]{animation:stp9 .35s var(--sine) infinite alternate}
 @keyframes stp9{from{transform:rotate(2deg) translateY(0)}to{transform:rotate(3deg) translateY(-5px)}}
-[data-b=bow]{animation:bow9 3.2s var(--eio) both}
-@keyframes bow9{0%,12%{transform:none}34%,68%{transform:rotate(9deg) scale(1.02,.94)}100%{transform:rotate(2deg)}}
+[data-b=bow]{transform:rotate(5deg);animation:bow9 3.2s var(--eio) both}
+@keyframes bow9{0%,12%{transform:none}34%,68%{transform:rotate(9deg) scale(1.02,.94)}100%{transform:rotate(5deg)}}
 [data-r=fs],[data-r=fe],[data-r=bs],[data-r=be]{transition:transform .42s var(--back)}
 [data-r=hd],[data-r=fc]{transition:transform .34s var(--eo)}
 [data-r=pu]{transition:transform .11s var(--eo)}[data-r=bw]{transition:transform .16s var(--eo)}
@@ -383,7 +386,7 @@ svg.measure *{animation:none!important}
 @keyframes dr9{from{transform:translateX(calc(var(--k,8px)*-1))}to{transform:translateX(var(--k,8px))}}
 @keyframes sy9{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
 @keyframes gr9{from{transform:scale(.985)}to{transform:scale(1.035)}}
-@keyframes gl9{from{opacity:.1}to{opacity:.34}}
+@keyframes gl9{from{opacity:.3}to{opacity:1}}
 @keyframes tw9{from{opacity:1}to{opacity:.3}}
 @keyframes cu9{from{transform:scaleX(.98)}to{transform:scaleX(1.09)}}
 @keyframes trn9{to{transform:rotate(360deg)}}
@@ -393,13 +396,16 @@ svg.measure *{animation:none!important}
 @keyframes flap9{from{transform:scaleY(1)}to{transform:scaleY(-.5) translateY(5px)}}
 @keyframes bob9{from{transform:translateY(-5px)}to{transform:translateY(6px)}}
 @keyframes wv9{to{transform:translateX(-120px)}}
+[data-r=am][style*="st9"]{opacity:0}
 @keyframes st9{0%,88%{transform:none;opacity:0}90%{opacity:1}97%{opacity:1}100%{transform:translateX(230px);opacity:0}}
 .bgw{animation-name:kbb}.bgw.punch{animation-name:pub}.bgw.punch2{animation-name:pub2}.bgw.kb2{animation-name:kb2b}
 @keyframes kbb{to{transform:scale(1.04)}}@keyframes kb2b{to{transform:scale(1.015)}}
 @keyframes pub{0%{transform:scale(1)}5%{transform:scale(1.1)}100%{transform:scale(1.12)}}
 @keyframes pub2{0%{transform:scale(1)}6%{transform:scale(1.045)}100%{transform:scale(1.06)}}
+[data-r=rs]{animation:rs9 1.7s .45s var(--eio) both}
+@keyframes rs9{from{transform:translateX(var(--x))}}
 /* from scene to scene (see kind9) */
-.out9{position:absolute;inset:0;pointer-events:none}
+.out9{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 .stage[data-in]:not([data-in=first]):not([data-in=soft]) .pv{animation:none}
 .stage[data-in=push]{animation:inL .46s var(--eio) both}.go-push{animation:outR .46s var(--eio) both}
 @keyframes inL{from{transform:translateX(-100%)}}@keyframes outR{to{transform:translateX(100%)}}
@@ -407,6 +413,8 @@ svg.measure *{animation:none!important}
 @keyframes iris{from{clip-path:circle(0% at 50% 60%)}to{clip-path:circle(125% at 50% 60%)}}
 .go-close{animation:goup .34s cubic-bezier(.4,0,1,1) both}.stage[data-in=close]{animation:comeup .5s var(--eo) both}
 @keyframes goup{to{transform:scale(1.35);opacity:0}}@keyframes comeup{from{transform:scale(.9)}}
+.out9 .pv{animation:none!important}
+.conf9{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none}.conf9 i{position:absolute;left:-5px;top:-6px;width:10px;height:13px;border:1.5px solid #1b1b1b;border-radius:2px;opacity:0}
 .go-fade{animation:gofade .3s var(--eo) both}@keyframes gofade{to{opacity:0}}
 /* beats: lines that wait for the voice, the line being told, the panel that comes forward */
 .pv .w8{opacity:0!important;animation:none!important}
@@ -420,7 +428,7 @@ svg.measure *{animation:none!important}
 .nofig .bd9{font-size:clamp(19px,5.8vw,29px);line-height:1.56;padding:10px 13px 12px}
 .ln{white-space:pre;transition:color .3s}.ln[dir=rtl]{text-align:right}.ln[dir=ltr]{text-align:left}
 .ln.old{color:#a9cbb9}.ln.lit{color:#ffe45c}.ln.bad,.ln.bad.lit{color:#ff9d9d}
-.b9 [data-f],.b9 [data-o]{transition:opacity .35s}.b9 .gone,.rv9 [data-o]{opacity:0!important}
+.b9 [data-f],.b9 [data-o]{transition:opacity .35s}.b9 .w8{transition:none}.b9 .gone,.rv9 [data-o]{opacity:0!important}
 .vc{position:relative;display:inline-block;line-height:1}
 .vc::before{content:"";position:absolute;left:1px;right:2px;top:-.13em;border-top:.09em solid}
 .vc::after{content:"";position:absolute;right:0;top:-.28em;border:.19em solid #0000;border-left:.3em solid;border-right:0}
@@ -919,7 +927,7 @@ const PR = {
   ram: ({x = 280}) => `<ellipse cx="${x}" cy="166" rx="20" ry="13" fill="#f4f4f4"/><circle cx="${x + 18}" cy="156" r="8" fill="#f4f4f4"/><path d="M${x + 14} 150q-10 -6 -4 8" stroke="#a67c2e" stroke-width="3" fill="none"/><path d="M${x - 10} 178V186M${x + 10} 178V186" stroke="#555" stroke-width="3"/><ellipse cx="${x + 30}" cy="160" rx="16" ry="12" fill="#2e7d32"/>`,
   redsea: () => `<path d="M0 60Q50 50 100 70V186H0Z" fill="#1f6fb5"/><path d="M320 60Q270 50 220 70V186H320Z" fill="#1f6fb5"/><path d="M100 70V186M220 70V186" stroke="#bfe3ff" stroke-width="4"/>`,
   globe: ({x = 160, y = 96, label = ''}) => `<circle cx="${x}" cy="${y}" r="56" fill="#1f6fb5"/><path d="M${x - 30} ${y - 30}q20 -10 30 8t20 30q-20 10 -30 -4z" fill="#2ecc71"/><g class="drop"><path fill="#ffd60a" d="M${x} ${y}c-10-12-17-20-17-29a17 17 0 0 1 34 0c0 9-7 17-17 29z"/></g>` + (label ? `<g class="ap" style="--d:.6s"><rect x="${x - 50}" y="${y + 60}" width="100" height="26" rx="13" class="fk"/>${tx(x, y + 78, label, 'tx', 14)}</g>` : ''),
-  car: ({x = 160, mv = -160}) => `<g><animateTransform attributeName="transform" type="translate" values="${mv} 0;0 0" dur="2s" fill="freeze"/><rect x="${x - 46}" y="140" width="92" height="30" rx="8" fill="#222"/><rect x="${x - 30}" y="122" width="56" height="22" rx="6" fill="#333"/><circle cx="${x - 26}" cy="172" r="10" fill="#111"/><circle cx="${x + 26}" cy="172" r="10" fill="#111"/></g>`,
+  car: ({x = 160, mv = -160}) => `<g><animateTransform attributeName="transform" type="translate" values="${mv} 0;0 0" dur="2s" calcMode="spline" keyTimes="0;1" keySplines=".2 .75 .3 1" fill="freeze"/><rect x="${x - 46}" y="140" width="92" height="30" rx="8" fill="#222"/><rect x="${x - 30}" y="122" width="56" height="22" rx="6" fill="#333"/><circle cx="${x - 26}" cy="172" r="10" fill="#111"/><circle cx="${x + 26}" cy="172" r="10" fill="#111"/></g>`,
   stone: ({x1 = 90, y1 = 110, x2 = 250, y2 = 70, d = 0}) => `<circle r="6" fill="#999"><animateMotion dur=".9s" begin="${d}s" fill="freeze" path="M${x1} ${y1}Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 60} ${x2} ${y2}"/></circle>`,
   crowd: ({n = 9, y = 186, c}) => Array.from({length: n}, (_, i) => `<g transform="translate(${20 + i * (280 / Math.max(1, n - 1))} ${y})"><g class="ap" style="--d:${(i * .05).toFixed(2)}s"><circle cx="0" cy="-46" r="11" fill="${SK[i % 4]}"/><path d="M-15 0Q-15 -32 0 -32Q15 -32 15 0Z" fill="${c || ['#2c3e50', '#7f8c8d', '#34495e', '#8e44ad', '#16a085'][i % 5]}"/></g></g>`).join(''),
   cal: ({x = 260, y = 40, t = ''}) => `<g class="flip"><rect x="${x - 34}" y="${y}" width="68" height="74" rx="8" fill="#fff"/><rect x="${x - 34}" y="${y}" width="68" height="18" rx="6" fill="#e74c3c"/>${tx(x, y + 56, t, 'txd', 26)}</g>`,
@@ -927,7 +935,7 @@ const PR = {
   space: ({f = []}) => fig9(f, true),
   // a sofa and the two pushes on it: together, and then one of them turns sideways
   sofa: ({x = 160}) => { const a = (y, c, r) => `<g transform="translate(${x - 32} ${y})"><g>${r && !RM.matches ? `<animateTransform attributeName="transform" type="rotate" values="0;0;-78;-78;0" keyTimes="0;.42;.5;.94;1" dur="9s" repeatCount="indefinite"/>` : ''}<path d="M0 0H46" stroke="#111" stroke-width="8" stroke-linecap="round"/><path d="M0 0H46" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/><path d="M62 0L44 -9V9Z" fill="${c}" stroke="#111" stroke-width="2" stroke-linejoin="round"/></g></g>`; return `<g transform="translate(${x} 186) scale(.8) translate(${-x} -186)"><path d="M${x - 40} 186v-34q0-14 14-14h52q14 0 14 14v34Z" fill="#c2453d"/><path d="M${x - 50} 186v-20q0-8 9-8t9 8v6h64v-6q0-8 9-8t9 8v20Z" fill="#e0584e"/><path d="M${x} 141v31" stroke="#8f2f29" stroke-width="2"/></g>` + a(40, '#ffd60a') + a(22, '#7cc8ff', 1); },
-  bus: ({x = 200, mv = -150, d = 3, go}) => `<g>${RM.matches ? '' : `<animateTransform attributeName="transform" type="translate" values="${go ? `${mv} 0;${-mv * 1.6} 0` : `${mv} 0;0 0`}" dur="${d}s" ${go ? 'repeatCount="indefinite"' : 'fill="freeze"'}/>`}<rect x="${x - 66}" y="120" width="132" height="54" rx="9" fill="#2f9e58"/><rect x="${x - 66}" y="156" width="132" height="6" fill="#f4f4f4"/>${[-56, -30, -4, 22].map(k => `<rect x="${x + k}" y="128" width="22" height="20" rx="3" fill="#d6efff"/>`).join('')}<rect x="${x + 48}" y="128" width="15" height="40" rx="3" fill="#bfe3f7"/>${[-38, 36].map(k => `<circle cx="${x + k}" cy="176" r="11" fill="#1b1b1b"/><circle cx="${x + k}" cy="176" r="4.5" fill="#c9c9c9"/>`).join('')}</g>`,
+  bus: ({x = 200, mv = -150, d = 3, go}) => `<g>${RM.matches ? '' : `<animateTransform attributeName="transform" type="translate" values="${go ? `${mv} 0;${-mv * 1.6} 0` : `${mv} 0;0 0`}" dur="${d}s" ${go ? 'repeatCount="indefinite"' : 'calcMode="spline" keyTimes="0;1" keySplines=".2 .75 .3 1" fill="freeze"'}/>`}<rect x="${x - 66}" y="120" width="132" height="54" rx="9" fill="#2f9e58"/><rect x="${x - 66}" y="156" width="132" height="6" fill="#f4f4f4"/>${[-56, -30, -4, 22].map(k => `<rect x="${x + k}" y="128" width="22" height="20" rx="3" fill="#d6efff"/>`).join('')}<rect x="${x + 48}" y="128" width="15" height="40" rx="3" fill="#bfe3f7"/>${[-38, 36].map(k => `<circle cx="${x + k}" cy="176" r="11" fill="#1b1b1b"/><circle cx="${x + k}" cy="176" r="4.5" fill="#c9c9c9"/>`).join('')}</g>`,
   vis: ({n, o = {}, x = 0, y = 0, s = 1}) => VIS[n] ? `<g transform="translate(${x} ${y}) scale(${s})">${VIS[n](o)}</g>` : '',
   graph: ({k = 'opt', x = 30, xl = '', yl = '', mark = ''}) => {
     const d = k === 'opt' ? `M${x} 150Q${x + 90} 140 ${x + 120} 50Q${x + 132} 36 ${x + 145} 70L${x + 165} 150` : `M${x} 150Q${x + 50} 60 ${x + 110} 52L${x + 190} 50`;
@@ -1021,7 +1029,7 @@ const P9 = {
   think: {f: [12, 154], b: ik9(0, 9, -90, 1), bf: 1, fl: [1, 2.5, 1.6], bl: [1, 1, 1.6], hd: -6, hl: [2, 2.1]},
   walk:  {f: [-4, -22], b: [4, 22], fl: [26, 9, .35], bl: [26, 9, .35, 1], hl: [1.6, .35], bd: 'step'},
   run:   {f: [-6, -82], b: [6, 82], fl: [40, 8, .18], bl: [40, 8, .18, 1], hd: 5, hl: [2, .18], bd: 'step'},
-  throw: {f: [-150, -58], b: [30, 30], fl: [34, 40, .34], bl: [8, 6, .34, 1], hl: [4, .34]},
+  throw: {f: [-118, -36], b: [30, 30], fl: [36, 30, .34], bl: [8, 6, .34, 1], hl: [4, .34]},
   facepalm: {f: ik9(1, 7, -161, 1), b: [6, 10], fl: [1, 1.5, 1.2], bl: [1.5, 2, 2], hd: 11, hl: [2.6, .9]},
   laugh: {f: ik9(1, 12, -90, -1), b: ik9(0, -12, -86, 1), bf: 1, fl: [2, 3, .13], bl: [2, 3, .13], hd: -9, hl: [3.4, .14], bd: 'laugh'},
   give:  {f: [-74, -14], b: [9, 14], fl: [5, 8, 1], bl: [2, 3, 2], hd: 2, hl: [2.4, 1.2]},
@@ -1065,7 +1073,14 @@ function av(o, idx) {
   const legs = long ? `<path d="M-22 -10H-4Q8 -10 9 0V3H-22Z" fill="${shoe}"${ol(2.6)}/><path d="M4 -10H22Q34 -10 35 0V3H4Z" fill="${shoe}"${ol(2.6)}/>` : leg(-12, 1) + leg(12, -1);
   const sleeve = cl === 'tshirt' || cl === 'tunic' ? skin : cl === 'lab' ? '#fafafa' : cl === 'robot' ? '#9aa5b1' : cc;
   const item = it => it && ITEM[it] ? `<g transform="translate(0 46) scale(1.3) translate(0 -36)">${ITEM[it]}</g>` : '';
-  const M = P9[o.do] || P9.idle, hand = cl === 'robot' ? '#777' : skin;
+  let M = P9[o.do] || P9.idle;
+  // with something in the front hand, it is the other hand that goes to the face
+  if (!/^(chalk|pen)?$/.test(String(o.it || C.it || '').trim())) {
+    const k = P9.hold, low = {f: k.f, fl: k.fl};
+    if (o.do === 'cry') M = {...M, ...low}; else if (o.do === 'laugh') M = {...M, ...low};
+    else if (o.do === 'facepalm') M = {...M, ...low, b: ik9(0, -7, -161, -1), bl: M.fl, bf: 1}; else if (o.do === 'think') M = {...M, ...low, b: [-M.f[0], -M.f[1]], bl: M.fl};
+  }
+  const hand = cl === 'robot' ? '#777' : skin;
   // an arm: two thick rounded lines that meet at the elbow (the short line drawn last hides the seam there)
   const li = (a, b, c, w, cap = 'round') => `<path d="M0 ${a}V${b}" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}"/>`;
   const arm = (ax, front) => {
@@ -1322,6 +1337,45 @@ const brow9 = (a, y, ms) => { set9(a, 'bw', `translateY(${y}px)`); clearTimeout(
 const mouth9 = (a, m) => { if (a.m === m) return; a.m = m; const e = jo9(a, 'mo'); if (!e) return; if (a.rest === undefined) a.rest = e.innerHTML; e.innerHTML = m ? MO9[m] : a.rest; };
 // who may move: not in a clip about the Holocaust, and not in a scene marked calm
 const alive9 = card => { const pv = card && card.querySelector('.stage .pv'), L = pv && pv._a; return L && L.acts.length && !L.still && !card.classList.contains('paused') ? L : null; };
+/* a line on the board is written, from the side the language starts; an arrow of a drawing goes from its tail to its head,
+   and then its head and its name appear; a point pops */
+function write9(e) {
+  const ln = e.closest('.bd9') && e.closest('.ln');
+  if (ln) { const rt = ln.dir === 'rtl', o = '-12% -4% -12% -4%'; an9(e, [{clipPath: `inset(-12% ${rt ? '-4%' : '100%'} -12% ${rt ? '100%' : '-4%'})`}, {clipPath: `inset(${o})`}], Math.min(560, 150 + e.textContent.length * 20), 'linear'); return; }
+  let drawn = 0;
+  e.querySelectorAll('path,circle,text').forEach(x => {
+    if (x.tagName === 'path' && x.getAttribute('fill') === 'none' && !x.hasAttribute('stroke-dasharray')) { drawn = 1; const L = Math.ceil(x.getTotalLength()) + 1; an9(x, [{strokeDasharray: `${L} ${L}`, strokeDashoffset: L}, {strokeDasharray: `${L} ${L}`, strokeDashoffset: 0}], 420, EIO9); return; }
+    x.style.transformBox = 'fill-box'; x.style.transformOrigin = 'center';
+    an9(x, [{transform: 'scale(.4)', opacity: 0}, {opacity: 1, offset: .4}, {transform: 'none', opacity: 1}], 300, BACK9, {delay: drawn ? 330 : 0, fill: 'backwards'});
+  });
+}
+// a year or a plain number runs up to its value. Never in a clip about people who were killed
+function tick9(card, st, sc) {
+  const el = !RM.matches && !sc.calm && !card.classList.contains('solemn') && st.querySelector('.box9 .year,.box9 .num'); if (!el) return;
+  let b = el; while (b.children.length === 1 && b.firstElementChild.textContent === b.textContent) b = b.firstElementChild;
+  const all = b.textContent, m = /^(\D{0,2})(\d[\d,]*)(\D{0,2})$/.exec(all), n = m ? +m[2].replace(/,/g, '') : 0; if (b.children.length || n < 12) return;
+  const a = sc.t === 'year' ? n - 48 : 0, t0 = performance.now(), com = m[2].includes(',');
+  (function f() {
+    const p = Math.min(1, (performance.now() - t0 - 200) / 850), v = Math.round(a + (n - a) * (1 - Math.pow(1 - Math.max(0, p), 4)));
+    if (!b.isConnected) return;
+    b.textContent = p < 1 ? m[1] + (com ? v.toLocaleString('en-US') : v) + m[3] : all;
+    if (p < 1) requestAnimationFrame(f); else an9(el, [{transform: 'none'}, {transform: 'scale(1.09)', offset: .3}, {transform: 'none'}], 320);
+  })();
+}
+// the answers come one after the other, a little faster each time
+const stag9 = (L, d = 60) => L.forEach((e, i) => an9(e, [{opacity: 0, transform: 'translateY(16px)'}, {opacity: 1, transform: 'none'}], 320, EO9, {delay: d + [0, 60, 110, 150][Math.min(3, i)], fill: 'backwards'}));
+// paper flies out of the right answer; more of it when all the answers were right
+function confetti9(card, from, n) {
+  if (RM.matches || !card.animate) return;
+  const R = card.getBoundingClientRect(), z = card.offsetWidth / R.width || 1, q = from.getBoundingClientRect(), x = (q.left + q.width / 2 - R.left) * z, y = (q.top + q.height / 2 - R.top) * z, box = document.createElement('div');
+  box.className = 'conf9'; box.setAttribute('aria-hidden', 'true'); card.append(box);
+  for (let i = 0; i < n; i++) {
+    const e = document.createElement('i'), k = Math.random(), dx = (i / (n - 1) - .5) * card.offsetWidth * (.75 + k * .3), up = 90 + Math.random() * 170, t = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;
+    e.style.background = ['#ffd60a', '#5cf06b', '#ff7ad9', '#7cc8ff', '#fff'][i % 5]; if (i % 3 === 0) e.style.borderRadius = '50%'; box.append(e);
+    an9(e, [{transform: `${t} rotate(0deg)`, opacity: 1, easing: EO9}, {transform: `translate(${(x + dx * .7).toFixed(0)}px,${(y - up).toFixed(0)}px) rotate(${(k * 260).toFixed(0)}deg)`, opacity: 1, offset: .38, easing: 'cubic-bezier(.55,.05,.9,.6)'}, {transform: `translate(${(x + dx).toFixed(0)}px,${(y + 170 + k * 150).toFixed(0)}px) rotate(${(k * 760).toFixed(0)}deg)`, opacity: 0}], 1050 + k * 350, 'linear', {fill: 'both'});
+  }
+  setTimeout(() => box.remove(), 1500);
+}
 /* the mouth of whoever talks follows the voice, word by word, and closes when the voice rests. When two people talk, the
    other one goes on after every sentence. T: when each word starts, un: 1 for seconds and 1000 for milliseconds */
 function lips9(card, ws, T, t, un, st) {
@@ -1426,7 +1480,7 @@ function beat9(card, b) {
   if (b.u !== undefined && pv.classList.contains('b9')) {
     const el = [...pv.querySelectorAll(`[data-f="${b.u}"]`)], L = [...el.filter(e => e.closest('.bd9')).map(e => e.closest('.ln')), ...pv.querySelectorAll(`.ln[data-l~="${b.u}"]`)];
     pv.querySelectorAll(`[data-o="${b.u}"]`).forEach(e => e.classList.add('gone'));
-    el.forEach(e => e.classList.remove('w8'));
+    el.forEach(e => { if (e.classList.contains('w8')) { e.classList.remove('w8'); write9(e); } });
     if (L.length) pv.querySelectorAll('.ln').forEach(e => e.classList.toggle('lit', L.includes(e)));
   } else if (b.u !== undefined) {
     const el = pv.querySelectorAll('[data-u]'); if (!el[b.u]) return;
@@ -1461,7 +1515,7 @@ function bubble9(x, yb, t, think, d, hw = 50, lo = 44, hi = 316, o = {}) {
   const tx0 = Math.min(cx + w / 2 - 22, Math.max(cx - w / 2 + 22, x));
   const tail = `<g data-tail>${think ? `<circle cx="${x + 6}" cy="${top + h + 10}" r="6" fill="#fff"${ol(2.6)}/><circle cx="${x + 12}" cy="${top + h + 22}" r="3.6" fill="#fff"${ol(2.2)}/>`
     : `<path d="M${tx0 - 10} ${top + h - 2}L${x} ${top + h + 16}L${tx0 + 10} ${top + h - 2}" fill="#fff"${ol(3)}/>`}</g>`;
-  return `<g data-b data-ht="${(yb + 8).toFixed(0)}" data-hx="${x.toFixed(0)}" data-hw="${hw.toFixed(0)}"><g class="ap" style="--d:${d}s">${tail}<rect x="${cx - w / 2}" y="${top}" width="${w}" height="${h}" rx="${think ? h / 2 : 16}" fill="#fff"${ol(3.2)}/>${think ? '' : `<path data-tail d="M${tx0 - 9} ${top + h - 1.6}H${tx0 + 9}" stroke="#fff" stroke-width="4"/>`}` +
+  return `<g data-b data-ht="${(yb + 8).toFixed(0)}" data-hx="${x.toFixed(0)}" data-hw="${hw.toFixed(0)}"><g class="ap" style="--d:${d}s;transform-origin:${((x - cx + w / 2) / w * 100).toFixed(0)}% 100%">${tail}<rect x="${cx - w / 2}" y="${top}" width="${w}" height="${h}" rx="${think ? h / 2 : 16}" fill="#fff"${ol(3.2)}/>${think ? '' : `<path data-tail d="M${tx0 - 9} ${top + h - 1.6}H${tx0 + 9}" stroke="#fff" stroke-width="4"/>`}` +
     L.map((l, i) => `<text x="${cx}" y="${top + 14 + fs * .82 + i * (fs + 5)}" class="txd" style="font-size:${fs}px"${rtl(l)}>${esc(iso(l))}</text>`).join('') + '</g></g>';
 }
 
@@ -1481,7 +1535,7 @@ const sky9 = (a, b) => `<defs><linearGradient id="sk${a.slice(1)}" x1="0" y1="0"
 const cloud9 = (x, y, s = 1, d = 60) => `<g data-r="am" style="--k:${(20 * s).toFixed(0)}px;animation-name:dr9;animation-duration:${d / 4}s"><path d="M${x} ${y}q${8 * s} ${-22 * s} ${30 * s} ${-12 * s}q${16 * s} ${-18 * s} ${34 * s} ${-2 * s}q${20 * s} ${-2 * s} ${18 * s} ${14 * s}z" fill="#fff"${ol(3)}/></g>`;
 const bld9 = (x, w, h, c) => `<rect x="${x}" y="${FL - 40 - h}" width="${w}" height="${h}" fill="${c}"${ol(3.5)}/>` + Array.from({length: Math.floor((h - 20) / 34)}, (_, r) => Array.from({length: Math.max(1, Math.floor((w - 12) / 24))}, (_, k) => `<rect x="${x + 10 + k * 24}" y="${FL - 40 - h + 16 + r * 34}" width="14" height="20" rx="2" fill="#bfe6ff"${ol(2.4)}/>`).join('')).join('');
 const brick9 = (y, h, c, l) => `<rect x="-10" y="${y}" width="380" height="${h}" fill="${c}"/>` + Array.from({length: Math.ceil(h / 20)}, (_, r) => `<path d="M0 ${y + r * 20}H360" stroke="${l}" stroke-width="2.5"/>` + Array.from({length: 9}, (_, k) => `<path d="M${k * 44 + (r % 2) * 22} ${y + r * 20}V${Math.min(y + h, y + r * 20 + 20)}" stroke="${l}" stroke-width="2.5"/>`).join('')).join('');
-const beam9 = (d, l = 0) => am9('gl9', 5.5, `<path d="${d}" fill="#fff" opacity=".5"/>`, {l}); // light from a window or a lamp
+const beam9 = (d, l = 0) => am9('gl9', 5.5, `<path d="${d}" fill="#fff" opacity=".17"/>`, {l}); // light from a window or a lamp
 const tuft9 = (x, y, i, c) => am9('sy9', 1.9 + i * .3, `<path d="M${x} ${y}l4 -12l4 12" stroke="${c}" stroke-width="3" fill="none"/>`, {at: [x + 4, y], l: -i});
 const sun9 = (x, y, r, c) => am9('ray9', 40, `<g stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".55">${Array.from({length: 10}, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${(x + Math.cos(a) * (r + 11)).toFixed(1)} ${(y + Math.sin(a) * (r + 11)).toFixed(1)}L${(x + Math.cos(a) * (r + (i % 2 ? 19 : 25))).toFixed(1)} ${(y + Math.sin(a) * (r + (i % 2 ? 19 : 25))).toFixed(1)}"/>`; }).join('')}</g>`, {at: [x, y], once: 1}) + am9('gr9', 2.6, `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${ol(4)}/>`, {at: [x, y]});
 const stars9 = (n, h, a) => [0, 1, 2].map(k => am9('tw9', 1.7 + k * .9, Array.from({length: n}, (_, i) => i % 3 !== k ? '' : `<circle cx="${(i * a[0]) % 350 + 6}" cy="${(i * a[1]) % h + 16}" r="${i % 4 ? 1.6 : 2.6}" fill="#fff"/>`).join(''), {l: -k})).join('');
@@ -1550,6 +1604,10 @@ function prop9(p, Sp) {
   if (p.p === 'crowd') return `<g transform="translate(180 ${FL + 26}) scale(${sc.toFixed(3)}) translate(-160 -186)">${f(p)}</g>`;
   const P = (x, y) => [(180 + (x - 160) * 1.06).toFixed(1), (FL - (186 - y) * Sp * .82).toFixed(1)];
   if (p.p === 'stone') { const {x1 = 90, y1 = 110, x2 = 250, y2 = 70, d = 0} = p, a = P(x1, y1), b = P(x2, y2); return `<circle r="11" fill="#9a9a9a" stroke="${OL}" stroke-width="3"><animateMotion dur=".9s" begin="${d}s" fill="freeze" path="M${a[0]} ${a[1]}Q${((+a[0] + +b[0]) / 2).toFixed(1)} ${(Math.min(+a[1], +b[1]) - 120).toFixed(1)} ${b[0]} ${b[1]}"/></circle>`; }
+  if (p.p === 'redsea') { // the sea opens: two walls of water move away from the middle
+    const y = n => FL - n, one = `<path d="M-150 ${y(330)}Q-90 ${y(350)} -30 ${y(330)}T84 ${y(326)}Q100 ${y(270)} 80 ${y(210)}T88 ${y(90)}Q92 ${y(30)} 78 700H-150Z" fill="#2a8fd6"${ol(4)}/><path d="M66 ${y(300)}Q80 ${y(250)} 62 ${y(200)}T70 ${y(80)}M40 ${y(290)}Q52 ${y(230)} 36 ${y(180)}T44 ${y(60)}" fill="none" stroke="#bfe6ff" stroke-width="4" stroke-linecap="round"/><path d="M8 ${y(150)}q8 -9 16 0q-8 9 -16 0l-8 -6v12z" fill="#ffb14a"${ol(2.4)}/>`;
+    return `<g data-r="rs" style="--x:92px">${one}</g><g data-r="rs" style="--x:-92px"><g transform="translate(360 0) scale(-1 1)">${one}</g></g>`;
+  }
   if (p.p === 'arrow') { const a = P(p.x1, p.y1), b = P(p.x2, p.y2); return `<g style="--s:1">${arr(+a[0], +a[1], +b[0], +b[1], p.c || 'sy')}</g>`; }
   if (p.p === 'sign' || p.p === 'label') return pill9(p.t || '', X, Math.max(150, Math.min(330, 120 + ay * 1.6)), p.c, p.p === 'label');
   return `<g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)}) scale(${sc.toFixed(3)}) translate(${-ax} ${-ay})">${f(p)}</g>`;
@@ -2524,7 +2582,7 @@ function people9(pv, L, was, kind) {
   if (kind === 'same') old.forEach(b => {
     const o = b.g && b.g.closest('[data-e]'); if (!o) return;
     const g = o.cloneNode(true); g.removeAttribute('data-e'); g.querySelectorAll('[data-av]').forEach(e => e.removeAttribute('data-av')); svg.prepend(g);
-    const go = an9(g, [{transform: 'none'}, {transform: `translateX(${(b.X < 180 ? -b.X - 90 : 450 - b.X).toFixed(0)}px)`}], 300, 'cubic-bezier(.55,0,1,.45)'); if (go) go.onfinish = () => g.remove(); else g.remove();
+    const go = an9(g, [{transform: 'none'}, {transform: `translateX(${(b.X < 180 ? -b.X - 90 : 450 - b.X).toFixed(0)}px)`}], 300, 'cubic-bezier(.55,0,1,.45)', {fill: 'forwards'}); if (go) go.onfinish = () => g.remove(); else g.remove();
   });
   // a speech bubble pops up: its owner says it
   L.acts.forEach(a => { if (a.say && !a.think && !L.talk.includes(a) && !L.still) { const v = mouths9(a.say); let i = 0; setTimeout(function f() { if (!a.g.isConnected) return; mouth9(a, i < v.length ? v[i++] : ''); if (a.m) setTimeout(f, 95); }, a.d * 1000); } });
@@ -2555,6 +2613,7 @@ function drawScene() {
   st.dataset.in = kind;
   if (LAST9) { if (kind === 'same') stay9(st.querySelector('.pv'), LAST9, was, cam); people9(st.querySelector('.pv'), LAST9, was, kind); }
   cur._was = {sc, L: LAST9};
+  tick9(cur, st, sc);
   markScene(cur, sc);
   const n = vid.s.length, hs = cur.querySelector('.hs'), hp = cur.querySelector('.hp');
   if (hs) { hs.textContent = `${si + 1}/${n}`; hp.textContent = Math.round(si / Math.max(1, n - 1) * 100) + '%'; [hs, hp].forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }); }
@@ -2614,6 +2673,7 @@ function askGuess(i) {
   el.innerHTML = g.stop ? '' : `<span class="k">רגע, מה אתם מנחשים?</span><h3 tabindex="-1">${askH(g)}</h3><div class="gopts">${g.a.map((a, k) => `<button class="gopt" data-i="${k}"><span>${bdi(a)}</span></button>`).join('')}</div><p class="gfb" aria-live="polite">בלי נקודות. גם ניחוש לא נכון עוזר לזכור.</p><button class="gskip">דלגו, להמשיך בסרטון ←</button>`;
   if (g.stop) { el.classList.add('hold'); el.setAttribute('aria-label', 'עצירה לפתרון עצמי'); el.innerHTML = `<h3 tabindex="-1">${bdi(g.q)}</h3><button class="gskip">${bdi(g.btn)}</button>`; }
   card.appendChild(el); sfx('pop');
+  if (!g.stop && !solemn(vid)) stag9([...el.querySelectorAll('.gopt')], 120);
   el.querySelector('h3').focus({preventScroll: true});
 }
 function guessPick(card, b) {
@@ -2657,6 +2717,7 @@ function drawQ(card, n) {
   card.querySelector('.fb').textContent = ''; card.querySelector('.why').textContent = '';
   card.querySelector('.nq').hidden = true; card.querySelector('.nx').hidden = true; card.querySelectorAll('.rp').forEach(b => { b.hidden = true; });
   if (card !== cur) return;
+  if (!solemn(v)) { an9(card.querySelector('.quiz h3'), [{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}], 260); stag9([...card.querySelectorAll('.opt')]); }
   const e = engine(), AQ = e === 'audio' && audQuiz(v);
   if (AQ && AQ.q[n * 2]) playSeg(v.id + '.q.mp3', AQ.q[n * 2][0], AQ.q[n * 2][1]);
   else if (e === 'tts') tts.speak(q.q, {language: 'he', voice: VOICE, rate}).catch(() => {});
@@ -2675,6 +2736,12 @@ function answer(card, btn) {
   card.querySelector('.why').innerHTML = bdi(q.why || (ok ? '' : `התשובה: ${q.a[q.c]}`));
   card.querySelector('.nq').hidden = last; card.querySelector('.nx').hidden = !last; card.querySelectorAll('.rp').forEach(b => { b.hidden = !last; });
   if (last && v.prac) { const z = card.querySelector('.quiz'); z.scrollTo({top: z.scrollHeight, behavior: 'smooth'}); } // the button to the practice question is seen on a small screen too
+  if (!sol) {
+    an9(card.querySelector('.fb'), [{opacity: 0, transform: 'scale(.7)'}, {opacity: 1, transform: 'none'}], 300, BACK9);
+    an9(card.querySelector('.why'), [{opacity: 0, transform: 'translateY(10px)'}, {opacity: 1, transform: 'none'}], 280, EO9, {delay: 90, fill: 'backwards'});
+    if (ok) { an9(btn, [{transform: 'scale(.97)'}, {transform: 'scale(1.035)', offset: .45}, {transform: 'none'}], 380); confetti9(card, btn, last && +card.dataset.score === Q.length ? 44 : 16); }
+    else { an9(btn, [0, -7, 6, -4, 2, 0].map(x => ({transform: `translateX(${x}px)`})), 340, 'ease-out'); an9(card.querySelector('.opt.right'), [{transform: 'none'}, {transform: 'scale(1.03)', offset: .4}, {transform: 'none'}], 380, EO9, {delay: 260}); }
+  }
   const key = v.id + '#' + n;
   if (!answered.has(key)) { answered.add(key); store.set('answered', [...answered]); if (ok) addXp(15, 'תשובה נכונה', sol); }
   dispatchEvent(new CustomEvent('galgelet:answer', {detail: {id: v.id, n, ok}}));
