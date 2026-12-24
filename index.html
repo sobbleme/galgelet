@@ -1433,14 +1433,20 @@ function notice9(card) {
 /* the camera: a shot is a point u that stays in place and a zoom z. The background is farther away, so it moves less, and
    the picture gets depth. After a cut the camera does not stand still: it goes on moving in very slowly. */
 const cam9 = (u, z, k) => { const q = 1 + (z - 1) * k; return `translate(${(u[0] * (1 - q)).toFixed(1)}px,${(u[1] * (1 - q)).toFixed(1)}px) scale(${q.toFixed(4)})`; };
-function shoot9(pv, u, z, glide) {
+function shoot9(pv, u0, z, glide) {
+  const W = pv.offsetWidth, H = pv.offsetHeight, inP = [Math.max(0, Math.min(W, u0[0])), Math.max(0, Math.min(H, u0[1]))]; // (a point outside the screen would pull the edge of the background into it)
   pv.querySelectorAll('.camw').forEach(e => {
-    const k = e.classList.contains('bgw') ? .5 : 1, cs = getComputedStyle(e), m = new DOMMatrixReadOnly(cs.transform), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
+    const bgw = e.classList.contains('bgw'), u = bgw ? inP : u0, k = bgw ? .5 : 1, cs = getComputedStyle(e), m = new DOMMatrixReadOnly(cs.transform), [ox, oy] = cs.transformOrigin.split(' ').map(parseFloat);
     const from = `translate(${(ox * (1 - m.a) + m.e).toFixed(1)}px,${(oy * (1 - m.d) + m.f).toFixed(1)}px) scale(${m.a.toFixed(4)})`, to = cam9(u, z, k), end = cam9(u, z * 1.035, k);
     if (e._c) e._c.cancel();
     e.style.animation = 'none'; e.style.transformOrigin = '0 0'; e.style.transform = to;
     e._c = an9(e, glide ? [{transform: from, easing: EIO9}, {transform: to, offset: .13, easing: 'linear'}, {transform: end}] : [{transform: to}, {transform: end}], 6000, 'linear', {fill: 'forwards'});
   });
+}
+// how much a card of text may grow: its widest part stays 6px inside the screen, also while one of its lines is lit
+function room9(card, el, want, lit = 1.05) {
+  const W = card.offsetWidth / 2, half = Math.max(1, ...[el, ...el.querySelectorAll('.vs9>div,.rows9>li,.box9,.big9>span,.pnl')].filter(e => !e.matches('.big9,.pv')).map(e => { let x = e.offsetLeft, p = e.offsetParent; while (p && p !== card) { x += p.offsetLeft; p = p.offsetParent; } const k = e.matches('.vs9>div,.vs9,.rows9>li') ? lit : 1, c = x + e.offsetWidth / 2 - W; return Math.abs(c) + e.offsetWidth / 2 * k; }));
+  return Math.max(1, Math.min(want, (W - 6) / half)).toFixed(3);
 }
 // a cut: the next framing of the scene (wide, close-up on the speaker, wide, a closer close-up...). The end of a sentence
 // gets a hard cut, like an edit; in the middle of one the camera glides
@@ -1456,8 +1462,8 @@ function cut9(card, glide) {
     // a text card: a small punch in and out instead, and the picture comes forward
     if (pv.querySelector('.play')) return; // (a slider stays put under the finger)
     const hd = pv.querySelector('.big9,.box9,.vs9');
-    if (pnl) { pnl.style.scale = n % 2 ? '1.05' : '.86'; if (hd) hd.style.scale = n % 2 ? '' : '1.12'; } // the picture forward, then the words forward
-    else pv.style.scale = ['1.05', '', '1.08', ''][n % 4];
+    if (pnl) { pnl.style.scale = n % 2 ? '1.05' : '.86'; if (hd) hd.style.scale = n % 2 ? '' : room9(card, hd, 1.12); } // the picture forward, then the words forward
+    else pv.style.scale = n % 2 ? '' : room9(card, pv, n % 4 ? 1.08 : 1.05);
     const sun = card.querySelector('.sun9'); if (sun) sun.classList.toggle('alt', n % 2 === 0);
   } else if (pnl) pnl.style.scale = n % 2 ? '1.04' : '.88';
   // the cap card text pops again with the cut, like an edit
