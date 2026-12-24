@@ -43,7 +43,7 @@ st.textContent = `
 #browse header h1{flex-basis:100%}
 #browse .ab{order:5;margin-inline-start:auto}
 #start .ph{top:calc(max(14px,env(safe-area-inset-top)) + 66px);width:min(40%,190px)}
-#vhint{position:absolute;z-index:8;inset-inline:12px;top:calc(max(14px,env(safe-area-inset-top)) + 118px);display:flex;align-items:center;gap:6px;background:#1d2340f5;border:3px solid #1b1b1b;border-radius:16px;padding-block:6px;padding-inline:14px 6px;font-weight:700;font-size:15px;line-height:1.3;color:#fff;box-shadow:0 5px 0 #0006}
+#vhint{position:absolute;z-index:8;inset-inline:12px;bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;background:#1d2340f5;border:3px solid #1b1b1b;border-radius:16px;padding-block:6px;padding-inline:14px 6px;font-weight:700;font-size:15px;line-height:1.3;color:#fff;box-shadow:0 5px 0 #0006}
 #vhint span{flex:1}
 #vhint button{border:0;border-radius:99px;min-height:44px;font-weight:800;flex:none}
 #vhint .how{background:none;color:var(--y);padding:0;min-height:36px;font-size:15px;text-decoration:underline;text-underline-offset:3px}

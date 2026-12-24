@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 #lbl{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.2;text-shadow:0 1px 3px #000;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #lbl.sm{font-size:12.5px}
 @media (max-width:359px){#lbl,#lbl.sm{font-size:11.5px}}
-/* the streak and the points sit under the bar, across from the scene boxes, so that the name of the topic has room */
+/* the streak and the points sit under the bar, over the quiz, so that the name of the topic has room */
 #stats{position:absolute;top:calc(var(--bt) + 12px);inset-inline-end:12px;display:flex;align-items:center;gap:6px}
 #top #stats #fire{background:#1d2340eb;min-height:44px}
 #xp{flex:none;background:var(--y);color:#111;font-weight:800;border-radius:99px;padding:8px 12px;font-size:14px;white-space:nowrap}
@@ -303,7 +303,7 @@ button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
 .pv [data-olh] :not([stroke]){stroke:#1b1b1b;stroke-width:1.25px;stroke-linejoin:round}
 .pv .wp{filter:url(#olf)}
-.pvtop{position:absolute;inset-inline:0;top:calc(var(--bt) + 62px);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px;pointer-events:none}
+.pvtop{position:absolute;inset-inline:0;top:calc(var(--bt) + clamp(14px,2.6vh,26px));z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px;pointer-events:none}
 .pnl{width:100%;background:var(--navy);border:3.5px solid #1b1b1b;border-radius:20px;box-shadow:0 6px 0 #0006,inset 0 0 0 3px #ffffff1a;padding:8px;animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
 .pnl svg{display:block;width:100%;height:auto;max-height:34vh;direction:ltr;overflow:visible}
 svg.measure *{animation:none!important}
@@ -316,20 +316,13 @@ svg.measure *{animation:none!important}
 .pill bdi{display:inline-block}
 .hl{margin:0;font-size:clamp(26px,7.6vw,38px);font-weight:900;line-height:1.08;text-align:center;color:#fff;text-shadow:var(--ol),0 6px 10px #0008;text-wrap:balance;animation:pop .45s .1s both}
 .hl.sm{font-size:clamp(20px,5.6vw,28px)}
-.hud{position:absolute;top:calc(var(--bt) + 12px);inset-inline-start:12px;z-index:4;display:flex;gap:6px;pointer-events:none}
-.hud div{background:#1d2340eb;border:2.5px solid #1b1b1b;border-radius:11px;padding:3px 10px 5px;min-width:64px;text-align:center;box-shadow:0 3px 0 #0006}
-.hud small{display:block;font-size:11px;font-weight:800;opacity:.85;line-height:1.35}
-.hud b{display:block;font-size:19px;font-weight:900;line-height:1.05;direction:ltr}
-.hud .hp{color:var(--ok)}
-.hud b.bump{animation:pop .35s cubic-bezier(.2,.9,.3,1.6)}
-.card.quizzing .hud{display:none}
 /* text scenes: content on a sunburst */
 .sun9{position:absolute;inset:0;overflow:hidden;background:var(--s2)}
 .sun9 i{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(var(--s1) 0 8deg,var(--s2) 8deg 16deg);animation:sunspin 50s linear infinite}
 .sun9::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff3 0,#0000 38%,#0006 100%)}
 @keyframes sunspin{to{transform:rotate(1turn)}}
 .card.paused .sun9 i{animation-play-state:paused}
-.pv.t9{inset:calc(var(--bt) + 64px) 16px 34% 16px;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;align-items:center;gap:14px;text-align:center}
+.pv.t9{inset:calc(var(--bt) + 24px) 16px 34% 16px;display:flex;flex-direction:column;justify-content:center;justify-content:safe center;align-items:center;gap:14px;text-align:center}
 .pv.t9 .pnl{max-width:400px}.pv.t9 .pnl:not(:only-child) svg{max-height:22vh}
 .box9{background:var(--navy);border:4px solid #1b1b1b;border-radius:24px;padding:10px 30px 16px;box-shadow:0 8px 0 #0006,inset 0 0 0 3px #ffffff1a;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both;max-width:100%}
 .box9 small{display:block;font-weight:900;font-size:clamp(17px,5vw,22px);margin-bottom:2px}
@@ -434,7 +427,7 @@ svg.measure *{animation:none!important}
 @keyframes flow9{to{stroke-dashoffset:-34}}
 /* a slow lesson (scene t:'board'): a drawing, a board written row by row, and the captions under them */
 .cal9{position:absolute;inset:0;background:linear-gradient(#ffffff0a 1px,#0000 1px) 0 0/100% 26px,linear-gradient(90deg,#ffffff0a 1px,#0000 1px) 0 0/26px 100%,linear-gradient(#1a2748,#0e1530)}
-.pv.b9{--c9:clamp(22px,6.5vw,33px);inset:calc(var(--bt) + 60px) 12px calc(max(102px,calc(env(safe-area-inset-bottom) + 90px)) + 2.24*var(--c9));display:flex;flex-direction:column;align-items:center;gap:7px;animation:none}
+.pv.b9{--c9:clamp(22px,6.5vw,33px);inset:calc(var(--bt) + clamp(12px,2.4vh,24px)) 12px calc(max(102px,calc(env(safe-area-inset-bottom) + 90px)) + 2.24*var(--c9));display:flex;flex-direction:column;align-items:center;gap:7px;animation:none}
 .pv.b9.nofig{justify-content:center;gap:14px}
 .b9 .pill{flex:none;transform:none;font-size:clamp(15px,4.4vw,20px);padding:2px 14px 4px;box-shadow:0 3px 0 #0006;animation:none}
 .fg9{flex:1 1 0;min-height:0;width:100%;max-width:480px;direction:ltr}.fg9 svg{display:block;width:100%;height:100%;overflow:visible}
@@ -508,7 +501,7 @@ svg.measure *{animation:none!important}
 .meta h2{font-size:15px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
 @media (max-height:700px){.play svg{max-height:24vh}.rows9{gap:6px}.rows9 li{padding:5px 12px;font-size:16px}.rows9 b{width:32px;height:32px}}
 }
-.card.guessing .rail,.card.guessing .meta,.card.guessing .hud,.card.guessing .pvtop,.card.guessing .bbw{visibility:hidden}
+.card.guessing .rail,.card.guessing .meta,.card.guessing .pvtop,.card.guessing .bbw{visibility:hidden}
 /* solemn clips (the Holocaust): dim colours, a dark plain background, slow fades, no spins, pops or neon */
 @keyframes soft{from{opacity:0}}
 .solemn{background:radial-gradient(circle at 50% 36%,#3a3e48,#17191f 75%)}
@@ -523,7 +516,7 @@ svg.measure *{animation:none!important}
 .solemn .fy{fill:#e8cf8a}
 .solemn .rows9 li{background:#2c3039;color:#f2efe6;box-shadow:none}.solemn .rows9 b{display:none}
 .solemn .vs9 div,.solemn .vs9 div:last-child{background:#2c3039;color:#f2efe6}.solemn .vs9 i{background:#565c69}
-.solemn .hud .hp,.solemn .cap em.g{color:#f2efe6}.solemn .cap em{color:#ecd9a0}.solemn .hud b.bump{animation:none}
+.solemn .cap em.g{color:#f2efe6}.solemn .cap em{color:#ecd9a0}
 .solemn .quiz{background:radial-gradient(circle at 50% 26%,#343843,#15171c 78%)}
 .solemn .quiz .k{transform:none;background:#3b404b}.solemn .quiz .qn,.solemn .quiz .fb{color:#ecd9a0}.solemn .quiz .fb{font-size:24px}
 .solemn .quiz .opt{background:#ecebe6}.solemn .quiz .opt::before{background:#c9c4b4}
@@ -658,7 +651,8 @@ const TWIN9 = {
         if (v.sub === 'bible' && !a.cl && a.w === 'woman') Object.assign(a, {hat: 'scarf', hatc: '#e9dcc0'});
         const k = had[a.w] = (had[a.w] ?? -1) + 1, tw = k && !a.cc && TWIN9[a.w]; if (tw) c.a[A.indexOf(a)] = {...tw[(k - 1) % tw.length], ...a};
       });
-      (c.a || []).forEach(a => { if (a.w === 'host') { a.w = v.who; if (v.hush && !a.say && !a.th) a.q = 1; } });
+      const two = A.some(a => a.w === v.who) ? 'omer' : v.who; // not two of the same
+      (c.a || []).forEach(a => { if (a.w === 'host') { a.w = two; if (v.hush && !a.say && !a.th) a.q = 1; } });
     });
   });
 }
@@ -1513,11 +1507,11 @@ function av(o, idx) {
     goatee: `<path d="M-7 -138Q2 -116 11 -138Z" fill="${bc}"${ol(2.4)}/><path d="M-12 -156Q2 -162 16 -156" fill="none" stroke="${bc}" stroke-width="5" stroke-linecap="round"/>`,
     mustache: `<path d="M-15 -155Q-7 -163 2 -157Q11 -163 19 -155Q11 -150 2 -153Q-7 -150 -15 -155Z" fill="${bc}"${ol(2.2)}/>`,
     pharaoh: `<rect x="-3" y="-138" width="10" height="28" rx="3" fill="${bc}"${ol(2.4)}/>`
-  }[C.beard] || '';
-  const strands = ['full', 'long', 'herzl'].includes(C.beard) ? `<path d="M-24 -150q4 8 2 16M-8 -142q3 10 1 20M8 -142q-2 10 0 20M24 -150q-4 8 -2 16" fill="none" stroke="${shade(bc, .3)}" stroke-width="2.4" stroke-linecap="round"/>` : '';
+  }[SOL && /^(mustache|goatee)$/.test(C.beard) ? '' : C.beard] || '';
+  const strands = !SOL && ['full', 'long', 'herzl'].includes(C.beard) ? `<path d="M-24 -150q4 8 2 16M-8 -142q3 10 1 20M8 -142q-2 10 0 20M24 -150q-4 8 -2 16" fill="none" stroke="${shade(bc, .3)}" stroke-width="2.4" stroke-linecap="round"/>` : '';
   // a long beard swings a little after the head
   const swing = b => ['long', 'herzl', 'full'].includes(C.beard) ? at9(0, -150, lo9(C.beard === 'full' ? 1.2 : 2.2, 1.7, -.6, at9(0, 150, b))) : b;
-  const face = `${eye(-15)}${eye(15)}<g data-r="bw"><path d="${brow}" fill="none" stroke="${C.hair === 'bald' || !C.hair ? '#555' : shade(hc, -.2)}" stroke-width="4.6" stroke-linecap="round"/></g>${nose}${cheeks}<g data-r="mo">${mouth}</g>${glasses}`;
+  const face = SOL ? '' : `${eye(-15)}${eye(15)}<g data-r="bw"><path d="${brow}" fill="none" stroke="${C.hair === 'bald' || !C.hair ? '#555' : shade(hc, -.2)}" stroke-width="4.6" stroke-linecap="round"/></g>${nose}${cheeks}<g data-r="mo">${mouth}</g>${glasses}`;
   const headIn = `${C.hair === 'long' ? `<path d="M-42 -170Q-46 -120 -40 -112H40Q46 -120 42 -170Z" fill="${hc}"${ol()}/>` : C.hair === 'pony' ? `<path d="M-26 -204Q-66 -214 -62 -164Q-60 -136 -46 -126Q-48 -150 -34 -170Z" fill="${hc}"${ol()}/><path d="M-38 -204L-28 -190" stroke="#ff7058" stroke-width="7" stroke-linecap="round"/>` : ''}<rect x="-9" y="-140" width="18" height="16" fill="${skD}"/>${headShape}${swing(beard + strands)}${hair || old(hairSVG(C.hair, hc))}` +
     `${jt9('fc', '', face)}${tears}${HAT9[C.hat] ? HAT9[C.hat](C.hatc) : old(hatSVG(C.hat, C.hatc))}`;
   const head = at9(0, -134, jt9('hd', `rotate(${M.hd || 0}deg)`, jt9('hg', '', lo9(M.hl[0], M.hl[1], +(-.4 * idx - .2).toFixed(1), at9(0, 134, headIn)))));
@@ -1531,6 +1525,12 @@ function av(o, idx) {
   if (A.fall) body = jt9('dn', '', body);
   else if (!A.lg) body = `<g data-r="sw" style="--t:${(2.3 + idx * .4).toFixed(1)}s">${body}</g>`; // nobody stands frozen, and no two people sway together
   body = jt9('ge', '', body);
+  // the clips about the Holocaust: people are silhouettes, without a face. On a dark background they are a little lighter
+  if (SOL) {
+    const f = (SOL === 2 ? ['#474d5b', '#525968', '#5e6576'] : ['#1f222a', '#282c36', '#31363f'])[idx % 3], l = SOL === 2 ? '#7f8798' : '#4e5463';
+    body = body.replace(/stroke="(#[0-9a-f]{3,8})" stroke-width="([\d.]+)"/gi, (m, c, w) => +w > 9 ? (c === OL ? `stroke="${l}" stroke-width="${(w - 3.4).toFixed(1)}"` : `stroke="${f}" stroke-width="${w}"`) : `stroke="${l}" stroke-width="${Math.min(+w, 1.7)}"`)
+      .replace(/fill="(#[0-9a-f]{3,8})"/gi, (m, c) => /^#0{6}/.test(c) ? m : `fill="${f}"`);
+  }
   return {body, face, A, C, M, hat: !!C.hat};
 }
 
@@ -1972,7 +1972,7 @@ function bubble9(x, yb, t, think, d, hw = 50, lo = 44, hi = 316, o = {}) {
    same place does not start them over. One small thing passes by now and then (a bird, a paper plane, a falling star). */
 const am9 = (n, t, h, o = {}) => { const g = `<g data-r="am" style="animation-name:${n};animation-duration:${t}s${o.once ? ';animation-direction:normal;animation-timing-function:linear' : ''}${o.l ? `;--l:${o.l}s` : ''}">${o.at ? at9(-o.at[0], -o.at[1], h) : h}</g>`; return o.at ? at9(o.at[0], o.at[1], g) : g; };
 const bird9 = (y, t, l) => at9(0, y, am9('fly9', t, `<g data-r="am" style="animation-name:flap9;animation-duration:.32s"><path d="M-13 -5Q-6 -9 0 0Q6 -9 13 -5" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>`, {once: 1, l}));
-const plane9 = () => at9(0, 300, am9('fly9', 15, `<g data-r="am" style="animation-name:bob9;animation-duration:1.1s"><path d="M-20 -7L20 0L-20 9L-11 1Z" fill="#fff"${ol(2.6)}/><path d="M-11 1L20 0" stroke="${OL}" stroke-width="2"/></g>`, {once: 1, l: -4}));
+const plane9 = () => SOL ? '' : at9(0, 300, am9('fly9', 15, `<g data-r="am" style="animation-name:bob9;animation-duration:1.1s"><path d="M-20 -7L20 0L-20 9L-11 1Z" fill="#fff"${ol(2.6)}/><path d="M-11 1L20 0" stroke="${OL}" stroke-width="2"/></g>`, {once: 1, l: -4}));
 const win9 = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#bfe6ff"${ol(4)}/>${am9('dr9', 7, `<ellipse cx="${x + w * .56}" cy="${y + h * .38}" rx="${w * .2}" ry="${h * .1}" fill="#fff"/><ellipse cx="${x + w * .42}" cy="${y + h * .42}" rx="${w * .14}" ry="${h * .08}" fill="#fff"/>`)}<path d="M${x + w / 2} ${y}V${y + h}M${x} ${y + h / 2}H${x + w}" stroke="${OL}" stroke-width="4"/><rect x="${x - 6}" y="${y + h}" width="${w + 12}" height="8" rx="3" fill="#e8e0d0"${ol(3)}/>`;
 const clock9 = (x, y) => `<circle cx="${x}" cy="${y}" r="20" fill="#fff"${ol(4)}/><path d="M${x} ${y}V${y - 12}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>` + am9('trn9', 20, `<path d="M${x} ${y}H${x + 10}" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`, {at: [x, y], once: 1});
 const floor9 = (c1, c2) => `<rect x="0" y="${FL - 40}" width="360" height="${680 - FL + 40}" fill="${c1}"/><path d="M0 ${FL - 40}H360" stroke="${OL}" stroke-width="4"/>` + [0, 1, 2, 3].map(i => `<path d="M0 ${FL - 22 + i * 26}H360" stroke="${c2}" stroke-width="2.5"/>`).join('') + [40, 130, 220, 310].map((x, i) => `<path d="M${x + (i % 2) * 30} ${FL - 40}V${FL - 18}M${x + 50} ${FL - 18}V${FL + 8}" stroke="${c2}" stroke-width="2.5"/>`).join('');
@@ -1984,7 +1984,7 @@ const bld9 = (x, w, h, c) => `<rect x="${x}" y="${FL - 40 - h}" width="${w}" hei
 const brick9 = (y, h, c, l) => `<rect x="-10" y="${y}" width="380" height="${h}" fill="${c}"/>` + Array.from({length: Math.ceil(h / 20)}, (_, r) => `<path d="M0 ${y + r * 20}H360" stroke="${l}" stroke-width="2.5"/>` + Array.from({length: 9}, (_, k) => `<path d="M${k * 44 + (r % 2) * 22} ${y + r * 20}V${Math.min(y + h, y + r * 20 + 20)}" stroke="${l}" stroke-width="2.5"/>`).join('')).join('');
 const beam9 = (d, l = 0) => am9('gl9', 5.5, `<path d="${d}" fill="#fff" opacity=".17"/>`, {l}); // light from a window or a lamp
 const tuft9 = (x, y, i, c) => am9('sy9', 1.9 + i * .3, `<path d="M${x} ${y}l4 -12l4 12" stroke="${c}" stroke-width="3" fill="none"/>`, {at: [x + 4, y], l: -i});
-const sun9 = (x, y, r, c) => am9('ray9', 40, `<g stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".55">${Array.from({length: 10}, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${(x + Math.cos(a) * (r + 11)).toFixed(1)} ${(y + Math.sin(a) * (r + 11)).toFixed(1)}L${(x + Math.cos(a) * (r + (i % 2 ? 19 : 25))).toFixed(1)} ${(y + Math.sin(a) * (r + (i % 2 ? 19 : 25))).toFixed(1)}"/>`; }).join('')}</g>`, {at: [x, y], once: 1}) + am9('gr9', 2.6, `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${ol(4)}/>`, {at: [x, y]});
+const sun9 = (x, y, r, c) => SOL ? '' : am9('ray9', 40, `<g stroke="${c}" stroke-width="5" stroke-linecap="round" opacity=".55">${Array.from({length: 10}, (_, i) => { const a = i * Math.PI / 5; return `<path d="M${(x + Math.cos(a) * (r + 11)).toFixed(1)} ${(y + Math.sin(a) * (r + 11)).toFixed(1)}L${(x + Math.cos(a) * (r + (i % 2 ? 19 : 25))).toFixed(1)} ${(y + Math.sin(a) * (r + (i % 2 ? 19 : 25))).toFixed(1)}"/>`; }).join('')}</g>`, {at: [x, y], once: 1}) + am9('gr9', 2.6, `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"${ol(4)}/>`, {at: [x, y]});
 const stars9 = (n, h, a) => [0, 1, 2].map(k => am9('tw9', 1.7 + k * .9, Array.from({length: n}, (_, i) => i % 3 !== k ? '' : `<circle cx="${(i * a[0]) % 350 + 6}" cy="${(i * a[1]) % h + 16}" r="${i % 4 ? 1.6 : 2.6}" fill="#fff"/>`).join(''), {l: -k})).join('');
 const smoke9 = (x, y, s, d) => `<g opacity=".5"><animateTransform attributeName="transform" type="translate" values="0 0;${(14 * s).toFixed(0)} -10;0 0" dur="${d}s" repeatCount="indefinite"/><path d="M${x} ${y}C${x - 26 * s} ${y - 70 * s} ${x + 34 * s} ${y - 120 * s} ${x - 4 * s} ${y - 210 * s}C${x + 60 * s} ${y - 190 * s} ${x + 66 * s} ${y - 90 * s} ${x + 24 * s} ${y}Z" fill="#6c6a70"/></g>`;
 const BG9 = {
@@ -2475,6 +2475,7 @@ let LAST9 = null; // the characters of the scene drawn last (face9 redraws them 
 function scene9(sc, v) {
   SOL = solemn(v); LAST9 = null;
   let c = sc.c;
+  if (SOL && c && ['ruins', 'night', 'cellar'].includes(c.bg)) SOL = 2; // a dark place
   const k = sc.k ? `<span class="pill">${bdi(sc.k)}</span>` : '';
   if (sc.t === 'board') return `<div class="cal9"></div><div class="pv b9${sc.fig ? '' : ' nofig'}" aria-hidden="true">${k}${board9(sc)}${syl9(sc)}</div>`;
   if (!c) return text9(sc, k);
@@ -3122,8 +3123,7 @@ function cardHTML(v) {
   const sol = solemn(v);
   return `<section class="card${sol ? ' solemn' : ''}" data-id="${esc(v.id)}" style="--c:${sol ? '#2b2e36' : s.c}" aria-label="${esc(v.title)}">
     <div class="deco"><i></i><i></i></div>
-    <div class="bars">${v.s.map(() => '<i><b></b></i>').join('')}</div>
-    <div class="hud"><div><small>סצנה</small><b class="hs">1/${v.s.length}</b></div><div><small>התקדמות</small><b class="hp">0%</b></div></div>
+    <div class="bars" role="progressbar" aria-label="התקדמות בסרטון" aria-valuemin="1" aria-valuemax="${v.s.length}" aria-valuenow="1">${v.s.map(() => '<i><b></b></i>').join('')}</div>
     <div class="stage p9"></div>
     <div class="cap" aria-live="polite"></div>
     <div class="pz">${svg(ICON.play)}</div>
@@ -3357,7 +3357,7 @@ function play(card) {
   if (card.classList.contains('end')) { vid = null; stop(); $('#stats').hidden = false; return; }
   vid = byId[card.dataset.id];
   audBad.delete(vid.id);
-  $('#stats').hidden = solemn(vid); // no points and streaks next to a clip about the Holocaust
+  $('#stats').hidden = true; // the points and the streak come with the quiz
   startFrom(0);
   dispatchEvent(new CustomEvent('galgelet:play', {detail: {id: vid.id, engine: engine(), recorded: !!audFor(vid), wantsVoice: !muted && narr !== 'captions'}}));
 }
@@ -3505,8 +3505,7 @@ function drawScene() {
   cur._was = {sc, L: LAST9};
   tick9(cur, st, sc);
   markScene(cur, sc);
-  const n = vid.s.length, hs = cur.querySelector('.hs'), hp = cur.querySelector('.hp');
-  if (hs) { hs.textContent = `${si + 1}/${n}`; hp.textContent = Math.round(si / Math.max(1, n - 1) * 100) + '%'; [hs, hp].forEach(b => { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }); }
+  cur.querySelector('.bars')?.setAttribute('aria-valuenow', si + 1);
   if (sc.t === 'play') initPlay(st, () => { if (cur && !cur.classList.contains('paused') && !cur.classList.contains('quizzing')) { togglePause(); toast('עצרנו כדי שתשחקו. נגיעה במסך ממשיכה ▶'); } });
   const A = engine() === 'audio' && audFor(vid);
   capRun(cap, sc.say, ms, A && Array.isArray(A.w) ? A.w[si] : null);
@@ -3589,6 +3588,7 @@ function countUp(el, a, b, t) {
 }
 function quiz() {
   cur.classList.add('quizzing');
+  $('#stats').hidden = solemn(vid); // no points and streaks next to a clip about the Holocaust
   cur.querySelectorAll('.bars b').forEach(b => { b.style.animation = 'none'; b.style.transform = 'scaleX(1)'; });
   cur.querySelector('.cap').textContent = ''; clearInterval(capT);
   if (!done.has(vid.id)) { done.add(vid.id); store.set('done', [...done]); addXp(10, 'צפיתם עד הסוף', solemn(vid)); }
@@ -3915,7 +3915,8 @@ async function selfTest() {
     if (view !== 'feed' || !cur) throw new Error('a topic did not open the clips');
     if (!cur.querySelector('.stage').innerHTML.trim()) err('the first scene did not draw');
     if (!cur.querySelector('.cap').textContent.trim()) err('no captions on the first scene');
-    if (!cur.querySelector('.hud .hs') || !/\d+\/\d+/.test(cur.querySelector('.hud .hs').textContent)) err('the scene counter box is missing');
+    if (cur.querySelectorAll('.bars b').length !== vid.s.length || +cur.querySelector('.bars').getAttribute('aria-valuenow') !== si + 1) err('the bar of the progress does not fit the clip');
+    if (!$('#stats').hidden) err('the points are shown over a clip');
     quiz(); await sleep(50);
     if (!cur.querySelector('.quiz h3').textContent.trim()) err('the quiz question is not shown');
     if ([...cur.querySelectorAll('.opt')].some(o => o.childNodes.length !== 1)) err('a quiz answer is split into parts (spaces open around the numbers)');
