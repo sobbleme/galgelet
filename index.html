@@ -421,11 +421,13 @@ svg.measure *{animation:none!important}
 .pv .w8{opacity:0!important;animation:none!important}.vis9 .w8 :not(.lp9){animation:none!important}
 .vis9 .wait9{animation-play-state:paused!important}
 .vis9 .tn9{transform-box:view-box;animation:tn9 var(--t,1.6s) var(--e,cubic-bezier(.45,0,.3,1)) both}.vis9 .tn9.lp9{animation-iteration-count:infinite}
-.vis9 .mv9{animation:mv9 2.8s ease-in-out infinite}.vis9 .glow9{animation:glow9 .8s ease-in-out infinite alternate}
+.vis9 .mv9{animation:mv9 2.8s ease-in-out infinite}.vis9 .glow9{animation:glow9 .8s ease-in-out infinite alternate}.vis9 .flow9{animation:flow9 var(--t,1s) linear infinite}
+.vis9.full9 svg{overflow:hidden;border-radius:11px}
 .vis9 [data-off]{transition:opacity .45s}.vis9 .gone{opacity:0}
 @keyframes tn9{from{transform:var(--f)}}
 @keyframes mv9{0%,8%{transform:none;opacity:1}58%,86%{transform:translateX(var(--x));opacity:1}93%{transform:translateX(var(--x));opacity:0}94%{transform:none;opacity:0}100%{transform:none;opacity:1}}
 @keyframes glow9{to{transform:scale(1.13)}}
+@keyframes flow9{to{stroke-dashoffset:-34}}
 /* a slow lesson (scene t:'board'): a drawing, a board written row by row, and the captions under them */
 .cal9{position:absolute;inset:0;background:linear-gradient(#ffffff0a 1px,#0000 1px) 0 0/100% 26px,linear-gradient(90deg,#ffffff0a 1px,#0000 1px) 0 0/26px 100%,linear-gradient(#1a2748,#0e1530)}
 .pv.b9{--c9:clamp(22px,6.5vw,33px);inset:calc(var(--bt) + 60px) 12px calc(max(102px,calc(env(safe-area-inset-bottom) + 90px)) + 2.24*var(--c9));display:flex;flex-direction:column;align-items:center;gap:7px;animation:none}
@@ -708,8 +710,13 @@ const say9 = (w, h, cls = 'ap') => `<g data-say="${w}"${cls ? ` class="${cls}"` 
 // comes from another place (f: a transform) to where it is drawn, about the point (x, y). go: the word it waits for
 const from9 = (f, h, {x = 160, y = 100, t = 1.6, e = '', go = '', loop} = {}) => `<g class="tn9${loop ? ' lp9' : ''}"${go ? ` data-go="${go}"` : ''} style="transform-origin:${x}px ${y}px;--f:${f};--t:${t}s${e ? `;--e:${e}` : ''}">${h}</g>`;
 const chg9 = (x, y, neg, r = 20) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${neg ? '#4aa3ff' : '#ff5a5f'}" stroke="#111a30" stroke-width="2.5"/>` + ln9(`M${x - r * .45} ${y}h${n9(r * .9)}${neg ? '' : `M${x} ${y - r * .45}v${n9(r * .9)}`}`, '#fff', r * .24);
+const blob9 = (cx, cy, R, n = 30) => { // a closed soft shape; R(d): the radius d degrees away from the right side
+  const p = Array.from({length: n}, (_, i) => { const a = 2 * Math.PI * i / n, r = R(180 - Math.abs(180 - 360 * i / n), a); return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }), q = i => p[(i + n) % n];
+  return `M${n9(p[0][0])} ${n9(p[0][1])}` + p.map((_, i) => { const [a, b, c, d] = [q(i - 1), q(i), q(i + 1), q(i + 2)]; return `C${n9(b[0] + (c[0] - a[0]) / 6)} ${n9(b[1] + (c[1] - a[1]) / 6)} ${n9(c[0] - (d[0] - b[0]) / 6)} ${n9(c[1] - (d[1] - b[1]) / 6)} ${n9(c[0])} ${n9(c[1])}`; }).join('') + 'Z';
+};
 const G5 = {y: '#ffd60a', b: '#7cc8ff', g: '#5cf06b', r: '#ff8a8a', s: '#93a5cc'};
 const room5 = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none"/>`; // keeps room for what moves (a panel is as large as its drawing)
+const FULL9 = new Set(['stream']); // a view, not a drawing: it fills the whole panel
 Object.assign(VIS, {
   // y = sin x, a quarter after a quarter, and then the same wave again
   sine: () => { const X = x => 44 + x * 64 / Math.PI, Y = y => 82 - y * 52, p = Math.PI, f = Math.sin, w = (a, b, t, o = 1) => `<g opacity="${o}">${dr9(pl9(f, a, b, X, Y), G5.y, 6.5, t, 'linear')}</g>`;
@@ -760,7 +767,37 @@ Object.assign(VIS, {
   // a body on a circle: the speed points along the circle, the acceleration to its middle
   orbit: () => { const o = {x: 104, y: 100, t: 6, e: 'linear', loop: 1}, L = (x, y, s, c) => from9('rotate(-360deg)', lb9(x, y + 7, s, c, 21), {...o, x, y});
     return room5(12, 8, 300, 184) + `<circle cx="104" cy="100" r="56" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 8"/>` + dt9(104, 100, '#fff', 5) + from9('rotate(360deg)', say9('המהירות', ar9(160, 90, 160, 44, G5.b, 6) + L(174, 50, 'v', G5.b), '') + say9('תאוצה', ar9(148, 100, 117, 100, G5.y, 6) + L(128, 81, 'a', G5.y), '') + dt9(160, 100, G5.r, 13), o)
-      + say9('המהירות', lb9(256, 76, 'v = מהירות', G5.b, 19)) + say9('תאוצה', lb9(256, 128, 'a = תאוצה', G5.y, 19) + lb9(256, 153, 'למרכז', G5.y, 19)); }
+      + say9('המהירות', lb9(256, 76, 'v = מהירות', G5.b, 19)) + say9('תאוצה', lb9(256, 128, 'a = תאוצה', G5.y, 19) + lb9(256, 153, 'למרכז', G5.y, 19)); },
+  // a white blood cell swallows a germ
+  phago: () => { const at = T => d => { let i = 1; while (T[i][0] < d) i++; const [a, x] = T[i - 1], [b, y] = T[i], k = (d - a) / (b - a); return x + (y - x) * (1 - Math.cos(Math.PI * k)) / 2; };
+    const open = blob9(118, 92, at([[0, 16], [12, 20], [24, 52], [36, 82], [50, 74], [72, 58], [180, 54]])), shut = blob9(118, 92, at([[0, 62], [30, 60], [60, 57], [180, 54]]));
+    const an = (n, v, t, x = '') => RM.matches ? '' : `<animate${n === 'move' ? 'Transform attributeName="transform" type="translate"' : n === 'scale' ? 'Transform attributeName="transform" type="scale"' : ` attributeName="${n}"`} values="${v.join(';')}" keyTimes="${t}" dur="4s" repeatCount="indefinite" ${x}/>`;
+    const germ = (s, c) => Array.from({length: 8}, (_, i) => { const a = i * Math.PI / 4; return ln9(`M${n9(12 * Math.cos(a))} ${n9(12 * Math.sin(a))}L${n9(20 * Math.cos(a))} ${n9(20 * Math.sin(a))}`, c, 4); }).join('') + `<circle r="14" fill="${c}" stroke="#111a30" stroke-width="2.5"/><circle cx="-4" cy="-3" r="2.6" fill="#111a30"/><circle cx="5" cy="3" r="2.6" fill="#111a30"/>`;
+    const small = (x, y, d) => `<g class="ap" style="--d:${d}s"><circle cx="${x}" cy="${y}" r="19" fill="#f3efff" stroke="#111a30" stroke-width="2.5"/><circle cx="${x - 5}" cy="${y - 2}" r="6.5" fill="#8b6fd6"/><circle cx="${x + 5}" cy="${y + 3}" r="6.5" fill="#8b6fd6"/></g>`;
+    return say9('ודלקת', `<ellipse class="glow9" cx="160" cy="96" rx="138" ry="80" fill="#ff3b42" opacity=".42"/>` + lb9(262, 32, 'דלקת', G5.r, 19)) + `<path d="${open}" fill="#f3efff" stroke="#111a30" stroke-width="3">${an('d', [open, open, shut, shut, open], '0;.34;.5;.84;1')}</path><circle cx="94" cy="76" r="14" fill="#8b6fd6"/><circle cx="84" cy="96" r="14" fill="#8b6fd6"/><circle cx="98" cy="112" r="13" fill="#8b6fd6"/>`
+      + `<g transform="translate(252 92)">${an('move', ['252 92', '150 92', '146 92', '138 92', '138 92', '252 92'], '0;.38;.5;.8;.9;1')}<g>${an('scale', [1, 1, .9, .1, 0, 1], '0;.4;.52;.8;.9;1')}${germ(1, G5.g)}</g></g>` + say9('בולענים', lb9(118, 182, 'תא בולען', '#fff', 19)) + say9('זר', lb9(252, 146, 'פולש', G5.g, 19)) + say9('עוד', small(30, 40, 0) + small(28, 152, .2), ''); },
+  // antibodies: their arms fit only the points of this germ
+  antib: () => { const C = [204, 98], e = d => [Math.cos(d * Math.PI / 180), -Math.sin(d * Math.PI / 180)], at = (d, r) => { const [x, y] = e(d); return [C[0] + r * x, C[1] + r * y]; }, j = p => p.map(n9).join(' ');
+    const knob = d => { const [x, y] = e(d), a = at(d, 32), t = at(d, 51); return `<path d="M${j([a[0] - y * 9, a[1] + x * 9])}L${j(t)}L${j([a[0] + y * 9, a[1] - x * 9])}Z" fill="${G5.r}" stroke="#111a30" stroke-width="2" stroke-linejoin="round"/>`; };
+    const Y = d => { const F = at(d, 72), S9 = at(d, 100), arm = k => { const a = d + k * 30, [x, y] = e(a), p = at(a, 36), q = at(a, 58), t = at(a, 53); return [`M${j(p)}L${j(q)}L${j(F)}`, `<path d="M${j([p[0] - y * 8.5 - x, p[1] + x * 8.5 - y])}L${j(t)}L${j([p[0] + y * 8.5 - x, p[1] - x * 8.5 - y])}Z" fill="var(--navy)"/>`]; }, [a, b] = [arm(1), arm(-1)], D = a[0] + b[0] + `M${j(F)}L${j(S9)}`;
+      return `<path d="${D}" fill="none" stroke="#111a30" stroke-width="16" stroke-linejoin="round"/><path d="${D}" fill="none" stroke="${G5.y}" stroke-width="12" stroke-linejoin="round"/>` + a[1] + b[1]; };
+    const fly = d => { const [x, y] = e(d); return `translate(${n9(x * 16)}px,${n9(y * 16)}px)`; };
+    return room5(28, 6, 284, 184) + say9('נוגדנים', from9('translateX(-62px)', Y(180), {t: 1.1, go: 'שמתאימים'}) + lb9(62, 172, 'נוגדן', G5.y, 20)) + say9('ומסמנים', [60, 0, 300].map((d, i) => `<g class="ap" style="--d:${i * .3}s">${from9(fly(d), Y(d), {t: 1.2 + i * .3})}</g>`).join(''), '')
+      + [30, 90, 150, 210, 270, 330].map(knob).join('') + `<circle cx="204" cy="98" r="34" fill="${G5.g}" stroke="#111a30" stroke-width="3"/>` + `<text x="204" y="105" style="font:900 19px Rubik,system-ui,sans-serif;fill:#111;text-anchor:middle">פולש</text>`; },
+  // a push over the hill, and from there it goes on by itself
+  hill: () => ln9('M36 188H306M36 188V12') + lb9(19, 28, 'E') + dash9('M96 122H212') + dr9('M42 122H92C126 122 130 34 160 34S196 160 232 160H302', G5.y, 7, 1.6) + lb9(72, 148, 'מגיבים', '#fff', 17) + lb9(270, 184, 'תוצרים', '#fff', 17)
+    + say9('אנרגיית', ar9(160, 120, 160, 46, G5.b, 5) + lb9(250, 48, 'אנרגיית', G5.b, 19) + lb9(250, 71, 'שפעול', G5.b, 19)) + say9('הגפרור', `<g transform="translate(58 84)">${ln9('M-10 22L4 0', '#d9a25f', 5)}<path class="flick" d="M4 -22C-6 -8 -4 2 5 3C14 2 15 -8 4 -22Z" fill="#ff8a1f"/></g>`)
+    + `<g transform="translate(82 109)"><circle r="11" fill="#ff5a5f" stroke="#111a30" stroke-width="2.5"/>${RM.matches ? '' : '<animateMotion data-go="הדחיפה" begin="indefinite" dur="2.8s" fill="freeze" calcMode="spline" keyPoints="0;.44;1" keyTimes="0;.6;1" keySplines=".4 0 .7 1;.45 0 .6 1" path="M0 0H6C40 0 46 -88 78 -88S122 38 156 38H186"/>'}</g>`
+    + say9('מממנת', [226, 250, 294].map((x, i) => `<path class="flick" d="M${x} ${132 - i % 2 * 5}C${x - 9} 146 ${x - 7} 155 ${x} 156C${x + 7} 155 ${x + 9} 146 ${x} ${132 - i % 2 * 5}Z" fill="${i % 2 ? '#ffb02e' : '#ff8a1f'}"/>`).join('')),
+  // iron that rusts, and a battery whose electrons go round
+  redox: () => { const W = 'M196 128H180V46H222M254 46H296V128H280', spots = [[80, 72, 9, 6], [73, 92, 7, 9], [86, 104, 8, 7], [76, 122, 8, 8], [64, 41, 11, 6], [96, 44, 9, 5], [84, 138, 6, 8]];
+    return `<path d="M42 34H118V52H92V140L80 162L68 140V52H42Z" fill="#aab4c4" stroke="#111a30" stroke-width="3" stroke-linejoin="round"/>` + ln9('M75 60V136', '#ffffff99', 4) + say9('שמחליד', spots.map(([x, y, a, b], i) => `<ellipse class="ap" style="--d:${(i * .16).toFixed(2)}s" cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${i % 2 ? '#c8622a' : '#a3481b'}"/>`).join('') + lb9(80, 190, 'חלודה', '#ff9d5c', 20), '') + dash9('M136 24V180')
+      + ln9(W, '#fff', 4) + `<circle cx="238" cy="46" r="17" fill="#ffffff2e" stroke="#fff" stroke-width="3.5"/>` + ln9('M230 52L234 42L238 52L242 42L246 52', '#fff', 2.5) + `<rect x="196" y="106" width="78" height="44" rx="7" fill="#2fbf6b" stroke="#111a30" stroke-width="3"/><rect x="274" y="118" width="8" height="20" rx="2" fill="#dfe6f7"/>` + ln9('M206 128h14M250 128h14M257 121v14', '#fff', 4)
+      + say9('סוללה', `<circle class="glow9" cx="238" cy="46" r="15" fill="${G5.y}" opacity=".85"/>` + [0, .8, 1.6, 2.4, 3.2].map(d => `<circle r="6.5" fill="${G5.b}" stroke="#111a30" stroke-width="1.5"><animateMotion dur="4s" begin="-${d}s" repeatCount="indefinite" path="${W}"/></circle>`).join('') + lb9(238, 190, 'סוללה', G5.g, 20)) + say9('אלקטרונים', lb9(159, 94, 'e⁻', G5.b, 20)); },
+  // a stream that never dries up
+  stream: () => { const R = 'M150 84C176 100 128 112 118 130C104 154 86 172 64 200H258C246 176 236 160 214 144C190 126 204 104 164 84Z', tuft = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${ln9('M0 0Q-8 -10 -14 -12M0 0Q-3 -14 -5 -20M0 0Q3 -14 6 -20M0 0Q8 -10 14 -11', '#2f8f46', 4)}</g>`;
+    return `<rect width="320" height="200" fill="#a9e0ff"/><circle cx="262" cy="50" r="18" fill="#ffd60a"/><path d="M0 96Q50 48 104 82Q146 40 204 78Q262 50 320 88V120H0Z" fill="#c9a36a"/><path d="M0 100Q80 78 160 84Q240 78 320 100V200H0Z" fill="#dcbf86"/><path d="${R}" fill="#2f9bea"/><path d="${R}" fill="none" stroke="#7fd0ff" stroke-width="4"/>`
+      + [['M154 88C172 102 138 114 132 134C122 156 108 176 94 198', 3], ['M158 88C184 106 156 116 160 138C162 158 160 178 160 198', 3.6], ['M161 88C192 108 178 122 192 142C208 160 216 178 224 198', 3]].map(([d, w], i) => ln9(d, '#fff', w, `class="flow9" stroke-dasharray="${14 + i * 3} ${20 - i * 3}" opacity=".85" style="--t:${(1 + i * .15).toFixed(2)}s"`)).join('') + tuft(48, 176, 1.1) + tuft(92, 132, .8) + tuft(272, 170, 1.1) + tuft(232, 128, .8) + tuft(24, 140, .8) + tuft(300, 136, .8); }
 });
 const vis = v => v && VIS[v[0]] ? `<div class="vis" aria-hidden="true"><svg viewBox="0 0 320 200">${VIS[v[0]](v[1] || {})}</svg></div>` : '';
 
@@ -1063,6 +1100,7 @@ const PR = {
   },
   bird: ({x = 230, y = 60}) => `<g class="float"><g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="14" ry="9" fill="#ffd60a"/><circle cx="12" cy="-6" r="7" fill="#ffd60a"/><circle cx="14" cy="-8" r="1.6" fill="#111"/><path d="M19 -6l7 2-7 2z" fill="#e67e22"/><path d="M-4 -2Q-14 -22 6 -6Z" fill="#f1c40f"><animateTransform attributeName="transform" type="rotate" values="0 0 -2;-30 0 -2;0 0 -2" dur=".4s" repeatCount="indefinite"/></path></g></g>`,
   box: ({x = 200, w = 44, t = '', push}) => `<g${push ? ' class="push"' : ''}><rect x="${x - w / 2}" y="${186 - w}" width="${w}" height="${w}" rx="4" fill="#ffd60a" stroke="#b8860b" stroke-width="2"/>${t ? `<text x="${x}" y="${186 - w / 2 + 6}" class="txd" style="font-size:15px">${esc(t)}</text>` : ''}</g>`,
+  lemon: ({x = 160, y = 40}) => `<g transform="translate(${x} ${y}) scale(.74)"><g class="bob"><path d="M-17 0C-15 -4 -13 -5 -11 -7C-5 -13 5 -13 11 -7C13 -5 15 -4 18 0C15 4 13 5 11 7C5 13 -5 13 -11 7C-13 5 -15 4 -17 0Z" fill="#ffe135" stroke="#c9a400" stroke-width="1"/><path d="M-7 -6Q0 -10 6 -7" stroke="#fff9b8" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M17 -1Q21 -9 28 -8Q25 0 17 -1Z" fill="#43a047"/></g><g class="bob" style="animation-delay:-1.2s"><circle cx="-6" cy="24" r="10" fill="#ffe135" stroke="#c9a400" stroke-width="1"/><circle cx="-6" cy="24" r="7.6" fill="#fffbd1"/><path d="M-6 17V31M-12 20.5L0 27.5M0 20.5L-12 27.5" stroke="#f2cf1d" stroke-width="1.6"/></g></g>`,
   bricks: ({x = 220, w = 40}) => `<g><rect x="${x}" y="62" width="${w}" height="124" fill="#c2573f" stroke="#7a2f20" stroke-width="2"/><path d="${Array.from({length: 8}, (_, i) => `M${x} ${77.5 + i * 15.5}h${i < 7 ? w : 0}M${x + (i % 2 ? .3 : .68) * w} ${62 + i * 15.5}v15.5`).join('')}" stroke="#f0c9b8" stroke-width="1.6" fill="none"/></g>`,
   apple: ({x = 160, y = 40}) => `<g class="fa"><circle cx="${x}" cy="${y}" r="9" fill="#e74c3c"/><path d="M${x} ${y - 9}q2-6 6-6" stroke="#2e7d32" stroke-width="2" fill="none"/></g>`,
   zzz: ({x = 200, y = 60}) => `<text x="${x}" y="${y}" class="tx" style="font-size:20px">Z<animate attributeName="opacity" values="0;1;0" dur="1.6s" repeatCount="indefinite"/></text><text x="${x + 14}" y="${y - 16}" class="tx" style="font-size:14px">z<animate attributeName="opacity" values="0;1;0" dur="1.6s" begin=".5s" repeatCount="indefinite"/></text>`,
@@ -1555,7 +1593,7 @@ function cut9(card, glide) {
     // a text card: a small punch in and out instead, and the picture comes forward
     if (pv.querySelector('.play')) return; // (a slider stays put under the finger)
     const hd = pv.querySelector('.big9,.box9,.vs9');
-    if (pnl) { pnl.style.scale = n % 2 ? '1.05' : pnl.querySelector('[data-say]') ? '' : '.86'; if (hd) hd.style.scale = n % 2 ? '' : room9(card, hd, 1.12); } // the picture forward, then the words forward (a drawing that follows the voice stays big)
+    if (pnl) { pnl.style.scale = n % 2 ? '1.05' : pnl.querySelector('[data-say]') || pnl.matches('.full9') ? '' : '.86'; if (hd) hd.style.scale = n % 2 ? '' : room9(card, hd, 1.12); } // the picture forward, then the words forward (a drawing that follows the voice stays big)
     else pv.style.scale = n % 2 ? '' : room9(card, pv, n % 4 ? 1.08 : 1.05);
     const sun = card.querySelector('.sun9'); if (sun) sun.classList.toggle('alt', n % 2 === 0);
   } else if (pnl) pnl.style.scale = n % 2 ? '1.04' : '.88';
@@ -1882,7 +1920,7 @@ function text9(sc, k) {
       m = String(sc.big ?? '') ? `<h3 class="big9"${head9(sc.big)}</h3>` : '';
     }
   }
-  const pic = sc.v && VIS[sc.v[0]] ? `<div class="pnl vis9"><svg viewBox="0 0 320 200">${VIS[sc.v[0]](sc.v[1] || {})}</svg></div>` : '';
+  const pic = sc.v && VIS[sc.v[0]] ? `<div class="pnl vis9${FULL9.has(sc.v[0]) ? ' full9"><svg preserveAspectRatio="xMidYMid slice" ' : '"><svg '}viewBox="0 0 320 200">${VIS[sc.v[0]](sc.v[1] || {})}</svg></div>` : '';
   return `${sun}<div class="pv t9">${k}${pic}${m}${syl9(sc)}</div>`;
 }
 // panels show their content as big as it fits: measure it once drawn and zoom the panel onto it
@@ -2006,7 +2044,7 @@ function shots9(pv, m, pr, zs, cap) {
   if (S.filter(s => s !== wide).length) pv._shots = S;
 }
 function fitPanels(root) {
-  root.querySelectorAll('.pnl svg').forEach(svg => {
+  root.querySelectorAll('.pnl:not(.full9) svg').forEach(svg => {
     const g = svg.querySelector('.pc') || svg;
     svg.classList.add('measure');
     let b; try { b = g.getBBox(); } catch (e) { b = null; }
