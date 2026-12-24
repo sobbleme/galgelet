@@ -422,6 +422,8 @@ svg.measure *{animation:none!important}
 .pv .wait9{animation-play-state:paused!important}
 .pv .tn9{transform-box:view-box;animation:tn9 var(--t,1.6s) var(--e,cubic-bezier(.45,0,.3,1)) both}.pv .tn9.lp9{animation-iteration-count:infinite}
 .pv .mv9{animation:mv9 2.8s ease-in-out infinite}.pv .glow9{animation:glow9 .8s ease-in-out infinite alternate}.pv .flow9{animation:flow9 var(--t,1s) linear infinite}
+.bm9{transform-box:fill-box;transform-origin:center;animation:bm9 1.25s var(--d,0s) both}
+@keyframes bm9{0%{transform:scale(.2);opacity:0;animation-timing-function:var(--back)}18%{transform:scale(1.12);opacity:1}26%{transform:none}72%{transform:scale(1.04) rotate(3deg);opacity:1;animation-timing-function:cubic-bezier(.4,0,1,1)}100%{transform:scale(1.3) rotate(5deg);opacity:0}}
 .vis9.full9 svg{overflow:hidden;border-radius:11px}
 .pv [data-off]{transition:opacity .45s}.pv .gone{opacity:0}
 .pnl.tall svg,.pv.t9 .pnl.tall:not(:only-child) svg{max-height:min(38vh,330px)}
@@ -629,7 +631,7 @@ const VIS = {
   vote: () => [['בעד', 33, 'fy'], ['נגד', 13, 'f'], ['נמנעו', 10, 'fd']].map(([l, n, c], i) => `${tx(52, 56 + i * 52, l)}<rect x="96" y="${32 + i * 52}" width="${n * 5.6}" height="34" rx="6" class="${c} grow" style="--d:${i * .25}s"/>${tx(96 + n * 5.6 + 18, 56 + i * 52, n, 'tx', 18)}`).join(''),
   candle: ({n = 1} = {}) => Array.from({length: n}, (_, i) => 160 + (i - (n - 1) / 2) * Math.min(70, 250 / Math.max(1, n - 1))).map((x, i) => `<g class="ap" style="--d:${i * .3}s"><circle cx="${x}" cy="74" r="32" class="fd"/><rect x="${x - 14}" y="96" width="28" height="88" rx="4" class="f"/><path d="M${x} 52C${x - 12} 68 ${x - 10} 90 ${x} 92C${x + 10} 90 ${x + 12} 68 ${x} 52Z" class="fy flick"/></g>`).join(''),
   car: () => `<path d="M10 160H190Q230 160 230 120V10" fill="none" stroke="#00000059" stroke-width="26" stroke-linecap="round"/><path d="M200 160H312" class="st op" stroke-dasharray="10 10"/>${tx(262, 194, 'המסלול המתוכנן', 'tx', 12)}<g><rect x="-18" y="-10" width="36" height="20" rx="6" class="fy"/><rect x="2" y="-7" width="10" height="14" rx="2" class="fk"/><animateMotion dur="3s" fill="freeze" rotate="auto" path="M10 160H190Q230 160 230 120V44"/></g>${P(272, 74, .9, 2.8)}`,
-  boom: () => `<polygon class="fy ap" points="${star(160, 100, 92, 44)}"/><polygon class="f ap" style="--d:.15s" points="${star(160, 100, 52, 26, 9)}"/>`,
+  boom: ({at} = {}) => PR.boom({x: 160, y: 100, r: 92, at}),
   domino: ({labels = []} = {}) => '<path d="M14 160H306" class="st"/>' + labels.map((l, i) => { const x = 258 - i * 70; return `<g class="tip" style="--d:${(.5 + i * .45).toFixed(2)}s"><rect x="${x}" y="68" width="28" height="92" rx="4" class="${i ? 'f' : 'fy'}"/><circle cx="${x + 14}" cy="94" r="4" class="fk"/><circle cx="${x + 14}" cy="134" r="4" class="fk"/></g>${tx(x + 14, 186, l, 'tx', 12)}`; }).join(''),
   promises: () => `<path d="M124 82Q152 62 182 78Q210 92 198 128Q184 158 152 150Q120 142 114 114Q110 94 124 82Z" class="fy ap"/>` + [[72, 40, '1915', 'לערבים'], [248, 40, '1916', 'לצרפת'], [160, 198, '1917', 'ליהודים']].map(([x, y, yr, l], i) => { const ex = x + (158 - x) * .55, ey = y + (108 - y) * .55, sy = y > 100 ? y - 22 : y + 12; return `<path d="M${x} ${sy}L${ex.toFixed(0)} ${ey.toFixed(0)}" class="st dr" pathLength="1" style="--d:${.4 + i * .5}s"/><g class="ap" style="--d:${.3 + i * .5}s">${tx(x, y > 100 ? y : y - 6, yr + ' ' + l, 'tx', 14)}</g>`; }).join(''),
   giant: () => `<path d="M48 190V46M40 46H56M40 190H56" class="st"/>${tx(48, 34, '~3 מ׳', 'tx', 14)}${P(140, 190, 3.3, 0, 'fk')}${P(250, 190, 1.1, .4, 'fy')}`,
@@ -816,6 +818,13 @@ const code9 = (x, y, lines, {z = 16, h = 26, w = 180, run = []} = {}) => {
 const var9 = (x, y, name, vals, {w = 58, c = '#ffd60a'} = {}) => mono9(x + w / 2, y - 7, name, 17, '#cfd8f0', 'middle') + `<rect x="${x}" y="${y}" width="${w}" height="38" rx="8" fill="#10162c" stroke="${c}" stroke-width="3"/>` + seq9(...vals.map(([wd, v]) => [wd, v === '' ? '' : `<text x="${x + w / 2}" y="${y + 27}" style="font:900 23px Rubik,system-ui,sans-serif;fill:${c};text-anchor:middle">${v}</text>`]));
 const out9 = (x, y, w, wd, v) => `<rect x="${x}" y="${y}" width="${w}" height="34" rx="8" fill="#0c1020" stroke="#5cf06b" stroke-width="2.5"/>` + lb9(x + w - 28, y + 23, 'פלט', '#5cf06b', 16) + stp9(wd, '', `<text x="${x + 24}" y="${y + 25}" style="font:900 22px Rubik,system-ui,sans-serif;fill:#fff;text-anchor:middle">${v}</text>`);
 Object.assign(VIS, {
+  // the flour mill of Minneapolis: it stands there, a cloud of flour, the explosion, and what is left
+  mill: () => {
+    const win = (x, y) => `<rect x="${x}" y="${y}" width="13" height="17" rx="2" fill="#ffe9a8" stroke="${OL}" stroke-width="2.4"/>`, sack = (x, y) => `<path d="M${x - 11} ${y}Q${x - 14} ${y - 20} ${x - 6} ${y - 23}H${x + 6}Q${x + 14} ${y - 20} ${x + 11} ${y}Z" fill="#f4e6c4" stroke="${OL}" stroke-width="2.6"/><path d="M${x - 6} ${y - 23}l-3 -6h18l-3 6" fill="#e2cf9f" stroke="${OL}" stroke-width="2.4"/>`;
+    const smoke = `<g opacity=".85"><circle cx="126" cy="66" r="19" fill="#8b8f9c"/><circle cx="154" cy="46" r="25" fill="#9da1ae"/><circle cx="186" cy="64" r="21" fill="#8b8f9c"/><circle cx="168" cy="84" r="18" fill="#7a7e8b"/><circle cx="140" cy="88" r="16" fill="#7a7e8b"/></g>`;
+    return `<rect x="24" y="6" width="272" height="176" fill="none"/><path d="M24 176H296" stroke="#5f6d96" stroke-width="5" stroke-linecap="round"/>` + (RM.matches ? '' : `<g data-off="מתפוצצת"><path d="M96 176V58H214V176Z" fill="#c9785a" stroke="${OL}" stroke-width="4"/><path d="M88 58L155 26L222 58Z" fill="#7d4a3a" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/><rect x="190" y="14" width="16" height="34" fill="#8a5a48" stroke="${OL}" stroke-width="3.4"/>${[110, 138, 166, 190].map(x => win(x, 96) + win(x, 122)).join('')}<rect x="142" y="146" width="26" height="30" fill="#5a3426" stroke="${OL}" stroke-width="3"/>${lb9(155, 82, 'קמח', '#fff', 22)}</g>`) +
+      say9('מתפוצצת', `<path d="M96 176V124L110 132L118 108L132 126L146 150L160 144L176 156L188 128L200 136L214 118V176Z" fill="#a65f47" stroke="${OL}" stroke-width="4" stroke-linejoin="round"/>${am9('dr9', 5, smoke)}`) + sack(56, 176) + sack(80, 176) + sack(246, 176) + sack(270, 176) + PR.boom({x: 155, y: 96, r: 76, at: 'מתפוצצת'});
+  },
   // the biggest number of a list: the program goes over it, and mx changes when a bigger one comes
   codemax: () => {
     const L = [4, 2, 9, 5], X = i => 24 + i * 46, yes = (s, c) => `<text x="256" y="158" style="font:900 17px Rubik,system-ui,sans-serif;fill:${c};text-anchor:middle;direction:ltr">${esc(s)}</text>`;
@@ -1201,7 +1210,8 @@ const PR = {
   tent: ({x = 250}) => `<path d="M${x - 40} 186L${x} 120L${x + 40} 186Z" fill="#e9e3cf"/><path d="M${x} 120L${x - 8} 186H${x + 8}Z" fill="#0004"/>`,
   tree: ({x = 260}) => `<rect x="${x - 4}" y="130" width="8" height="56" fill="#7a4a24"/><circle cx="${x}" cy="118" r="26" fill="#2e7d32"/>`,
   palm: ({x = 270}) => `<path d="M${x} 186Q${x - 6} 140 ${x + 2} 96" stroke="#7a4a24" stroke-width="7" fill="none"/>` + [-50, -10, 30, 150, 190].map(a => `<path d="M${x + 2} 96q${(30 * Math.cos(a * Math.PI / 180)).toFixed(0)} ${(30 * Math.sin(a * Math.PI / 180) - 10).toFixed(0)} ${(46 * Math.cos(a * Math.PI / 180)).toFixed(0)} ${(46 * Math.sin(a * Math.PI / 180) + 10).toFixed(0)}" stroke="#2e7d32" stroke-width="6" fill="none"/>`).join(''),
-  boom: ({x = 160, y = 90, r = 40, d = .3}) => `<polygon class="fy ap" style="--d:${d}s" points="${star(x, y, r, r * .5)}"/><polygon class="f ap" style="--d:${d + .1}s" points="${star(x, y, r * .55, r * .28, 9)}"/>`,
+  // an explosion comes when the voice gets to it (at: the word) and is over after a second
+  boom: ({x = 160, y = 90, r = 40, d = .3, at}) => `<g class="st9 bm9"${at ? ` data-say="${at}"` : ''} style="--d:${at ? 0 : d}s"><polygon class="fy" points="${star(x, y, r, r * .5)}"/><polygon class="f" points="${star(x, y, r * .55, r * .28, 9)}"/></g>`,
   bars: ({x = 160}) => `<rect x="${x - 50}" y="60" width="100" height="126" fill="#00000033"/>` + [0, 1, 2, 3, 4, 5].map(i => `<rect x="${x - 46 + i * 18}" y="60" width="5" height="126" fill="#555"/>`).join('') + `<rect x="${x - 50}" y="56" width="100" height="8" fill="#555"/>`,
   throne: ({x = 240}) => `<rect x="${x - 26}" y="90" width="52" height="96" rx="6" fill="#b8860b"/><rect x="${x - 30}" y="140" width="60" height="12" fill="#8a6420"/>`,
   pyramid: ({x = 250}) => `<path d="M${x - 70} 186L${x} 96L${x + 70} 186Z" fill="#e0b84a"/><path d="M${x} 96L${x + 70} 186H${x + 20}Z" fill="#0002"/>`,
@@ -1415,11 +1425,11 @@ function av(o, idx) {
       `<ellipse cx="0" cy="0" rx="${rx}" ry="${ry}" fill="#fff"${ol(2.6)}/>${jt9('pu', `translate(${lookX}px,${lookY}px)`, `<circle r="${pr}" fill="${OL}"/><circle cx="1.6" cy="-2" r="1.6" fill="#fff"/>`)}</g></g>` + lid;
   };
   const brow = {angry: 'M-25 -190L-7 -183M25 -190L7 -183', sad: 'M-24 -184L-7 -190M24 -184L7 -190', shock: 'M-24 -193Q-15 -198 -6 -193M6 -193Q15 -198 24 -193', think: 'M-24 -188H-7M7 -193L24 -189', happy: 'M-24 -189Q-15 -194 -6 -189M6 -189Q15 -194 24 -189'}[mood] || 'M-23 -188Q-15 -191 -7 -188M7 -188Q15 -191 23 -188';
-  const mouth = A.m === 'o' ? `<ellipse cx="2" cy="-145" rx="6.5" ry="8" fill="#5a1f1f"${ol(2.4)}/>`
+  const mouth = A.m === 'o' || mood === 'shock' ? `<ellipse cx="2" cy="-145" rx="6.5" ry="8" fill="#5a1f1f"${ol(2.4)}/>`
     : (A.m === 'laugh' && !SOL) || mood === 'happy' ? `<path d="M-11 -151Q2 -132 15 -151Z" fill="#5a1f1f"${ol(2.4)}/><path d="M-6 -143Q2 -138 10 -143" fill="none" stroke="#ff8a8a" stroke-width="3"/><path d="M-9 -150H13" stroke="#fff" stroke-width="3"/>`
     : A.m === 'sad' || mood === 'sad' ? `<path d="M-8 -141Q2 -150 12 -141" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`
     : mood === 'angry' ? `<path d="M-8 -145Q2 -149 12 -145" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`
-    : `<path d="${SOL ? 'M-6 -145Q2 -146.5 10 -145' : 'M-8 -148Q2 -141 12 -148'}" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
+    : `<path d="${SOL || mood === 'flat' ? 'M-6 -145Q2 -146.5 10 -145' : 'M-8 -148Q2 -141 12 -148'}" fill="none" stroke="${OL}" stroke-width="3.4" stroke-linecap="round"/>`;
   const glasses = C.glasses ? `<g fill="none" stroke="${OL}" stroke-width="3"><circle cx="-15" cy="-171" r="14"/><circle cx="15" cy="-171" r="14"/><path d="M-1 -173H1M-29 -173L-38 -176M29 -173L38 -176"/></g>` : '';
   const cheeks = SOL ? '' : mood === 'happy' || A.m === 'laugh' || (!C.beard && (C.s || 1) < .95) ? `<ellipse cx="-25" cy="-155" rx="6" ry="3.5" fill="#ff6b6b" opacity=".35"/><ellipse cx="27" cy="-155" rx="6" ry="3.5" fill="#ff6b6b" opacity=".35"/>` : '';
   const tears = A.tears ? `<path d="M-15 -160q-4 8 0 11q4-3 0-11z" fill="#7fc8ff"${ol(1.4)}><animateTransform attributeName="transform" type="translate" values="0 0;0 26" dur="1s" repeatCount="indefinite"/></path>` : '';
@@ -1563,6 +1573,30 @@ function cues9(root, ws, T, only = '') {
     out.push({t: Math.max(.05, T[i] - .12), el, k});
   }));
   return out;
+}
+/* A speech bubble comes when the voice gets to its words. bub9 finds the place: the shortest stretch of the text that has most
+   of the words of the bubble (-1: the voice does not say them). talk9t gives the second of every bubble, or null: no such
+   words, and it comes at the start of the scene, as always. Whoever is second does not answer before the first one spoke. */
+const STP9 = new Set([...STOP9].map(w => words9(w)[0]));
+function bub9(say, ws) {
+  const N = ws.map(words9), all = words9(say), B = [...new Set(all.filter(w => !STP9.has(w)))], M = B.length ? B : [...new Set(all)];
+  if (!M.length) return -1;
+  const span = all.length + 3; let best = -1, top = 0;
+  for (let i = 0; i < ws.length; i++) {
+    if (!N[i].some(x => M.some(w => same9(x, w)))) continue;
+    const near = N.slice(i, i + span).flat(), n = M.filter(w => near.some(x => same9(x, w))).length;
+    if (n > top) { top = n; best = i; }
+  }
+  return top / M.length >= (B.length ? .5 : 1) && (B.length || M.length > 1) ? best : -1;
+}
+function talk9t(acts, ws, T, end) {
+  let prev = null;
+  return acts.map(a => {
+    if (!a.say) return null;
+    const i = bub9(a.say, ws); let t = i < 0 ? null : Math.max(a.d, Math.min(T[i] - .12, Math.max(a.d, end - 1.8))); // (time to read it before the scene ends)
+    if (t === null && prev !== null) t = Math.min(prev + .9, Math.max(prev, end - 1.2));
+    return prev = t;
+  });
 }
 /* starts: when each caption starts, end: the length of the scene (seconds). Returns the changes in order: {t, u} line u appears
    (or lights up), {t, q} a beat (q: how the sentence ends), {t, head: 1} the words of the headline are being said. */
@@ -1761,7 +1795,7 @@ function face9(card, q) {
   const pv = card.querySelector('.stage .pv'), L = pv && pv._a; if (!L || !L.acts.length) return;
   pv.querySelectorAll('.mk9').forEach(e => e.remove());
   const n = pv._f = (pv._f || 0) + 1, A = L.acts, a = q === '?' || q === '!' ? A[L.mi] : A[(L.mi + n - 1) % A.length], d = a.o.do || 'idle';
-  const neutral = (a.o.mood || (ACT[d] || ACT.idle).mood || 'n') === 'n';
+  const neutral = ['n', 'flat'].includes(a.o.mood || (ACT[d] || ACT.idle).mood || 'n');
   if (a.g && !['sleep', 'fall', 'cry', 'pray', 'walk', 'run'].includes(d)) {
     a.alt = !a.alt;
     // talking and pointing take turns: the arm goes from one pose to the other
@@ -1781,12 +1815,51 @@ function face9(card, q) {
     if (vx >= 50 && vx <= 310 && free(x) > 46 && y < a.headY + 50 * a.s && svg) svg.insertAdjacentHTML('beforeend', `<g class="mk9"><g class="ap"><text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" style="font:900 ${(54 * Math.min(1.2, a.s)).toFixed(0)}px Rubik,system-ui,sans-serif;fill:${q === '?' ? '#ffd60a' : '#ff7ad9'};stroke:#1b1b1b;stroke-width:7;paint-order:stroke;stroke-linejoin:round">${q}</text></g></g>`);
   }
 }
+/* A big gesture is made two or three times, and then the character stands quietly (nobody jumps for ten seconds). REP9: how
+   long it lasts in seconds, the pose after it, the face before it and the face after it. When the character says something
+   later in the scene, the gesture waits for these words. turn9 draws the character again in another pose, from wherever the
+   arms are now (soon: at once, before the scene is seen). Not in the clips about the Holocaust, which have no such gestures. */
+const REP9 = {cheer: [1.75, 'idle', 'n', 'happy'], laugh: [1.75, 'idle', 'n', 'happy'], shock: [1.8, 'idle', 'n', 'flat'], cry: [3.1, 'sad', 'sad', 'sad'], throw: [2.1, 'idle', 'n', 'flat'], angry: [1.45, 'idle', 'angry', 'angry']};
+function turn9(a, d, mood, soon) {
+  const g = a.g; if (!g || !g.isConnected) return;
+  const mx = e => { const m = new DOMMatrixReadOnly(getComputedStyle(e).transform); return m; }, deg = m => Math.atan2(m.b, m.a) * 180 / Math.PI, J = ['fs', 'fe', 'bs', 'be', 'hd'];
+  const was = soon ? [] : J.map(n => { const e = jo9(a, n), l = e && e.querySelector('[data-r="lo"]'); return e ? deg(mx(e)) + (l ? deg(mx(l)) : 0) : 0; }), br = soon ? null : jo9(a, 'br'), up = br ? getComputedStyle(br).transform : 'none';
+  SOL = false; const n = av({...a.o, do: d, mood}, a.idx), sh = g.firstElementChild;
+  while (sh.nextSibling) sh.nextSibling.remove();
+  sh.insertAdjacentHTML('afterend', n.body);
+  a.o = {...a.o, do: d, mood}; a.A = n.A; a.M = n.M; a.mood = mood; a.rest = undefined; a.m = '';
+  if (soon) return;
+  J.forEach((k, i) => { const e = jo9(a, k); if (!e) return; const to = parseFloat(e.style.transform.slice(7)) || 0, from = to + ((was[i] - to + 540) % 360 - 180); an9(e, [{transform: `rotate(${from.toFixed(1)}deg)`}, {transform: `rotate(${to}deg)`}], 480, k === 'hd' ? EO9 : BACK9); });
+  if (up !== 'none') an9(jo9(a, 'ge'), [{transform: up}, {transform: 'none'}], 260);
+}
+// what the gestures of a scene do and when: [{t, turn: [character, pose, face]}]
+function reps9(L, says) {
+  const out = []; if (!L || RM.matches || L.solemn) return out;
+  L.acts.forEach((a, i) => {
+    const d = a.o.do, r = REP9[d], mood = a.o.mood; if (!r) return;
+    const late = says[i] !== null && says[i] > 2.4; // (its words come later: first it stands and waits)
+    if (late) { turn9(a, r[1], mood || r[2], true); out.push({t: says[i], turn: [a, d, mood]}); }
+    out.push({t: (late ? says[i] : .3) + r[0], turn: [a, r[1], mood || r[3]]});
+  });
+  return out;
+}
+// the bubble of this character pops up, and its owner says it
+function speak9(card, a) {
+  const L = alive9(card);
+  if (a.bb) { a.bb.style.setProperty('--d', '0s'); a.bb.classList.remove('w8'); }
+  if (!L || a.think || RM.matches) return;
+  if (L.talk.includes(a)) { mouth9(L.talk[L.sp], ''); L.sp = L.talk.indexOf(a); return; }
+  const v = mouths9(a.say); let i = 0; (function f() { if (!a.g.isConnected) return; mouth9(a, i < v.length ? v[i++] : ''); if (a.m) setTimeout(f, 95); })();
+}
 function beat9(card, b) {
   const pv = card.querySelector('.stage .pv'); if (!pv) return;
   if (b.play) return b.play.auto9 && b.play.auto9(b.to, b.sec); // a slider that moves with the voice
+  if (b.who) return speak9(card, b.who); // a speech bubble
+  if (b.turn) return turn9(...b.turn); // a gesture begins, or it is over
   if (b.el) { // a part of the drawing
     if (b.k === 'off') return b.el.classList.add('gone');
     b.el.classList.remove(b.k === 'say' ? 'w8' : 'wait9');
+    if (RM.matches && b.el.matches('.bm9')) setTimeout(() => b.el.classList.add('gone'), 1100);
     if (b.el.beginElement) try { b.el.beginElement(); } catch (e) {}
     return;
   }
@@ -2161,9 +2234,33 @@ const MAP9 = {
   }
 };
 W9.map = p => MAP9[p.m] ? MAP9[p.m](p) : '';
+/* ---------- things on the stage that people sit in or stand by ----------
+   In the units of the stage, like the demonstrations above, but as a part of a scene with characters and close-ups.
+   oldcar: the open car of 1914, it drives to the left. x: its middle, s: its size, from: where it comes from, back: a word at
+   which it tries to go back and stays stuck, gone: a word at which the seats are empty. */
+const S9 = {
+  oldcar: ({x = 180, s = 1, from = 0, back, gone, wave = 1} = {}) => {
+    const R = 31, turn = d => -d / R * 180 / Math.PI, t = 3.2, still = RM.matches, D = '#22262f', L = '#3a4150', G = '#d8a93a';
+    const roll = still ? '' : (from ? mo9('', [`${from} 0`, '0 0'], t, {e: 'out'}) : '') + (back ? mo9(back, ['0 0', '16 0', '13 0', '17 0', '15 0'], 1.8, {kt: [0, .5, .66, .82, 1]}) : '');
+    const wheel = cx => at9(cx, -R, `<circle r="${R}" fill="#15171d"${ol(4)}/><circle r="${R - 8}" fill="#e9dfc6"${ol(2.6)}/><g>${from ? mo9('', [turn(from), 0].map(n => n.toFixed(0)), t, {a: 'rotate', e: 'out'}) : ''}${[0, 30, 60, 90, 120, 150].map(a => `<path d="M0 ${-R + 9}V${R - 9}" stroke="#8a6a36" stroke-width="3.4" transform="rotate(${a})"/>`).join('')}</g><circle r="6.5" fill="${G}"${ol(2.4)}/>`);
+    const fender = cx => `<path d="M${cx - 44} ${-R - 2}Q${cx - 40} ${-R - 42} ${cx} ${-R - 42}T${cx + 46} ${-R - 2}" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/><path d="M${cx - 44} ${-R - 2}Q${cx - 40} ${-R - 42} ${cx} ${-R - 42}T${cx + 46} ${-R - 2}" fill="none" stroke="${L}" stroke-width="6.5" stroke-linecap="round"/>`;
+    const sit = (o, sx, z = .74) => who9({f: 1, ...o}, sx, -24, z), two = sit({w: 'sophie', do: wave ? 'wave' : 'idle'}, 104) + sit({w: 'franz', do: wave ? 'wave' : 'idle'}, 48);
+    return `<g transform="translate(${x} ${FL}) scale(${s})"><ellipse cx="0" cy="2" rx="158" ry="9" fill="#0000002e"/><g>${roll}` +
+      `<path d="M126 -84Q170 -92 158 -122Q136 -126 118 -98Z" fill="#b9a27a"${ol(3.4)}/><path d="M130 -92Q152 -98 150 -116" fill="none" stroke="#8c774f" stroke-width="3"/>` + // the folded roof
+      sit({w: 'man', do: 'hold', cl: 'suit', cc: '#4a4f3c', hat: 'cap', hatc: '#4a4f3c', hc: '#3b2a1a', sk: 0}, -22, .7) + (gone ? (still ? '' : `<g data-off="${gone}">${two}</g>`) : two) +
+      `<path d="M-66 -92L-54 -140" stroke="${OL}" stroke-width="8" stroke-linecap="round"/><path d="M-66 -92L-54 -140" stroke="#cfe6ff" stroke-width="3.4" stroke-linecap="round"/><path d="M-48 -92L-40 -108" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><ellipse cx="-39" cy="-112" rx="5" ry="14" transform="rotate(24 -39 -112)" fill="none"${ol(4)}/>` +
+      `<path d="M-146 -38V-78Q-146 -90 -132 -90L-62 -96L-52 -88H4L12 -96H124Q142 -94 142 -76V-38Z" fill="${D}"${ol(4)}/><path d="M4 -86V-42M-58 -90V-42M70 -92V-42" stroke="${L}" stroke-width="3.2"/><path d="M-128 -78V-50M-116 -79V-50M-104 -80V-50M-92 -81V-50M-80 -82V-50" stroke="${L}" stroke-width="3"/><path d="M-140 -40H138" stroke="${G}" stroke-width="3"/><path d="M-150 -44V-84" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M-150 -44V-84" stroke="${G}" stroke-width="5" stroke-linecap="round"/>` +
+      `<circle cx="-160" cy="-64" r="11" fill="#fff3b0"${ol(3.4)}/><path d="M-60 -27H46" stroke="${OL}" stroke-width="12" stroke-linecap="round"/><path d="M-60 -27H46" stroke="#6b5a3a" stroke-width="6" stroke-linecap="round"/>${fender(-104)}${fender(94)}${wheel(-104)}${wheel(94)}` +
+      `<path d="M-138 -88V-128" stroke="${OL}" stroke-width="4"/><path d="M-138 -128H-108V-119H-138Z" fill="#1b1b1b"/><path d="M-138 -119H-108V-110H-138Z" fill="#ffd60a"/><path d="M-138 -128H-108V-110H-138Z" fill="none"${ol(2.6)}/>` + '</g></g>';
+  },
+  // a grenade: from the hand to the car, off it, and to the road behind
+  grenade: ({go, a = [110, 330], b = [262, 432], c = [322, 590]} = {}) => RM.matches ? '' : `<g data-say="${go}"><g>${mo9(go, [a, [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 70], b, [(b[0] + c[0]) / 2 + 6, b[1] - 40], c].map(p => p.join(' ')), 1.5, {kt: [0, .3, .56, .72, 1], e: ['out', 'in', 'out', 'in']})}<circle r="10" fill="#2c3038"${ol(3)}/><path d="M0 -10V-17" stroke="${OL}" stroke-width="6"/><circle cx="-3" cy="-3" r="2.6" fill="#8b93a5"/></g></g>`
+};
+
 /* --- props on the portrait stage: drawn by the old stage code, moved and scaled around their anchor --- */
 function prop9(p, Sp) {
   if (W9[p.p]) return `<g data-w9>${W9[p.p](p)}</g>`;
+  if (S9[p.p]) return S9[p.p](p);
   const f = PR[p.p]; if (!f) return '';
   const ax = p.x ?? PX9[p.p] ?? 160, ay = p.y ?? PY9[p.p] ?? 186;
   const X = 180 + (ax - 160) * 1.06, Y = FL - (186 - ay) * Sp * .82;
@@ -2210,13 +2307,13 @@ function scene9(sc, v) {
   const ei = A.findIndex(o => EMO.includes(o.do));
   let mi = A.findIndex(o => o.say || o.th); if (mi < 0) mi = ei >= 0 ? ei : A.findIndex(o => ['talk', 'point', 'laugh', 'think'].includes(o.do)); if (mi < 0) mi = 0;
   const still = SOL || sc.calm; // no fast camera, faces or marks in a scene about a killing
-  const ci = ei >= 0 ? ei : mi, cam = (c.p || []).some(p => W9[p.p]) ? ' kb2' : still ? '' : hasPanel ? ' kb2' : ei < 0 ? '' : n === 1 ? ' punch' : ' punch2'; // under a panel the camera stays almost still
+  const ci = ei >= 0 ? ei : mi, cam = c.wide || (c.p || []).some(p => W9[p.p]) ? ' kb2' : still ? '' : hasPanel ? ' kb2' : ei < 0 ? '' : n === 1 ? ' punch' : ' punch2'; // under a panel the camera stays almost still
   const acts = A.map((o, i) => avatarAt(o, i, S, xs[i]));
   const near = x => acts.reduce((b, a) => !b || Math.abs(a.X - x) < Math.abs(b.X - x) ? a : b, null);
   const main = acts[mi], foc = acts[ci];
   const fx = foc ? foc.X : 180, fy = foc ? foc.headY : 380;
   // bubbles stay on screen at the camera's closest point (a 20:9 phone shows x 36..324)
-  const cuts = acts.length > 0 && !still && !(c.p || []).some(p => W9[p.p]); // jump cuts between close-ups and the wide shot (layout9 picks the shots)
+  const cuts = acts.length > 0 && !still && !c.wide && !(c.p || []).some(p => W9[p.p]); // jump cuts between close-ups and the wide shot (layout9 picks the shots)
   const z = {' punch': 1.24, ' punch2': 1.12, ' kb2': 1.03}[cam] || (cuts ? 1.3 : 1.08), blo = fx + (42 - fx) / z, bhi = fx + (318 - fx) / z;
   acts.forEach(a => { a.bubble = a.say ? bubble9(a.X, a.top - 8, a.say, a.think, a.d, 48 * a.s, blo, bhi, talk9(acts, blo, bhi).get(a)) : ''; });
   const prop = p => {
@@ -2242,7 +2339,7 @@ function scene9(sc, v) {
   const head = sc.big ? `<h3 class="hl${String(sc.big).length > 22 ? ' sm' : ''}">${bdi(sc.big)}</h3>` : '';
   const cy = c.cy ?? (main ? FL - 92 * main.s : (c.p || []).some(p => W9[p.p]) ? 520 : 470); // the captions come under a demonstration
   const ac = cuts ? ` data-cut data-cam="${cam.trim()}" data-mi="${mi}" data-ci="${ci}" data-ac="${acts.map(a => `${a.X.toFixed(0)},${a.headY.toFixed(0)},${a.top.toFixed(0)},${(a.headY + 48 * a.s).toFixed(0)}`).join(';')}"` : '';
-  LAST9 = {acts, mi, bg: c.bg || 'class', still, panel: hasPanel, talk: acts.filter(a => a.A.m === 'talk'), sp: 0, props: PL.map(p => JSON.stringify(p))};
+  LAST9 = {acts, mi, bg: c.bg || 'class', still, solemn: SOL, panel: hasPanel, talk: acts.filter(a => a.A.m === 'talk' && !a.o.q), sp: 0, props: PL.map(p => JSON.stringify(p))};
   if (LAST9.talk.includes(main)) LAST9.sp = LAST9.talk.indexOf(main);
   return `<div class="pv s9${talk && hasPanel ? ' talk' : ''}" data-cy="${cy.toFixed(0)}"${ac} aria-hidden="true">${world}<div class="pvtop">${k}${tags}${head}${panel}${syl9(sc)}</div>${bubbles}</div>`;
 }
@@ -3116,6 +3213,12 @@ function capRun(cap, text, ms, times) {
   const eachW = !useAud && sc.ps ? estStarts9(ws, ws.map((_, i) => [i]), ms, sc) : null;
   const T9 = useAud ? times : estStarts9(ws, ws.map((_, i) => [i]), ms, sc), lip = {j: -1, v: []}; // when every word starts
   plan.push(...cues9(cur.querySelector('.stage'), ws, T9.map(t => t / un), RM.matches ? '.st9' : '')); plan.sort((a, b) => a.t - b.t);
+  const P9a = sc.c && cur.querySelector('.stage .pv')?._a;
+  if (P9a) {
+    const says = talk9t(P9a.acts, ws, T9.map(t => t / un), end);
+    says.forEach((t, i) => { const a = P9a.acts[i]; if (!a.bb) return; a.bb.classList.add('w8'); plan.push({t: t ?? a.d, who: a}); });
+    plan.push(...reps9(P9a, says)); plan.sort((a, b) => a.t - b.t);
+  }
   if (sc.t === 'play' && sc.auto) { const N = ws.map(key9), P = cur.querySelector('.stage .play'); sc.auto.forEach(([w, to, sec = 1.2]) => { const i = at9w(N, w); if (P && i >= 0) plan.push({t: Math.max(.05, T9[i] / un - .1), play: P, to, sec}); }); plan.sort((a, b) => a.t - b.t); }
   capSync = eachW ? (from, to, wait) => { el = eachW[from] || 0; most = to < ws.length ? eachW[to] - 1 : Infinity; return (to < ws.length ? eachW[to] : ms * .95) - el - wait * 1000 / rate; } : null; // gives back how long this part should take
   const show = k => {
@@ -3187,8 +3290,7 @@ function people9(pv, L, was, kind) {
     const g = o.cloneNode(true); g.removeAttribute('data-e'); g.querySelectorAll('[data-av]').forEach(e => e.removeAttribute('data-av')); svg.prepend(g);
     const go = an9(g, [{transform: 'none'}, {transform: `translateX(${(b.X < 180 ? -b.X - 90 : 450 - b.X).toFixed(0)}px)`}], 300, 'cubic-bezier(.55,0,1,.45)', {fill: 'forwards'}); if (go) go.onfinish = () => g.remove(); else g.remove();
   });
-  // a speech bubble pops up: its owner says it
-  L.acts.forEach(a => { if (a.say && !a.think && !L.talk.includes(a) && !L.still) { const v = mouths9(a.say); let i = 0; setTimeout(function f() { if (!a.g.isConnected) return; mouth9(a, i < v.length ? v[i++] : ''); if (a.m) setTimeout(f, 95); }, a.d * 1000); } });
+  pv.querySelectorAll('.bb [data-b]').forEach((e, i) => { const a = L.acts.filter(x => x.say)[i]; if (a) a.bb = e.querySelector('.ap'); });
 }
 const markScene = (card, sc) => { card.classList.toggle('txs', !sc.c); card.classList.toggle('bs9', sc.t === 'board'); card.classList.toggle('playing', sc.t === 'play'); };
 function drawScene() {
@@ -3557,7 +3659,7 @@ async function selfTest() {
       if (sc.c) {
         if (sc.c.bg && !BG[sc.c.bg] && !BG9[sc.c.bg]) err(`${at}: unknown background "${sc.c.bg}"`);
         (sc.c.a || []).forEach(a => { if (a.w && !CH[a.w]) err(`${at}: unknown character "${a.w}"`); if (a.do && !ACT[a.do]) err(`${at}: unknown action "${a.do}"`); });
-        [...(sc.c.p || []), ...(sc.c.pf || [])].forEach(p => { if (!PR[p.p] && !W9[p.p]) err(`${at}: unknown prop "${p.p}"`); });
+        [...(sc.c.p || []), ...(sc.c.pf || [])].forEach(p => { if (!PR[p.p] && !W9[p.p] && !S9[p.p]) err(`${at}: unknown prop "${p.p}"`); });
       }
       if (sc.t === 'list' && !Array.isArray(sc.items)) err(`${at}: list without items`);
       if (sc.t === 'vs' && (sc.a == null || sc.b == null)) err(`${at}: vs needs a and b`);
