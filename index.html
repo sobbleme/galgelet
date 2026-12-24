@@ -921,11 +921,11 @@ Object.assign(VIS, {
   // the pH scale, with the things the voice names on it
   phscale: () => {
     const C = ['#e8262b', '#f0522b', '#f57f20', '#f9a61a', '#f6c915', '#d3d62b', '#93cc3c', '#4fbf57', '#2fae7b', '#1fa3a5', '#1f8fc4', '#3b6fd0', '#5a4fc6', '#6a3bb0', '#5a2a8f'], X = v => 20 + 20 * v, o = 'stroke="#111a30" stroke-width="2.4" stroke-linejoin="round"';
-    const pin = (v, x, w, s, h) => say9(w, ln9(`M${x} 60L${n9(X(v))} 82`, '#fff', 3) + `<circle cx="${n9(X(v))}" cy="84" r="4.5" fill="#fff"/><g transform="translate(${x} 42)">${h}</g>` + lb9(x, 18, s, '#fff', 16));
+    const pin = (v, x, w, s, h) => say9(w, ln9(`M${x} 60L${n9(X(v))} 82`, '#fff', 3) + `<circle cx="${n9(X(v))}" cy="84" r="4.5" fill="#fff"/><g transform="translate(${x} 42)">${h}</g>` + lb9(x, 18, s, '#fff', 17.6));
     return room5(4, 2, 312, 176) + C.map((c, i) => `<rect x="${X(i) - 10}" y="86" width="20.4" height="32" fill="${c}"/>`).join('') + `<rect x="10" y="86" width="300" height="32" rx="6" fill="none" stroke="#111a30" stroke-width="3"/>` + [0, 7, 14].map(v => ln9(`M${X(v)} 118V126`, '#fff', 3) + lb9(X(v), 146, v, '#fff', 20)).join('')
       + say9('מתחת', ln9('M30 160H144', '#ff8a6b', 5) + lb9(84, 184, 'חומצי', '#ff8a6b', 20)) + say9('שבע', lb9(160, 184, 'ניטרלי', '#7fe08a', 18)) + say9('מעל', ln9('M176 160H290', '#9db4ff', 5) + lb9(236, 184, 'בסיסי', '#9db4ff', 20))
-      + pin(1.5, 42, 'קיבה', 'קיבה 1.5', `<path d="M-6 -15V-6C-18 -4 -18 14 -4 15C10 16 16 4 13 -7C10 -13 2 -10 1 -6V-15" fill="#ff9aa8" ${o}/>`) + pin(2, 108, 'לימון', 'לימון 2', `<path d="M-19 1Q-14 -3 -12 -6Q0 -18 12 -6Q14 -3 19 1Q14 5 12 8Q0 19 -12 8Q-14 5 -19 1Z" fill="#ffe14d" ${o}/>`)
-      + pin(7, 164, 'מים', 'מים 7', `<path d="M0 -16C11 -2 13 3 13 7A13 11 0 0 1 -13 7C-13 3 -11 -2 0 -16Z" fill="#6cc4ff" ${o}/>`) + pin(7.4, 222, 'והדם', 'דם 7.4', `<path d="M0 -16C11 -2 13 3 13 7A13 11 0 0 1 -13 7C-13 3 -11 -2 0 -16Z" fill="#e8262b" ${o}/>`);
+      + pin(1.5, 44, 'קיבה', 'קיבה 1.5', `<path d="M-6 -15V-6C-18 -4 -18 14 -4 15C10 16 16 4 13 -7C10 -13 2 -10 1 -6V-15" fill="#ff9aa8" ${o}/>`) + pin(2, 114, 'לימון', 'לימון 2', `<path d="M-19 1Q-14 -3 -12 -6Q0 -18 12 -6Q14 -3 19 1Q14 5 12 8Q0 19 -12 8Q-14 5 -19 1Z" fill="#ffe14d" ${o}/>`)
+      + pin(7, 172, 'מים', 'מים 7', `<path d="M0 -16C11 -2 13 3 13 7A13 11 0 0 1 -13 7C-13 3 -11 -2 0 -16Z" fill="#6cc4ff" ${o}/>`) + pin(7.4, 230, 'והדם', 'דם 7.4', `<path d="M0 -16C11 -2 13 3 13 7A13 11 0 0 1 -13 7C-13 3 -11 -2 0 -16Z" fill="#e8262b" ${o}/>`);
   },
   // Mendel's peas. n: the scene (1 = three generations, 2 = two copies of every trait, 3 = the first cross, 5 = a test cross)
   peas: ({n = 1} = {}) => {
@@ -2156,7 +2156,7 @@ const MAP9 = {
     const AS = '32.3 31.3 34.2 31.3 35 33 35.8 35.5 36 36.8 34 36.3 32.5 36.1 30.6 36.3 28.2 36.7 27.3 37 26.8 38.4 26.2 40 29 41 33 42 36 41.6 41.5 41.5 46 45 60 45 60 25.3 57.5 25.6 56.6 26.4 56.4 24.6 58.7 23.6 59.8 22.5 57.8 19 55 17 52 15.6 45 12.8 43.3 12.7 42.7 16.5 39 21.3 37.2 24.9 35 28 35 29.5 34.3 27.8 32.6 29.9', KE = '34 4.3 35.9 4.6 38.1 3.6 39.6 3.5 41.9 3.9 41 2.8 41 -.9 41.6 -1.7 39.2 -4.7 37.7 -3.1 34.1 -1 34 .2 35 1.9', UG = '34 4.25 35 1.9 34.1 .3 33.9 -1 29.6 -1.4 29.9 .6 31.2 2.2 30.9 3.5';
     const [x, y] = g.P(35.3, .5), [ix, iy] = g.P(35, 31.6);
     return `<rect x="-50" y="-60" width="460" height="800" fill="${M9.sea}"/>` + g.shape(AF, M9.land, 3) + g.shape(AS, '#eadcb6', 3) + g.shape('48 30 50 26.6 51.2 26 51.5 24.2 54 24.2 56.3 26.3 57 27 54.5 26.6 52.5 27.5 50.5 30', M9.sea, 2.4) + g.shape('60 45 46 45 41.5 41.5 41.5 42.4 38.8 44.3 37.3 45.3 36 50 60 50', '#eadcb6') + g.shape(KE, '#f3c26b', 2) + g.shape(UG, '#cfd99a', 2) + waves9([[264, 470], [236, 440], [84, 214]]) + g.name([23, 7], 'אפריקה', '#fff', 24) + `<circle cx="${n9(ix)}" cy="${n9(iy)}" r="5" fill="#4d8df5"${ol(2.4)}/>` + wl9(ix + 4, iy - 12, 'ארץ ישראל', '#cfe0ff', 16) +
-      say9('שטח', `<g class="glow9"><circle cx="${n9(x)}" cy="${n9(y)}" r="9" fill="#e2483d"${ol(3)}/></g>` + tag9(268, 360, 'השטח שהוצע', '#ffd60a', 16) + ln9(`M250 374L${n9(x + 9)} ${n9(y - 8)}`, OL, 3)) + say9('באפריקה', '') + say9('קניה', g.name([43.6, -5], 'קניה', '#fff', 17)) + say9('אוגנדה', g.name([28.4, 1.2], 'אוגנדה', '#fff', 16)) +
+      say9('שטח', `<g class="glow9"><circle cx="${n9(x)}" cy="${n9(y)}" r="9" fill="#e2483d"${ol(3)}/></g>` + tag9(268, 360, 'השטח שהוצע', '#ffd60a', 16) + ln9(`M250 374L${n9(x + 9)} ${n9(y - 8)}`, OL, 3)) + say9('קניה', g.name([43.6, -5], 'קניה', '#fff', 17)) + say9('אוגנדה', g.name([28.4, 1.2], 'אוגנדה', '#fff', 16)) +
       say9('אבל', ln9(`M${n9(ix)} ${n9(iy + 10)}L${n9(x)} ${n9(y - 14)}`, '#fff', 4, 'stroke-dasharray="3 9"') + wl9(142, 306, 'כ־3,500 ק״מ', '#fff', 15)) + M9.note();
   }
 };
@@ -3709,7 +3709,7 @@ async function railCover(words) {
       if (cap.getAnimations) cap.getAnimations().forEach(a => a.cancel());
       if (gap > .6) R.strip.push(at); if (out > .6) R.wide.push(at);
       // every part of a drawing that waits for a word: the voice does say it
-      if (words) { const ws = sc.say.split(/\s+/), n = [...st.querySelectorAll('[data-say],[data-go],[data-off]')].reduce((a, e) => a + ['say', 'go', 'off'].filter(k => e.dataset[k]).length, 0); if (cues9(st, ws, ws.map(() => 0)).length !== n) R.cue.push(at); }
+      if (words) { const ws = sc.say.split(/\s+/), n = [...st.querySelectorAll('[data-say],[data-go],[data-off]')].reduce((a, e) => a + ['say', 'go', 'off'].filter(k => e.dataset[k]).length, 0); if (cues9(st, ws, ws.map(() => 0)).length !== n || (sc.auto || []).some(([w]) => at9w(ws.map(key9), w) < 0)) R.cue.push(at); }
     });
   }
   still.remove(); home();
