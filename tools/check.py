@@ -11,7 +11,8 @@
    Chrome/Edge and reads the page's own self-test (see selfTest() in index.html):
    every clip and scene draws, every picture/character/prop name exists, quiz answers are valid,
    recordings match their text, the screens work (start → grade → topic → clip → quiz → back),
-   interactive scenes have sliders, and the learning tools work (learn.js); what broke once stays fixed (regressions():
+   every caption, title and quiz text is read in the right order (Hebrew with English and math), no close-up shows the edge
+   of its background, interactive scenes have sliders, and the learning tools work (learn.js); what broke once stays fixed (regressions():
    the order of the mixed feed, the narrator after a disconnection, the streak when the goal changes, small screens).
 Exit code 0 = OK (warnings are printed but do not fail), 1 = something is broken.
 """
@@ -197,7 +198,10 @@ def main():
               + (f" · summary check: own answers {L['summary']['good']}%, unrelated text {L['summary']['unrelated']}%" if L.get('summary') else '')
               + (f" · {L.get('practice')} practice questions" if 'practice' in L else ''))
         for size, c in (R.get('cover') or {}).items():
-            print(f"  screen {size}: side buttons over a board in {c['board']}, a text card in {c['text']}, an interactive scene in {c['play']} of {c['scenes']} scenes")
+            print(f"  screen {size}: side buttons over a board in {c['board']}, a text card in {c['text']}, an interactive scene in {c['play']} of {c['scenes']} scenes"
+                  + (f" · close-ups with an edge {c['strip']} · cards off the screen {c['wide']}" if 'strip' in c else ''))
+        if isinstance(R.get('order'), dict):
+            print(f"  reading order: {R['order']['wrong']} wrong of {R['order']['captions']} captions, all the titles and the quiz texts")
     for w in warnings:
         print('  ! ' + w)
     for e in errors:

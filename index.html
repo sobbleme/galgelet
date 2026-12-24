@@ -3068,15 +3068,39 @@ async function selfTest() {
   R.ok = !R.errors.length;
   return R;
 }
+/* Are the words of el in the order they should be read in? Looks at where the browser really put them. In a right-to-left line an
+   English or math run goes from left to right; in a left-to-right line a Hebrew run goes from right to left. '' = yes */
+function misread9(el, rtl) {
+  const A = [], tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange(); let n, T = '';
+  while ((n = tw.nextNode())) {
+    for (const m of n.data.matchAll(/[\u0591-\u05C7\u05D0-\u05F2]+(?:["'\u05F3\u05F4][\u05D0-\u05EA]+)*|[A-Za-z0-9\u0370-\u03FF\u2070-\u2089\u00B2\u00B3\u00B9\u00BC-\u00BE\u2150-\u215E\u2032\u2026]+|[\u2190\u2192\u21D0\u21D2]|[=+\u2212\u00d7\u00f7<>\u2248\u2260\u2264\u2265]/g)) {
+      r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const b = r.getClientRects()[0]; if (!b || !b.width) continue;
+      A.push({k: /[\u05D0-\u05EA]/.test(m[0]) ? 'H' : /[\u2190\u2192\u21D0\u21D2]/.test(m[0]) ? 'A' : /^[=+\u2212\u00d7\u00f7<>\u2248\u2260\u2264\u2265]$/.test(m[0]) ? 'O' : 'L', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, h: b.height, at: T.length + m.index, to: T.length + m.index + m[0].length});
+    }
+    T += n.data;
+  }
+  T = T.replace(/[\u2066-\u2069\u2060]/g, ' ');
+  // a sign belongs to the formula around it, or to the number it is written on (−2, +2, δ−); next to a Hebrew word it stands alone
+  A.forEach((a, i) => { const p = A[i - 1], q = A[i + 1]; if (a.k === 'O' && (/[A-Za-z0-9(]/.test(T[a.to] || '') && /[\s(\u05BE,\u05F4]/.test(T[a.at - 1] || ' ') || !p && q && q.k === 'L' || p && p.k === 'L' && (q && /[LO]/.test(q.k) || /[A-Za-z0-9\u0370-\u03FF]/.test(T[a.at - 1]) || /^\s*\?/.test(T.slice(a.to))))) a.k = 'L'; });
+  let g = 0;
+  A.forEach((a, i) => { const p = A[i - 1], mid = p ? T.slice(p.to, a.at) : ''; a.g = p && p.k === a.k && (rtl ? a.k === 'L' && !/:\s/.test(mid) : a.k === 'H' && !/[:|]|\s\/\s/.test(mid)) ? g : ++g; });
+  for (let i = 1; i < A.length; i++) for (let j = Math.max(0, i - 4); j < i; j++) {
+    const p = A[j], a = A[i], ltr = p.g === a.g ? rtl : !rtl;
+    if (Math.abs(p.y - a.y) > Math.max(p.h, a.h) * .6 ? a.y < p.y : ltr ? a.x <= p.x : a.x >= p.x) return T.trim().slice(0, 60);
+  }
+  return '';
+}
 /* how many scenes have a side button on top of a board, a panel, a text card or a slider, in this window's size.
    The self-test opens the site in small frames (360×640...) and asks each one. */
-async function railCover() {
-  const R = {size: innerWidth + 'x' + innerHeight, first: !$('#browse').hidden && $('#start').hidden && $('#subs button') && $('#tools button') ? 'topics' : 'grade', scenes: 0, board: [], text: [], play: []}, still = document.createElement('style');
+async function railCover(words) {
+  const R = {order: [], captions: 0, strip: [], wide: [], size: innerWidth + 'x' + innerHeight, first: !$('#browse').hidden && $('#start').hidden && $('#subs button') && $('#tools button') ? 'topics' : 'grade', scenes: 0, board: [], text: [], play: []}, still = document.createElement('style');
   still.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(still);
   muted = true; playList([VIDEOS[0].id], 'בדיקה'); stop();
   const card = cur, st = card.querySelector('.stage'), cap = card.querySelector('.cap');
   const over = (els, B) => els.some(e => { const a = e.getBoundingClientRect(); return B.some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3); });
+  const read = (e, s, at, rtl = heFirst(s)) => { const b = e && s != null && misread9(e, rtl); if (b) R.order.push(`${at}: ${b}`); };
   for (const v of VIDEOS) {
+    if (words) { cap.textContent = ''; const q9 = document.createElement('div'); q9.style.cssText = 'position:absolute;inset:0 20px auto;font-size:18px'; card.append(q9); [v.title, ...qs(v).flatMap(q => [q.q, ...q.a, q.why])].filter(Boolean).forEach(s => { q9.innerHTML = bdi(s); read(q9, s, v.id + ' (title or quiz)'); }); q9.remove(); }
     v.s.forEach((sc, i) => {
       R.scenes++; card.classList.toggle('solemn', solemn(v)); markScene(card, sc);
       st.innerHTML = scene9(sc, v); cap.textContent = sc.say.split(' ').slice(0, 3).join(' '); layout9(st, cap);
@@ -3088,6 +3112,23 @@ async function railCover() {
       }
       if (over([...st.querySelectorAll('.big9 span,.rows9 li,.vs9 div,.box9')], B)) R.text.push(at);
       if (sc.t === 'play' && B.length) R.play.push(at); // (no buttons at all in a scene with sliders)
+      const pv = st.querySelector('.pv');
+      if (words) { // the captions, the titles and the lines of the boards are read in the right order
+        const {ws, ch} = chunks9(sc.say), L = ch.map(k => { const c = cap.cloneNode(false); c.innerHTML = capHTML(k.map(j => ws[j])); return c; }); card.append(...L); R.captions += L.length;
+        L.forEach(c => { const s = c.textContent; read(c, s, at + ' (caption)', /[\u05D0-\u05EA]/.test(s) || !/[A-Za-z]/.test(s)); }); L.forEach(c => c.remove());
+        [['.hl,.big9,.box9 b', sc.big], ['.pill:not(.t2)', sc.k], ['.vs9 div:first-child', sc.a], ['.vs9 div:last-child', sc.b]].forEach(([q, s]) => read(st.querySelector(q), s, at));
+        st.querySelectorAll('.rows9 li>span').forEach((e, k) => read(e, sc.items[k], at));
+        st.querySelectorAll('.pill.t2,.pnl svg text,.bb text').forEach(e => { const s = e.textContent.replace(/[\u2066-\u2069]/g, ''); if (/[\u05D0-\u05EA]/.test(s) && !/_ /.test(s) && !e.querySelector('textPath')) read(e, s, at); });
+      }
+      // every close-up: the background reaches the edges of the screen, and a card of text stays inside it
+      const C = card.getBoundingClientRect(), W = pv.offsetWidth, H = pv.offsetHeight, t9 = pv.classList.contains('t9'), U = [...pv.querySelectorAll('[data-u]')]; let gap = 0, out = 0;
+      for (let k = pv._shots ? pv._shots.length : t9 ? 4 : 0; k > 0; k--) {
+        cut9(card, false);
+        if (!t9) pv.querySelectorAll('.bgw').forEach(e => { const m = new DOMMatrixReadOnly(e.style.transform); gap = Math.max(gap, m.e, W - m.e - W * m.a, m.f, H - m.f - H * m.d); });
+        else [...U, null].forEach(l => { U.forEach(u => u.classList.toggle('lit', u === l)); pv.querySelectorAll('.big9 span,.vs9 div,.box9,.rows9 li,.pnl').forEach(e => { const b = e.getBoundingClientRect(); if (b.width) out = Math.max(out, C.left - b.left, b.right - C.right); }); });
+      }
+      if (cap.getAnimations) cap.getAnimations().forEach(a => a.cancel());
+      if (gap > .6) R.strip.push(at); if (out > .6) R.wide.push(at);
     });
   }
   still.remove(); home();
@@ -3142,11 +3183,14 @@ async function regressions(err, R) {
   }
   // 4, 5, 7. small screens
   R.cover = {};
-  for (const [w, h] of [[360, 640], [360, 800], [412, 915]]) {
+  for (const [w, h] of [[360, 640], [390, 844], [412, 915], [1280, 720]]) {
     const fr = document.createElement('iframe'); fr.style.cssText = `position:fixed;top:0;left:0;width:${w}px;height:${h}px;border:0;z-index:99`;
     const ready = new Promise(r => fr.addEventListener('load', r)); fr.src = location.pathname; document.body.appendChild(fr); await ready; await sleep(100);
     try {
-      const C = await fr.contentWindow.__galgeletRailCover(); R.cover[C.size] = {scenes: C.scenes, board: C.board.length, text: C.text.length, play: C.play.length};
+      const C = await fr.contentWindow.__galgeletRailCover(w === 390); R.cover[C.size] = {scenes: C.scenes, board: C.board.length, text: C.text.length, play: C.play.length, strip: C.strip.length, wide: C.wide.length}; if (C.captions) R.order = {captions: C.captions, wrong: C.order.length};
+      if (C.order.length) err(`${C.order.length} lines are not read in the right order (${C.order.slice(0, 4).join(' · ')})`);
+      if (C.strip.length) err(`${C.size}: the edge of the background shows in a close-up in ${C.strip.length} scenes (${C.strip.slice(0, 5).join(', ')})`);
+      if (C.wide.length) err(`${C.size}: a text card leaves the screen in ${C.wide.length} scenes (${C.wide.slice(0, 5).join(', ')})`);
       if (C.size !== `${w}x${h}`) err(`small screen: the frame is ${C.size} instead of ${w}x${h}`);
       if (C.first !== 'topics') err('with a saved grade the site does not open on the topics');
       [['board', 'a board'], ['text', 'a text card'], ['play', 'or stand next to an interactive scene']].forEach(([k, n]) => { if (C[k].length) err(`${C.size}: the side buttons cover ${n} in ${C[k].length} scenes (${C[k].slice(0, 5).join(', ')})`); });
