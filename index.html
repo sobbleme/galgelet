@@ -421,9 +421,10 @@ svg.measure *{animation:none!important}
 .pv .w8{opacity:0!important;animation:none!important}.vis9 .w8 :not(.lp9){animation:none!important}
 .vis9 .wait9{animation-play-state:paused!important}
 .vis9 .tn9{transform-box:view-box;animation:tn9 var(--t,1.6s) var(--e,cubic-bezier(.45,0,.3,1)) both}.vis9 .tn9.lp9{animation-iteration-count:infinite}
-.vis9 .glow9{animation:glow9 .8s ease-in-out infinite alternate}
+.vis9 .mv9{animation:mv9 2.8s ease-in-out infinite}.vis9 .glow9{animation:glow9 .8s ease-in-out infinite alternate}
 .vis9 [data-off]{transition:opacity .45s}.vis9 .gone{opacity:0}
 @keyframes tn9{from{transform:var(--f)}}
+@keyframes mv9{0%,8%{transform:none;opacity:1}58%,86%{transform:translateX(var(--x));opacity:1}93%{transform:translateX(var(--x));opacity:0}94%{transform:none;opacity:0}100%{transform:none;opacity:1}}
 @keyframes glow9{to{transform:scale(1.13)}}
 /* a slow lesson (scene t:'board'): a drawing, a board written row by row, and the captions under them */
 .cal9{position:absolute;inset:0;background:linear-gradient(#ffffff0a 1px,#0000 1px) 0 0/100% 26px,linear-gradient(90deg,#ffffff0a 1px,#0000 1px) 0 0/26px 100%,linear-gradient(#1a2748,#0e1530)}
@@ -658,7 +659,7 @@ const VIS = {
   parab: ({down} = {}) => `<path d="M30 120H290M60 10V190" class="st op"/>` + (down ? `<path d="M50 180Q160 -60 270 180" class="st thick sy dr" pathLength="1"/><circle cx="160" cy="60" r="8" class="f ap" style="--d:1s"/>` : `<path d="M60 30Q160 290 260 30" class="st thick sy dr" pathLength="1"/><circle cx="104.5" cy="120" r="7" class="f ap" style="--d:1s"/><circle cx="215.5" cy="120" r="7" class="f ap" style="--d:1.2s"/><circle cx="160" cy="160" r="8" class="fy ap" style="--d:1.4s"/>`),
   tri: ({a, b, c, ang} = {}) => { const L = ang ? ['מול', 'ליד', 'יתר'] : [a ?? 'a', b ?? 'b', c ?? 'c']; return `<path d="M60 170H260V40Z" class="fd"/><path d="M60 170H260" class="st thick dr" pathLength="1"/><path d="M260 170V40" class="st thick dr" pathLength="1" style="--d:.3s"/><path d="M260 40L60 170" class="st thick sy dr" pathLength="1" style="--d:.6s"/><path d="M246 170V156H260" class="st"/>${tx(286, 110, L[0], 'tx', 18)}${tx(160, 194, L[1], 'tx', 18)}${tx(144, 92, L[2], 'tx', 18)}` + (ang ? `<path d="M100 170A40 40 0 0 0 93.5 148.2" class="st sy"/>${tx(114, 162, 'α', 'tx', 16)}` : ''); },
   dice: () => die(112, 100, -12, [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]], 0) + die(214, 104, 14, [[-1, -1], [0, 0], [1, 1]], .3),
-  forces: ({n = 0} = {}) => '<path d="M20 160H300" class="st"/>' + (n === 0 ? `<rect x="120" y="100" width="80" height="60" rx="6" class="fy"/>${arr(120, 130, 56, 130)}${arr(200, 130, 264, 130)}${tx(160, 50, 'ΣF = 0', 'tx', 22)}` : n === 1 ? `<g class="push"><rect x="120" y="100" width="80" height="60" rx="6" class="fy"/>${arr(40, 130, 112, 130, 'sy')}${tx(70, 116, 'F', 'tx', 20)}</g>` : `<rect x="250" y="30" width="24" height="130" class="f"/><rect x="120" y="100" width="80" height="60" rx="6" class="fy"/>${arr(200, 112, 244, 112, 'sy')}${arr(246, 146, 204, 146)}${tx(222, 96, 'פעולה', 'tx', 13)}${tx(222, 182, 'תגובה', 'tx', 13)}`),
+  forces: ({n = 0} = {}) => '<path d="M20 160H300" class="st"/>' + (n === 0 ? `<rect x="120" y="100" width="80" height="60" rx="6" class="fy"/>${arr(120, 130, 56, 130)}${arr(200, 130, 264, 130)}${tx(160, 50, 'ΣF = 0', 'tx', 22)}` : n === 1 ? `<g class="push"><rect x="120" y="100" width="80" height="60" rx="6" class="fy"/>${arr(40, 130, 112, 130, 'sy')}${tx(70, 116, 'F', 'tx', 20)}</g>` : `<rect x="250" y="30" width="24" height="130" class="f"/><rect x="120" y="100" width="80" height="60" rx="6" class="fy"/>${arr(200, 112, 244, 112, 'sy')}${arr(246, 146, 204, 146)}${tx(206, 90, 'פעולה', 'tx', 18)}${tx(222, 186, 'תגובה', 'tx', 18)}`),
   pend: () => `<path d="M100 20H220" class="st thick"/><path d="M83 112A120 120 0 0 0 237 112" class="st op" stroke-dasharray="6 8"/>${tx(62, 104, 'U', 'tx', 20)}${tx(258, 104, 'U', 'tx', 20)}${tx(160, 190, 'Eₖ', 'tx', 20)}<g class="swing"><path d="M160 20V126" class="st"/><circle cx="160" cy="140" r="16" class="fy"/></g>`,
   periodic: ({col} = {}) => { let o = ''; for (let r = 0; r < 7; r++) for (let c = 0; c < 18; c++) { if (r === 0 && c > 0 && c < 17) continue; if (r < 3 && r > 0 && c > 1 && c < 12) continue; const hi = col ? c === col - 1 : (r * 7 + c) % 11 === 0; o += `<rect x="${21 + c * 15.5}" y="${40 + r * 15.5}" width="14" height="14" rx="2" class="${hi ? 'fy' : 'f op2'} ap" style="--d:${(c * .04).toFixed(2)}s"/>`; } return o; },
   share: () => `<circle cx="125" cy="100" r="60" class="st op"/><circle cx="195" cy="100" r="60" class="st op"/><circle cx="125" cy="100" r="24" class="fy"/><circle cx="195" cy="100" r="24" class="f"/>${tx(125, 106, 'H', 'txd')}${tx(195, 106, 'H', 'txd')}<g class="pulse"><circle cx="160" cy="86" r="7" class="fy"/><circle cx="160" cy="114" r="7" class="fy"/></g>`,
@@ -706,6 +707,7 @@ const pl9 = (f, a, b, X, Y, n = 48) => Array.from({length: n + 1}, (_, i) => { c
 const say9 = (w, h, cls = 'ap') => `<g data-say="${w}"${cls ? ` class="${cls}"` : ''}>${h}</g>`;
 // comes from another place (f: a transform) to where it is drawn, about the point (x, y). go: the word it waits for
 const from9 = (f, h, {x = 160, y = 100, t = 1.6, e = '', go = '', loop} = {}) => `<g class="tn9${loop ? ' lp9' : ''}"${go ? ` data-go="${go}"` : ''} style="transform-origin:${x}px ${y}px;--f:${f};--t:${t}s${e ? `;--e:${e}` : ''}">${h}</g>`;
+const chg9 = (x, y, neg, r = 20) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${neg ? '#4aa3ff' : '#ff5a5f'}" stroke="#111a30" stroke-width="2.5"/>` + ln9(`M${x - r * .45} ${y}h${n9(r * .9)}${neg ? '' : `M${x} ${y - r * .45}v${n9(r * .9)}`}`, '#fff', r * .24);
 const G5 = {y: '#ffd60a', b: '#7cc8ff', g: '#5cf06b', r: '#ff8a8a', s: '#93a5cc'};
 const room5 = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none"/>`; // keeps room for what moves (a panel is as large as its drawing)
 Object.assign(VIS, {
@@ -745,7 +747,20 @@ Object.assign(VIS, {
   gauss: () => { const u = 46, X = a => 112 + u * a, Y = b => 136 - u * b;
     return Array.from({length: 7}, (_, i) => ln9(`M${n9(X(i - 1.5) - u / 2)} 14V188`, '#ffffff1f', 1.5)).join('') + [2, 1, -1].map(b => ln9(`M24 ${Y(b)}H312`, '#ffffff1f', 1.5)).join('') + ln9('M24 136H312M112 12V190', '#fff', 3)
       + say9('הממשי', dash9('M250 54V136', G5.b, 3) + ln9('M112 136H250', G5.b, 5) + lb9(250, 160, '3', G5.b, 20) + lb9(186, 160, 'ממשי', G5.b, 17)) + say9('והמדומה', dash9('M122 44H240', G5.g, 3) + ln9('M112 136V44', G5.g, 5) + lb9(91, 50, '2i', G5.g, 20) + lb9(72, 98, 'מדומה', G5.g, 17))
-      + say9('מרחק', dr9('M112 136L250 44', '#fff', 4.5) + lb9(178, 80, 'r', '#fff', 21), '') + say9('וזווית', ln9('M148 136A36 36 0 0 0 142 116', '#fff', 3.5) + lb9(164, 128, 'θ', '#fff', 19)) + say9('כנקודה', dt9(250, 44, G5.y, 10) + lb9(262, 28, '3 + 2i', G5.y, 20)); }
+      + say9('מרחק', dr9('M112 136L250 44', '#fff', 4.5) + lb9(178, 80, 'r', '#fff', 21), '') + say9('וזווית', ln9('M148 136A36 36 0 0 0 142 116', '#fff', 3.5) + lb9(164, 128, 'θ', '#fff', 19)) + say9('כנקודה', dt9(250, 44, G5.y, 10) + lb9(262, 28, '3 + 2i', G5.y, 20)); },
+  // like charges go apart, opposite charges come together
+  charges: () => { const m = (x, go, h) => `<g class="mv9" data-go="${go}" style="--x:${x}px">${h}</g>`, A = (w, h) => `<g data-say="${w}">${h}</g>`;
+    return m(-34, 'שווים', A('שווים', ar9(68, 54, 38, 54, '#fff', 5)) + chg9(92, 54)) + m(34, 'שווים', A('שווים', ar9(160, 54, 190, 54, '#fff', 5)) + chg9(136, 54)) + say9('דוחים', lb9(272, 61, 'נדחים', G5.y, 21)) + dash9('M20 101H300')
+      + m(34, 'הפוכים', A('הפוכים', ar9(68, 148, 90, 148, '#fff', 5)) + chg9(44, 148)) + m(-34, 'הפוכים', A('הפוכים', ar9(160, 148, 138, 148, '#fff', 5)) + chg9(184, 148, 1)) + say9('מושכים', lb9(272, 155, 'נמשכים', G5.y, 21)); },
+  // the field of a charge: which way, and how strongly, it would push a positive charge at every place
+  efield: () => { const L = a => Math.min(144 / Math.max(.01, Math.abs(Math.cos(a))), 94 / Math.max(.01, Math.abs(Math.sin(a))), 128), P = (a, r) => [160 + r * Math.cos(a), 100 - r * Math.sin(a)];
+    const lines = Array.from({length: 12}, (_, i) => { const a = i * Math.PI / 6, l = L(a), [x, y] = P(a, 24), [u, v] = P(a, l), [p, q] = P(a, 24 + (l - 24) * .72); return `<g class="ap" style="--d:${(i % 3 * .1).toFixed(1)}s">${ln9(`M${n9(x)} ${n9(y)}L${n9(u)} ${n9(v)}`, G5.b, 3)}${ar9(x, y, p, q, G5.b, 3)}</g>`; }).join('');
+    const o = {t: 5, go: 'בכל', e: 'cubic-bezier(.4,0,.5,1)'}, up = (x, h) => from9('rotate(-390deg)', h, {...o, x, y: 100});
+    return lines + chg9(160, 100, 0, 22) + `<g data-off="לפני">${say9('הכוח', `<g transform="rotate(-45 160 100)">${from9('rotate(390deg)', ar9(228, 100, 262, 100, G5.y, 6) + `<g transform="rotate(45 216 100)">${up(216, chg9(216, 100, 0, 12))}</g>`, o)}</g>`)}</g>`; },
+  // a body on a circle: the speed points along the circle, the acceleration to its middle
+  orbit: () => { const o = {x: 104, y: 100, t: 6, e: 'linear', loop: 1}, L = (x, y, s, c) => from9('rotate(-360deg)', lb9(x, y + 7, s, c, 21), {...o, x, y});
+    return room5(12, 8, 300, 184) + `<circle cx="104" cy="100" r="56" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 8"/>` + dt9(104, 100, '#fff', 5) + from9('rotate(360deg)', say9('המהירות', ar9(160, 90, 160, 44, G5.b, 6) + L(174, 50, 'v', G5.b), '') + say9('תאוצה', ar9(148, 100, 117, 100, G5.y, 6) + L(128, 81, 'a', G5.y), '') + dt9(160, 100, G5.r, 13), o)
+      + say9('המהירות', lb9(256, 76, 'v = מהירות', G5.b, 19)) + say9('תאוצה', lb9(256, 128, 'a = תאוצה', G5.y, 19) + lb9(256, 153, 'למרכז', G5.y, 19)); }
 });
 const vis = v => v && VIS[v[0]] ? `<div class="vis" aria-hidden="true"><svg viewBox="0 0 320 200">${VIS[v[0]](v[1] || {})}</svg></div>` : '';
 
@@ -828,6 +843,7 @@ const ACT = {
   facepalm: {fa: '-170', ba: '5', hd: '14', m: 'sad', mood: 'sad'},
   laugh: {fa: '-40', ba: '40', hd: '-10;-3;-10', hdd: .3, m: 'laugh', mood: 'happy', shake: 1},
   give:  {fa: '-82', ba: '6', m: 'happy', mood: 'happy'},
+  carry: {fa: '-40', ba: '40', m: 'n'},
   hold:  {fa: '-70', ba: '6', m: 'n'},
   pray:  {fa: '-168', ba: '168', hd: '-10', m: 'n'},
   bow:   {fa: '-20', ba: '20', hd: '22', m: 'n'},
@@ -926,7 +942,8 @@ const ITEM = {
   phone: '<rect x="-5" y="28" width="10" height="18" rx="2" fill="#111"/>',
   flag: '<path d="M0 36V-20" stroke="#ddd" stroke-width="2.5"/><rect x="0" y="-20" width="26" height="17" fill="#fff"/><path d="M0 -17H26M0 -6H26" stroke="#1f4fc9" stroke-width="2.5"/>',
   sheaf: '<path d="M0 36L-6 12M0 36L0 10M0 36L6 12" stroke="#e0b84a" stroke-width="3"/>',
-  ball: '<circle cx="0" cy="44" r="8" fill="#e67e22"/>'
+  ball: '<circle cx="0" cy="44" r="8" fill="#e67e22"/>',
+  sack: '<path d="M-7 40Q-5 47 -16 53Q-34 68 -30 96Q-28 108 0 108Q28 108 30 96Q34 68 16 53Q5 47 7 40Z" fill="#c99a5a" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/><path d="M-9 28Q-6 34 -6 40H6Q6 34 9 28Q0 23 -9 28Z" fill="#c99a5a" stroke="#111" stroke-width="2.2" stroke-linejoin="round"/><path d="M-9 42H9" stroke="#7a4a24" stroke-width="4.5" stroke-linecap="round"/><path d="M-20 66Q-24 82 -20 98M0 58V72M19 64Q24 80 20 96" stroke="#a67a3f" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
 };
 function actor(o, idx) {
   const C = {...(CH[o.w] || CH.man), ...o}, A = ACT[o.do || 'idle'] || ACT.idle, skin = SK[C.sk || 0], cc = C.cc || '#555';
@@ -1046,6 +1063,7 @@ const PR = {
   },
   bird: ({x = 230, y = 60}) => `<g class="float"><g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="14" ry="9" fill="#ffd60a"/><circle cx="12" cy="-6" r="7" fill="#ffd60a"/><circle cx="14" cy="-8" r="1.6" fill="#111"/><path d="M19 -6l7 2-7 2z" fill="#e67e22"/><path d="M-4 -2Q-14 -22 6 -6Z" fill="#f1c40f"><animateTransform attributeName="transform" type="rotate" values="0 0 -2;-30 0 -2;0 0 -2" dur=".4s" repeatCount="indefinite"/></path></g></g>`,
   box: ({x = 200, w = 44, t = '', push}) => `<g${push ? ' class="push"' : ''}><rect x="${x - w / 2}" y="${186 - w}" width="${w}" height="${w}" rx="4" fill="#ffd60a" stroke="#b8860b" stroke-width="2"/>${t ? `<text x="${x}" y="${186 - w / 2 + 6}" class="txd" style="font-size:15px">${esc(t)}</text>` : ''}</g>`,
+  bricks: ({x = 220, w = 40}) => `<g><rect x="${x}" y="62" width="${w}" height="124" fill="#c2573f" stroke="#7a2f20" stroke-width="2"/><path d="${Array.from({length: 8}, (_, i) => `M${x} ${77.5 + i * 15.5}h${i < 7 ? w : 0}M${x + (i % 2 ? .3 : .68) * w} ${62 + i * 15.5}v15.5`).join('')}" stroke="#f0c9b8" stroke-width="1.6" fill="none"/></g>`,
   apple: ({x = 160, y = 40}) => `<g class="fa"><circle cx="${x}" cy="${y}" r="9" fill="#e74c3c"/><path d="M${x} ${y - 9}q2-6 6-6" stroke="#2e7d32" stroke-width="2" fill="none"/></g>`,
   zzz: ({x = 200, y = 60}) => `<text x="${x}" y="${y}" class="tx" style="font-size:20px">Z<animate attributeName="opacity" values="0;1;0" dur="1.6s" repeatCount="indefinite"/></text><text x="${x + 14}" y="${y - 16}" class="tx" style="font-size:14px">z<animate attributeName="opacity" values="0;1;0" dur="1.6s" begin=".5s" repeatCount="indefinite"/></text>`,
   sweat: ({x = 170, y = 80}) => `<path d="M${x} ${y}q-5 8 0 10q5-2 0-10z" fill="#7fc8ff"><animateTransform attributeName="transform" type="translate" values="0 0;0 12" dur=".8s" repeatCount="indefinite"/></path>`,
@@ -1108,6 +1126,7 @@ const P9 = {
   facepalm: {f: ik9(1, 7, -161, 1), b: [6, 10], fl: [1, 1.5, 1.2], bl: [1.5, 2, 2], hd: 11, hl: [2.6, .9]},
   laugh: {f: ik9(1, 12, -90, -1), b: ik9(0, -12, -86, 1), bf: 1, fl: [2, 3, .13], bl: [2, 3, .13], hd: -9, hl: [3.4, .14], bd: 'laugh'},
   give:  {f: [-74, -14], b: [9, 14], fl: [5, 8, 1], bl: [2, 3, 2], hd: 2, hl: [2.4, 1.2]},
+  carry: {f: [-52, -22], b: [16, 30], fl: [1, 2.4, .34], bl: [1, 2, 1.2], hd: 5, hl: [1.8, .8], bd: 'sigh'},
   hold:  {f: [-58, -34], b: [9, 14], fl: [2, 3, 1.8], bl: [2, 3, 2.2], hl: [1.8, 2.2]},
   pray:  {f: ik9(1, 5, -102, -1), b: ik9(0, -5, -102, 1), bf: 1, fl: [1, 1, 2.2], bl: [1, 1, 2.2], hd: -8, hl: [2, 2.4]},
   bow:   {f: ik9(1, 10, -90, -1), b: [24, 14], fl: [1, 1, 2], bl: [2, 2, 2], hd: 18, hl: [1.4, 2], bd: 'bow'},
@@ -1162,7 +1181,7 @@ function av(o, idx) {
     const [sh, el] = front ? M.f : M.b, [a1, a2, t, op] = front ? M.fl : M.bl, l = op ? -t : -.13 * idx, n = front ? 'f' : 'b', it = front ? item(o.it || C.it) : '', was = parseFloat(front ? A.fa : A.ba) || 0;
     const point = front && M.finger && !it.trim() ? `<g data-r="fi">${li(6, 19, OL, 12.4)}${li(6, 19, hand, 7)}</g>` : '';
     const fore = li(0, 20, OL, 22) + li(0, 20, sleeve, 16.4) + (cl === 'lab' || cl === 'suit' ? `<path d="M-8 18.5H8" stroke="${cl === 'lab' ? '#ccc' : '#fff'}" stroke-width="3"/>` : '') +
-      at9(0, L29, `${point}<circle r="9.2" fill="${hand}"${ol(2.6)}/>${point ? li(2, 9, hand, 7, 'butt') : ''}${it ? `<g transform="rotate(${((/staff|spear|flag/.test(o.it || C.it) ? 5 : was) - sh - el).toFixed(1)}) translate(0 -46)">${it}</g>` : ''}`);
+      at9(0, L29, `${point}<circle r="9.2" fill="${hand}"${ol(2.6)}/>${point ? li(2, 9, hand, 7, 'butt') : ''}${it ? `<g transform="rotate(${((o.it === 'sack' ? 0 : /staff|spear|flag/.test(o.it || C.it) ? 5 : was) - sh - el).toFixed(1)}) translate(0 -46)">${it}</g>` : ''}`);
     const up = li(1, L19, OL, 23) + li(1, L19, sleeve, 17.4) + (cl === 'tshirt' ? `<path d="M-10 -5Q0 -12 10 -5V15H-10Z" fill="${cc}"${ol()}/>` : '') +
       at9(0, L19, jt9(n + 'e', `rotate(${el}deg)`, lo9(a2, t, +(l - t * .3).toFixed(2), fore))) + li(cl === 'tshirt' ? 20 : 14, L19, sleeve, 17.4, 'butt');
     return at9(ax, -124, jt9(n + 's', `rotate(${sh}deg)`, front ? jt9('fg', '', lo9(a1, t, l, up)) : lo9(a1, t, l, up)));
