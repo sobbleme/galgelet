@@ -3231,7 +3231,7 @@ function misread9(el, rtl) {
 /* how many scenes have a side button on top of a board, a panel, a text card or a slider, in this window's size.
    The self-test opens the site in small frames (360×640...) and asks each one. */
 async function railCover(words) {
-  const R = {order: [], captions: 0, strip: [], wide: [], size: innerWidth + 'x' + innerHeight, first: !$('#browse').hidden && $('#start').hidden && $('#subs button') && $('#tools button') ? 'topics' : 'grade', scenes: 0, board: [], text: [], play: []}, still = document.createElement('style');
+  const R = {order: [], cue: [], captions: 0, strip: [], wide: [], size: innerWidth + 'x' + innerHeight, first: !$('#browse').hidden && $('#start').hidden && $('#subs button') && $('#tools button') ? 'topics' : 'grade', scenes: 0, board: [], text: [], play: []}, still = document.createElement('style');
   still.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(still);
   muted = true; playList([VIDEOS[0].id], 'בדיקה'); stop();
   const card = cur, st = card.querySelector('.stage'), cap = card.querySelector('.cap');
@@ -3267,6 +3267,8 @@ async function railCover(words) {
       }
       if (cap.getAnimations) cap.getAnimations().forEach(a => a.cancel());
       if (gap > .6) R.strip.push(at); if (out > .6) R.wide.push(at);
+      // every part of a drawing that waits for a word: the voice does say it
+      if (sc.v && words) { const ws = sc.say.split(/\s+/), n = [...st.querySelectorAll('.vis9 *')].reduce((a, e) => a + ['say', 'go', 'off'].filter(k => e.dataset[k]).length, 0); if (cues9(st, ws, ws.map(() => 0)).length !== n) R.cue.push(at); }
     });
   }
   still.remove(); home();
@@ -3327,6 +3329,7 @@ async function regressions(err, R) {
     try {
       const C = await fr.contentWindow.__galgeletRailCover(w === 390); R.cover[C.size] = {scenes: C.scenes, board: C.board.length, text: C.text.length, play: C.play.length, strip: C.strip.length, wide: C.wide.length}; if (C.captions) R.order = {captions: C.captions, wrong: C.order.length};
       if (C.order.length) err(`${C.order.length} lines are not read in the right order (${C.order.slice(0, 4).join(' · ')})`);
+      if (C.cue.length) err(`a drawing waits for a word that is not in the text (${C.cue.join(', ')})`);
       if (C.strip.length) err(`${C.size}: the edge of the background shows in a close-up in ${C.strip.length} scenes (${C.strip.slice(0, 5).join(', ')})`);
       if (C.wide.length) err(`${C.size}: a text card leaves the screen in ${C.wide.length} scenes (${C.wide.slice(0, 5).join(', ')})`);
       if (C.size !== `${w}x${h}`) err(`small screen: the frame is ${C.size} instead of ${w}x${h}`);
