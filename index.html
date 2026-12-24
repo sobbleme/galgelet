@@ -418,7 +418,13 @@ svg.measure *{animation:none!important}
 .conf9{position:absolute;inset:0;z-index:6;overflow:hidden;pointer-events:none}.conf9 i{position:absolute;left:-5px;top:-6px;width:10px;height:13px;border:1.5px solid #1b1b1b;border-radius:2px;opacity:0}
 .go-fade{animation:gofade .3s var(--eo) both}@keyframes gofade{to{opacity:0}}
 /* beats: lines that wait for the voice, the line being told, the panel that comes forward */
-.pv .w8{opacity:0!important;animation:none!important}
+.pv .w8{opacity:0!important;animation:none!important}.vis9 .w8 :not(.lp9){animation:none!important}
+.vis9 .wait9{animation-play-state:paused!important}
+.vis9 .tn9{transform-box:view-box;animation:tn9 var(--t,1.6s) var(--e,cubic-bezier(.45,0,.3,1)) both}.vis9 .tn9.lp9{animation-iteration-count:infinite}
+.vis9 .glow9{animation:glow9 .8s ease-in-out infinite alternate}
+.vis9 [data-off]{transition:opacity .45s}.vis9 .gone{opacity:0}
+@keyframes tn9{from{transform:var(--f)}}
+@keyframes glow9{to{transform:scale(1.13)}}
 /* a slow lesson (scene t:'board'): a drawing, a board written row by row, and the captions under them */
 .cal9{position:absolute;inset:0;background:linear-gradient(#ffffff0a 1px,#0000 1px) 0 0/100% 26px,linear-gradient(90deg,#ffffff0a 1px,#0000 1px) 0 0/26px 100%,linear-gradient(#1a2748,#0e1530)}
 .pv.b9{--c9:clamp(22px,6.5vw,33px);inset:calc(var(--bt) + 60px) 12px calc(max(102px,calc(env(safe-area-inset-bottom) + 90px)) + 2.24*var(--c9));display:flex;flex-direction:column;align-items:center;gap:7px;animation:none}
@@ -685,6 +691,62 @@ const VIS = {
   plane3: ({par} = {}) => `<path d="M30 150L112 86H300L222 150Z" class="fd"/><path d="M30 150L112 86H300L222 150Z" class="st"/>` + (par ? `<path d="M70 58H262" class="st thick sy dr" pathLength="1"/>` : `<path d="M232 14L166 118" class="st thick sy dr" pathLength="1"/><path d="M166 118L140 158" class="st sy op" stroke-dasharray="6 7"/><circle cx="166" cy="118" r="7" class="f ap" style="--d:.8s"/>`) + `<g class="ap" style="--d:.6s">${arr(98, 122, 98, 30)}${tx(80, 44, 'n', 'tx', 20)}</g>${tx(228, 184, 'π', 'tx', 22)}`,
   bits: () => [0, 0, 0, 0, 1, 0, 1, 1].map((b, i) => `<g class="ap" style="--d:${(i * .12).toFixed(2)}s"><rect x="${24 + i * 35}" y="62" width="30" height="44" rx="6" class="${b ? 'fy' : 'f op'}"/>${tx(39 + i * 35, 93, b, 'txd', 22)}${tx(39 + i * 35, 130, [128, 64, 32, 16, 8, 4, 2, 1][i], 'tx', 12)}</g>`).join('') + '<rect x="24" y="150" width="14" height="4" class="fy"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>'
 };
+/* ---------- drawings for one exact idea ----------
+   They follow the voice: data-say="word" waits, hidden, until the word is said ("word@2": the second time); data-go="word" is on the
+   screen from the start, and its movement waits for the word; data-off="word" goes away at the word. The times come from cues9.
+   With prefers-reduced-motion all the parts are drawn at once, at the end of their movement. */
+const n9 = n => +n.toFixed(1);
+const ln9 = (d, c = '#fff', w = 3.5, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const dash9 = (d, c = '#93a5cc', w = 2.5) => ln9(d, c, w, 'stroke-dasharray="5 7"');
+const dr9 = (d, c, w = 6, t = 1.1, e = 'ease-out') => ln9(d, c, w, `class="dr" pathLength="1" style="animation-duration:${t}s;animation-timing-function:${e}"`);
+const ar9 = (x1, y1, x2, y2, c = '#ffd60a', w = 5) => { const L = Math.hypot(x2 - x1, y2 - y1) || 1, u = (x2 - x1) / L, v = (y2 - y1) / L, h = 5 + w * 2.1; return ln9(`M${n9(x1)} ${n9(y1)}L${n9(x2 - u * h * .8)} ${n9(y2 - v * h * .8)}`, c, w) + `<path d="M${n9(x2)} ${n9(y2)}L${n9(x2 - u * h - v * h * .55)} ${n9(y2 - v * h + u * h * .55)}L${n9(x2 - u * h + v * h * .55)} ${n9(y2 - v * h - u * h * .55)}Z" fill="${c}"/>`; };
+const lb9 = (x, y, s, c = '#fff', z = 18) => `<text x="${n9(x)}" y="${n9(y)}" style="font:800 ${z}px Rubik,system-ui,sans-serif;fill:${c};text-anchor:middle;paint-order:stroke;stroke:var(--navy);stroke-width:5px;stroke-linejoin:round"${rtl(s)}>${esc(iso(s))}</text>`;
+const dt9 = (x, y, c = '#fff', r = 7) => `<circle cx="${n9(x)}" cy="${n9(y)}" r="${r}" fill="${c}" stroke="#111a30" stroke-width="2.5"/>`;
+const pl9 = (f, a, b, X, Y, n = 48) => Array.from({length: n + 1}, (_, i) => { const x = a + (b - a) * i / n; return `${i ? 'L' : 'M'}${n9(X(x))} ${n9(Y(f(x)))}`; }).join('');
+const say9 = (w, h, cls = 'ap') => `<g data-say="${w}"${cls ? ` class="${cls}"` : ''}>${h}</g>`;
+// comes from another place (f: a transform) to where it is drawn, about the point (x, y). go: the word it waits for
+const from9 = (f, h, {x = 160, y = 100, t = 1.6, e = '', go = '', loop} = {}) => `<g class="tn9${loop ? ' lp9' : ''}"${go ? ` data-go="${go}"` : ''} style="transform-origin:${x}px ${y}px;--f:${f};--t:${t}s${e ? `;--e:${e}` : ''}">${h}</g>`;
+const G5 = {y: '#ffd60a', b: '#7cc8ff', g: '#5cf06b', r: '#ff8a8a', s: '#93a5cc'};
+const room5 = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none"/>`; // keeps room for what moves (a panel is as large as its drawing)
+Object.assign(VIS, {
+  // y = sin x, a quarter after a quarter, and then the same wave again
+  sine: () => { const X = x => 44 + x * 64 / Math.PI, Y = y => 82 - y * 52, p = Math.PI, f = Math.sin, w = (a, b, t, o = 1) => `<g opacity="${o}">${dr9(pl9(f, a, b, X, Y), G5.y, 6.5, t, 'linear')}</g>`;
+    return dash9('M44 30H304M44 134H304') + ln9('M32 82H312M44 14V150') + lb9(26, 37, '1') + lb9(23, 140, '−1') + say9('עולה', w(0, p / 2, .8), '') + say9('יורד', w(p / 2, 1.5 * p, 1.2), '') + say9('וחוזר', w(1.5 * p, 2 * p, .8) + lb9(X(p) + 15, 74, 'π', '#fff', 19), '') + say9('מתחיל', w(2 * p, 4 * p, 1.8, .6), '')
+      + say9('מחזור', dash9(`M${X(2 * p)} 88V168`) + ar9(108, 164, 45, 164, G5.b, 4) + ar9(108, 164, 171, 164, G5.b, 4) + lb9(108, 190, 'מחזור', G5.b), '') + say9('שתיים', lb9(224, 190, '2π = 360°', G5.b, 19)); },
+  // the graph of cosine: a copy of sine that slides a quarter of a period to the left
+  cosine: () => { const p = Math.PI, X = x => 36 + 45 * (x / p * 2 + 1), Y = y => 104 - y * 54;
+    return ln9('M24 104H312M81 16V188') + dr9(pl9(Math.sin, -p / 2, 2.5 * p, X, Y), G5.b, 5, 1.6) + lb9(238, 184, 'sin x', G5.b)
+      + say9('מוזז', from9('translateX(45px)', ln9(pl9(Math.cos, -p / 2, 2 * p, X, Y), G5.y, 6), {t: 1.8}), '') + say9('ברבע', ar9(126, 32, 82, 32, '#fff', 4) + lb9(152, 39, 'π/2')) + say9('קוסינוס@2', lb9(164, 184, 'cos x', G5.y)); },
+  // f(x) = x³ − 3x²: green where it goes up, red where it goes down
+  extr: () => { const f = x => x ** 3 - 3 * x * x, X = x => 126 + 56 * x, Y = y => 62 - 24 * y, w = (a, b, c) => dr9(pl9(f, a, b, X, Y), c, 6.5, 1);
+    return ln9('M34 62H312M126 12V190') + say9('עולה', w(-1, 0, G5.g), '') + say9('יורדת', w(0, 1, G5.r), '') + say9('מקסימום', dt9(126, 62, G5.y, 8) + lb9(78, 50, 'מקסימום', G5.y, 17) + lb9(160, 50, '(0, 0)', G5.y, 17))
+      + say9('יורדת@2', w(1, 2, G5.r), '') + say9('עולה@2', w(2, 3.15, G5.g), '') + say9('מינימום', dash9('M238 62V150') + dt9(238, 158, G5.y, 8) + lb9(238, 190, 'מינימום (2, −4)', G5.y, 17)); },
+  // every whole turn ends at the same point
+  turns: () => { const c = Math.cos(Math.PI / 6), s = .5, x = 104 + 74 * c, y = 100 - 74 * s;
+    return ln9('M16 100H194M104 12V188', G5.s, 2.5) + ln9('M178 100A74 74 0 1 0 30 100A74 74 0 1 0 178 100') + ln9(`M134 100A30 30 0 0 0 ${n9(104 + 30 * c)} 85`, G5.g, 3.5) + lb9(152, 95, '30°', G5.g, 17)
+      + `<circle cx="${n9(x)}" cy="${n9(y)}" r="12" fill="none" stroke="${G5.g}" stroke-width="3"/>` + `<g>${RM.matches ? '' : '<animateTransform attributeName="transform" type="rotate" values="0 104 100;-360 104 100;-360 104 100" keyTimes="0;.74;1" calcMode="spline" keySplines=".45 0 .4 1;0 0 1 1" dur="4s" repeatCount="indefinite"/>'}${ln9(`M104 100L${n9(x)} ${n9(y)}`, G5.y, 6)}${dt9(x, y, G5.y, 8)}</g>` + dt9(104, 100, '#fff', 5)
+      + say9('שלושים', lb9(256, 44, '30°', G5.g, 26)) + say9('שלוש@2', lb9(256, 74, '+360°', G5.b, 17) + lb9(256, 108, '390°', G5.g, 26)) + say9('שבע', lb9(256, 138, '+360°', G5.b, 17) + lb9(256, 172, '750°', G5.g, 26)); },
+  // y = tan x and the line y = 1: one solution in every 180°
+  tan1: () => { const X = d => 34 + (d + 90) / 2, Y = y => 94 - 34 * y, f = d => Math.tan(d * Math.PI / 180), P = d => dash9(`M${X(d)} 66V94`, '#fff') + dt9(X(d), 60, G5.g, 7.5) + lb9(X(d), 118, d + '°', G5.g, 18);
+    return ln9('M24 94H312M79 14V166', '#fff', 3) + dash9('M124 18V178M214 18V178') + [0, 180, 360].map(c => dr9(pl9(f, c - 60, c + 60, X, Y), G5.y, 5.5, 1.2)).join('') + ln9('M30 60H308', G5.b, 3, 'stroke-dasharray="9 7"') + lb9(17, 66, '1', G5.b)
+      + say9('המחזור', ar9(169, 172, 126, 172, '#fff', 4) + ar9(169, 172, 212, 172, '#fff', 4) + lb9(169, 194, '180°')) + say9('ארבעים', P(45)) + say9('ועוד', P(225) + P(405)); },
+  // the area under a graph: more and more rectangles, narrower and narrower
+  riemann: () => { const X = t => 60 + 220 * t, Y = t => 172 - 26 - 112 * t * t, id = t => t, area = `<path d="${pl9(id, 0, 1, X, y => Y(y))}L280 172L60 172Z" fill="${G5.y}"/>`, note = s => `<rect x="54" y="20" width="142" height="40" fill="var(--navy)"/>${lb9(125, 48, s, G5.y, 20)}`;
+    const R = (n, w) => say9(w, Array.from({length: n}, (_, i) => `<rect x="${n9(X(i / n))}" y="${n9(Y(i / n))}" width="${n9(220 / n)}" height="${n9(172 - Y(i / n))}" fill="${G5.y}" stroke="#1d2342" stroke-width="${n > 20 ? 1 : 2}"${n < 5 ? ` class="growy" style="--d:${(i * .12).toFixed(2)}s"` : ''}/>`).join('') + note(n + ' מלבנים'), '');
+    return `<g opacity=".28">${area}</g>` + R(4, 'מלבנים') + R(8, 'שהמלבנים') + R(16, 'החישוב') + R(40, 'כשהרוחב') + say9('מקבלים', area + note('השטח המדויק'), '') + ln9(pl9(id, -.12, 1.06, X, y => Y(y)), '#fff', 5.5) + ln9('M34 172H310M46 184V14') + lb9(60, 194, 'a') + lb9(280, 194, 'b'); },
+  // two lines that make a right angle
+  perp: () => ln9('M30 176H312M46 188V12', G5.s, 3) + dr9('M120 172L198 16', G5.y, 6) + say9('מאונך', dr9('M56 40L290 157', G5.b, 6) + ln9('M166.7 78.6L180.1 85.3L173.4 98.7', '#fff', 3.5, 'class="ap" style="--d:.7s"'), '') + say9('שתיים', lb9(240, 40, 'm₁ = 2', G5.y, 22)) + say9('חצי', lb9(266, 108, 'm₂ = −½', G5.b, 22)),
+  // the circle is drawn by its own radius, like a compass, and then the radius turns by α
+  ucirc: () => ln9('M50 100H272M160 8V192', G5.s, 3) + dr9('M238 100A78 78 0 1 0 82 100A78 78 0 1 0 238 100', '#fff', 4.5, 2.4, 'linear') + lb9(251, 121, '1') + say9('מסובבים', dr9('M192 100A32 32 0 0 0 180.6 75.5', G5.g, 4, 1.6) + lb9(203, 88, 'α', G5.g, 21), '')
+    + from9('rotate(50deg)', from9('rotate(360deg)', ln9('M160 100L210.1 40.3', G5.y, 6.5) + `<g data-go="והנקודה" class="glow9">${dt9(210.1, 40.3, G5.y, 9)}</g>`, {t: 2.4, e: 'linear'}), {go: 'מסובבים'}) + dt9(160, 100, '#fff', 5) + say9('הסוד', lb9(238, 36, '?', G5.y, 30)),
+  // two vectors: the angle opens until it is 90°
+  vperp: () => ar9(110, 146, 276, 110.7, G5.b, 6) + lb9(294, 112, 'u', G5.b, 24) + from9('rotate(42deg)', ar9(110, 146, 86.7, 36.4, G5.y, 6) + from9('rotate(-42deg)', lb9(68, 42, 'v', G5.y, 24), {x: 68, y: 36, go: 'והזווית'}), {x: 110, y: 146, go: 'והזווית'}) + say9('תשעים', ln9('M127.6 142.3L123.9 124.7L106.3 128.4', '#fff', 3.5) + lb9(152, 116, '90°', '#fff', 20)) + dt9(110, 146, '#fff', 5) + say9('שתיים', lb9(184, 188, '2 + 0 − 2 = 0', G5.g, 21)),
+  // the number 3 + 2i is a point
+  gauss: () => { const u = 46, X = a => 112 + u * a, Y = b => 136 - u * b;
+    return Array.from({length: 7}, (_, i) => ln9(`M${n9(X(i - 1.5) - u / 2)} 14V188`, '#ffffff1f', 1.5)).join('') + [2, 1, -1].map(b => ln9(`M24 ${Y(b)}H312`, '#ffffff1f', 1.5)).join('') + ln9('M24 136H312M112 12V190', '#fff', 3)
+      + say9('הממשי', dash9('M250 54V136', G5.b, 3) + ln9('M112 136H250', G5.b, 5) + lb9(250, 160, '3', G5.b, 20) + lb9(186, 160, 'ממשי', G5.b, 17)) + say9('והמדומה', dash9('M122 44H240', G5.g, 3) + ln9('M112 136V44', G5.g, 5) + lb9(91, 50, '2i', G5.g, 20) + lb9(72, 98, 'מדומה', G5.g, 17))
+      + say9('מרחק', dr9('M112 136L250 44', '#fff', 4.5) + lb9(178, 80, 'r', '#fff', 21), '') + say9('וזווית', ln9('M148 136A36 36 0 0 0 142 116', '#fff', 3.5) + lb9(164, 128, 'θ', '#fff', 19)) + say9('כנקודה', dt9(250, 44, G5.y, 10) + lb9(262, 28, '3 + 2i', G5.y, 20)); }
+});
 const vis = v => v && VIS[v[0]] ? `<div class="vis" aria-hidden="true"><svg viewBox="0 0 320 200">${VIS[v[0]](v[1] || {})}</svg></div>` : '';
 
 /* ---------- animated characters: scene c = {bg, a:[actors], p:[props]} ---------- */
@@ -1277,6 +1339,18 @@ const estStarts9 = (ws, ch, ms, sc) => {
 };
 // the lines that appear one by one while the scene is told
 const units9 = sc => sc.t === 'board' ? sc.cue || [] : sc.t === 'list' ? sc.items : sc.t === 'vs' ? [sc.a, sc.b] : ((sc.c && sc.c.p || []).find(p => p.p === 'board') || {}).lines || [];
+// the parts of a drawing that wait for a word (see "drawings for one exact idea"): {t, el, k}
+function cues9(root, ws, T) {
+  const N = ws.map(w => w.replace(/[^\u05D0-\u05EAA-Za-z0-9]/g, '')), out = [];
+  root.querySelectorAll('.vis9 [data-say],.vis9 [data-go],.vis9 [data-off]').forEach(el => ['say', 'go', 'off'].forEach(k => {
+    if (!el.dataset[k]) return;
+    const [w, n = 1] = el.dataset[k].split('@'); let i = -1;
+    for (let c = 0; c < n; c++) { i = N.indexOf(w, i + 1); if (i < 0) return; } // not in the text: there from the start
+    if (k !== 'off') el.classList.add(k === 'say' ? 'w8' : 'wait9');
+    out.push({t: Math.max(.05, T[i] - .12), el, k});
+  }));
+  return out;
+}
 /* starts: when each caption starts, end: the length of the scene (seconds). Returns the changes in order: {t, u} line u appears
    (or lights up), {t, q} a beat (q: how the sentence ends), {t, head: 1} the words of the headline are being said. */
 function plan9(sc, ws, ch, starts, end, sol) {
@@ -1462,7 +1536,7 @@ function cut9(card, glide) {
     // a text card: a small punch in and out instead, and the picture comes forward
     if (pv.querySelector('.play')) return; // (a slider stays put under the finger)
     const hd = pv.querySelector('.big9,.box9,.vs9');
-    if (pnl) { pnl.style.scale = n % 2 ? '1.05' : '.86'; if (hd) hd.style.scale = n % 2 ? '' : room9(card, hd, 1.12); } // the picture forward, then the words forward
+    if (pnl) { pnl.style.scale = n % 2 ? '1.05' : pnl.querySelector('[data-say]') ? '' : '.86'; if (hd) hd.style.scale = n % 2 ? '' : room9(card, hd, 1.12); } // the picture forward, then the words forward (a drawing that follows the voice stays big)
     else pv.style.scale = n % 2 ? '' : room9(card, pv, n % 4 ? 1.08 : 1.05);
     const sun = card.querySelector('.sun9'); if (sun) sun.classList.toggle('alt', n % 2 === 0);
   } else if (pnl) pnl.style.scale = n % 2 ? '1.04' : '.88';
@@ -1496,6 +1570,12 @@ function face9(card, q) {
 }
 function beat9(card, b) {
   const pv = card.querySelector('.stage .pv'); if (!pv) return;
+  if (b.el) { // a part of the drawing
+    if (b.k === 'off') return b.el.classList.add('gone');
+    b.el.classList.remove(b.k === 'say' ? 'w8' : 'wait9');
+    if (b.el.beginElement) try { b.el.beginElement(); } catch (e) {}
+    return;
+  }
   if (b.u !== undefined && pv.classList.contains('b9')) {
     const el = [...pv.querySelectorAll(`[data-f="${b.u}"]`)], L = [...el.filter(e => e.closest('.bd9')).map(e => e.closest('.ln')), ...pv.querySelectorAll(`.ln[data-l~="${b.u}"]`)];
     pv.querySelectorAll(`[data-o="${b.u}"]`).forEach(e => e.classList.add('gone'));
@@ -2539,6 +2619,7 @@ function capRun(cap, text, ms, times) {
   let n = -1, last = performance.now(), el = 0, most = Infinity;
   const eachW = !useAud && sc.ps ? estStarts9(ws, ws.map((_, i) => [i]), ms, sc) : null;
   const T9 = useAud ? times : estStarts9(ws, ws.map((_, i) => [i]), ms, sc), lip = {j: -1, v: []}; // when every word starts
+  if (sc.v && !RM.matches) { plan.push(...cues9(cur.querySelector('.stage'), ws, T9.map(t => t / un))); plan.sort((a, b) => a.t - b.t); }
   capSync = eachW ? (from, to, wait) => { el = eachW[from] || 0; most = to < ws.length ? eachW[to] - 1 : Infinity; return (to < ws.length ? eachW[to] : ms * .95) - el - wait * 1000 / rate; } : null; // gives back how long this part should take
   const show = k => {
     const one = ch[k].length < 2; cap.innerHTML = capHTML(ch[k].map(i => ws[i]));
