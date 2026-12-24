@@ -425,6 +425,7 @@ svg.measure *{animation:none!important}
 .vis9.full9 svg{overflow:hidden;border-radius:11px}
 .pv [data-off]{transition:opacity .45s}.pv .gone{opacity:0}
 .pnl.tall svg,.pv.t9 .pnl.tall:not(:only-child) svg{max-height:min(38vh,330px)}
+@media (max-height:700px){.pv.s9 .pnl.tall svg{max-height:32vh}} /* the face of whoever explains stays under the panel */
 @keyframes tn9{from{transform:var(--f)}}
 @keyframes mv9{0%,8%{transform:none;opacity:1}58%,86%{transform:translateX(var(--x));opacity:1}93%{transform:translateX(var(--x));opacity:0}94%{transform:none;opacity:0}100%{transform:none;opacity:1}}
 @keyframes glow9{to{transform:scale(1.13)}}
@@ -800,6 +801,60 @@ Object.assign(VIS, {
     return `<rect width="320" height="200" fill="#a9e0ff"/><circle cx="262" cy="50" r="18" fill="#ffd60a"/><path d="M0 96Q50 48 104 82Q146 40 204 78Q262 50 320 88V120H0Z" fill="#c9a36a"/><path d="M0 100Q80 78 160 84Q240 78 320 100V200H0Z" fill="#dcbf86"/><path d="${R}" fill="#2f9bea"/><path d="${R}" fill="none" stroke="#7fd0ff" stroke-width="4"/>`
       + [['M154 88C172 102 138 114 132 134C122 156 108 176 94 198', 3], ['M158 88C184 106 156 116 160 138C162 158 160 178 160 198', 3.6], ['M161 88C192 108 178 122 192 142C208 160 216 178 224 198', 3]].map(([d, w], i) => ln9(d, '#fff', w, `class="flow9" stroke-dasharray="${14 + i * 3} ${20 - i * 3}" opacity=".85" style="--t:${(1 + i * .15).toFixed(2)}s"`)).join('') + tuft(48, 176, 1.1) + tuft(92, 132, .8) + tuft(272, 170, 1.1) + tuft(232, 128, .8) + tuft(24, 140, .8) + tuft(300, 136, .8); }
 });
+/* ---------- a program that runs, step by step ----------
+   Parts with the class st9 change with the voice also for prefers-reduced-motion (they are the steps of the program, not decoration).
+   seq9([word, drawing], ...): every drawing is there from its word until the next one. code9: the lines of the program; run: [word, line] = this line runs now. */
+const stp9 = (a, b, h, cls = 'ap') => `<g class="st9${a ? ' ' + cls : ''}"${a ? ` data-say="${a}"` : ''}${b ? ` data-off="${b}"` : ''}>${h}</g>`;
+const seq9 = (...L) => L.map(([w, h], i) => h ? stp9(w, L[i + 1] && L[i + 1][0], h) : '').join('');
+const mono9 = (x, y, s, z = 16, c = '#fff', a = 'start') => `<text x="${n9(x)}" y="${n9(y)}" xml:space="preserve" style="font:700 ${z}px ui-monospace,Consolas,'Roboto Mono',monospace;fill:${c};text-anchor:${a};direction:ltr;white-space:pre">${esc(s).replace(/\b(for|in|if|print|return|int|range)\b/g, '<tspan fill="#7fd0ff">$1</tspan>').replace(/(^|[^\w#])(\d+)(?!\w)/g, '$1<tspan fill="#ffd60a">$2</tspan>')}</text>`;
+const code9 = (x, y, lines, {z = 16, h = 26, w = 180, run = []} = {}) => {
+  const Y = i => n9(y + i * h), bar = `<rect x="${x - 6}" y="${n9(-h * .72)}" width="${w}" height="${h}" rx="6" fill="#2f6fe0" stroke="#9cc4ff" stroke-width="2"/>`;
+  const hl = !run.length ? '' : RM.matches ? seq9(...run.map(([wd, i]) => [wd, i < 0 ? '' : at9(0, Y(i), bar)])) : stp9(run[0][0], '', `<g transform="translate(0 ${Y(run[0][1])})">${bar}${run.slice(1).map(([wd, i], k) => mo9(wd, [`0 ${Y(run[k][1])}`, `0 ${Y(i)}`], .32)).join('')}</g>`);
+  return hl + lines.map((s, i) => mono9(x, y + i * h, s, z)).join('');
+};
+// a box of a variable, with the value it has now
+const var9 = (x, y, name, vals, {w = 58, c = '#ffd60a'} = {}) => mono9(x + w / 2, y - 7, name, 17, '#cfd8f0', 'middle') + `<rect x="${x}" y="${y}" width="${w}" height="38" rx="8" fill="#10162c" stroke="${c}" stroke-width="3"/>` + seq9(...vals.map(([wd, v]) => [wd, v === '' ? '' : `<text x="${x + w / 2}" y="${y + 27}" style="font:900 23px Rubik,system-ui,sans-serif;fill:${c};text-anchor:middle">${v}</text>`]));
+const out9 = (x, y, w, wd, v) => `<rect x="${x}" y="${y}" width="${w}" height="34" rx="8" fill="#0c1020" stroke="#5cf06b" stroke-width="2.5"/>` + lb9(x + w - 28, y + 23, 'פלט', '#5cf06b', 16) + stp9(wd, '', `<text x="${x + 24}" y="${y + 25}" style="font:900 22px Rubik,system-ui,sans-serif;fill:#fff;text-anchor:middle">${v}</text>`);
+Object.assign(VIS, {
+  // the biggest number of a list: the program goes over it, and mx changes when a bigger one comes
+  codemax: () => {
+    const L = [4, 2, 9, 5], X = i => 24 + i * 46, yes = (s, c) => `<text x="256" y="158" style="font:900 17px Rubik,system-ui,sans-serif;fill:${c};text-anchor:middle;direction:ltr">${esc(s)}</text>`;
+    const at = i => `<path d="M${X(i) + 20} 226l-8 12h16z" fill="${G5.y}"/><rect x="${X(i)}" y="180" width="40" height="40" rx="8" fill="none" stroke="${G5.y}" stroke-width="4"/>`, kind = (w, i, s, c) => stp9(w, '', `<rect x="148" y="${6 + i * 27}" width="56" height="23" rx="8" fill="${c}"/><text x="176" y="${23 + i * 27}"${rtl(s)} style="font:900 15px Rubik,system-ui,sans-serif;fill:#111;text-anchor:middle">${s}</text>`);
+    return code9(12, 24, ['mx = lst[0]', 'for x in lst:', '    if x > mx:', '        mx = x', 'print(mx)'], {h: 27, w: 200, run: [['שומרים', 0], ['עוברים', 1], ['אם', 2], ['המקסימום', 3], ['החדש', 2], ['בסוף', 4]]}) +
+      L.map((v, i) => `<rect x="${X(i)}" y="180" width="40" height="40" rx="8" fill="#26345f" stroke="#7f93c9" stroke-width="2.5"/><text x="${X(i) + 20}" y="208" style="font:900 22px Rubik,system-ui,sans-serif;fill:#fff;text-anchor:middle">${v}</text>`).join('') + mono9(12, 170, 'lst', 16, '#cfd8f0') +
+      var9(222, 28, 'mx', [['הראשון', 4], ['המקסימום', 9]]) + var9(222, 92, 'x', [['עוברים', 4], ['מספר', 2], ['אם', 9], ['החדש', 5]], {c: '#7fd0ff'}) + seq9(['הראשון', at(0)], ['מספר', at(1)], ['אם', at(2)], ['החדש', at(3)], ['בסוף', '']) + seq9(['מהמקסימום', yes('9 > 4 ✓', '#5cf06b')], ['החדש', yes('5 > 9 ✗', '#ff8a8a')], ['בסוף', '']) + out9(222, 182, 84, 'מציגים', 9) + kind('רצף', 0, 'רצף', '#ffd60a') + kind('תנאי', 2, 'תנאי', '#7dff8a') + kind('ולולאה', 1, 'לולאה', '#ff9de1');
+  },
+  // the short program of the tracing table, before anybody runs it
+  codesum: () => {
+    const X = i => 40 + i * 48, chip = (i, s, bad) => `<rect x="${X(i)}" y="150" width="38" height="38" rx="9" fill="${bad ? '#4a2230' : '#26345f'}" stroke="${bad ? '#ff8a8a' : '#7fd0ff'}" stroke-width="3"/><text x="${X(i) + 19}" y="177" style="font:900 22px Rubik,system-ui,sans-serif;fill:#fff;text-anchor:middle">${s}</text>${bad ? ln9(`M${X(i) + 4} 184L${X(i) + 34} 154`, '#ff5a5f', 5) : ''}`;
+    return code9(26, 30, ['s = 0', 'for i in range(1, 5):', '    s = s + i', 'print(s)'], {z: 20, h: 32, w: 272, run: [['s', 0], ['לולאה', 1], ['בכל', 2], ['ובסוף', 3]]}) + stp9('מאחד', '', mono9(20, 177, 'i', 21, '#7fd0ff', 'middle') + [1, 2, 3, 4].map((v, i) => chip(i, v)).join('')) + stp9('range', '', chip(4, 5, 1)) + stp9('יודפס', '', `<text x="252" y="130" style="font:900 30px Rubik,system-ui,sans-serif;fill:${G5.y};text-anchor:middle">?</text>`);
+  },
+  // the tracing table itself. n: 1 = the first rows, 2 = the rest of it
+  codetable: ({n = 1} = {}) => {
+    const rows = [['–', 0], [1, 1], [2, 3], [3, 6], [4, 10]], Y = r => 34 + r * 30, cell = (x, y, s, c = '#fff') => `<text x="${x}" y="${y + 21}" style="font:900 20px Rubik,system-ui,sans-serif;fill:${c};text-anchor:middle">${s}</text>`, I = 228, V = 280, note = (r, s) => `<text x="198" y="${Y(r) + 21}" style="font:800 16px Rubik,system-ui,sans-serif;fill:${G5.b};text-anchor:end;direction:ltr">${s} →</text>`;
+    const run = n === 1 ? [['בהתחלה', 0], ['i', 1], ['s@2', 2], ['i@2', 1], ['s@3', 2]] : [['i', 1], ['s', 2], ['i@2', 1], ['s@2', 2], ['i@3', 1], ['מודפס', 3]];
+    const old = r => cell(I, Y(r), rows[r][0]) + cell(V, Y(r), rows[r][1]), calc = [0, '0 + 1', '1 + 2', '3 + 3', '6 + 4'], upd = (wi, ws, r, off) => stp9(wi, '', cell(I, Y(r), rows[r][0], '#7fd0ff')) + stp9(ws, '', cell(V, Y(r), rows[r][1], G5.y)) + stp9(ws, off, note(r, calc[r]));
+    return code9(8, 24, ['s = 0', 'for i in', '  range(1, 5):', '    s = s + i', 'print(s)'], {z: 15, h: 26, w: 138, run: run.map(([w, l]) => [w, l > 1 ? l + 1 : l])}) +
+      `<rect x="${I - 26}" y="4" width="104" height="${30 * (n === 1 ? 4 : 6)}" rx="8" fill="#10162c" stroke="#7f93c9" stroke-width="3"/><path d="M${I + 26} 4V${4 + 30 * (n === 1 ? 4 : 6)}${Array.from({length: n === 1 ? 3 : 5}, (_, i) => `M${I - 26} ${34 + i * 30}H${I + 78}`).join('')}" stroke="#7f93c9" stroke-width="2.4"/>` + stp9(n === 1 ? 'עמודה' : '', '', mono9(I, 26, 'i', 20, '#7fd0ff', 'middle') + mono9(V, 26, 's', 20, G5.y, 'middle')) +
+      (n === 1 ? stp9('בהתחלה', '', old(0)) + upd('i', 's@2', 1, 'i@2') + upd('i@2', 's@3', 2)
+        : old(0) + old(1) + old(2) + upd('i', 's', 3, 'i@2') + upd('i@2', 's@2', 4, 'i@3') + stp9('i@3', '', `<text x="100" y="176" style="font:900 17px Rubik,system-ui,sans-serif;fill:#ff8a8a;text-anchor:middle"${rtl('אין 5: יוצאים')}>${esc(iso('אין 5: יוצאים'))}</text>`) + out9(8, 194, 138, 'מודפס', 10));
+  },
+  // the two parts of a recursive function
+  coderec: () => {
+    const tag = (y, s, c) => `<rect x="104" y="${y}" width="${s.length * 9 + 26}" height="27" rx="9" fill="${c}"/><text x="${104 + (s.length * 9 + 26) / 2}" y="${y + 19}"${rtl(s)} style="font:900 17px Rubik,system-ui,sans-serif;fill:#111;text-anchor:middle">${s}</text>`;
+    return code9(14, 28, ['int fact(int n) {', '', '  if (n == 0) return 1;', '', '  return n * fact(n - 1);', '', '}'], {z: 18, h: 29, w: 292, run: [['תנאי', 2], ['וצעד', 4]]}) + stp9('עצירה', '', tag(96, '1 · תנאי עצירה', '#5cf06b')) + stp9('רקורסיבי', '', tag(154, '2 · צעד רקורסיבי', '#ffd60a')) +
+      stp9('עצמה', '', ln9('M272 128Q318 70 206 24', '#ff9de1', 4, 'stroke-dasharray="9 7"') + `<path d="M192 21l17 -7l-3 17z" fill="#ff9de1"/>`);
+  },
+  // the stack of calls: every call waits for the smaller one, and then the answers come back
+  callstack: () => {
+    const F = [[3, 'שלוש', 'שש', 6, '3 · 2'], [2, 'שתיים', 'שתיים@2', 2, '2 · 1'], [1, 'לאחת', 'אחת@2', 1, '1 · 1'], [0, 'לאפס', 'מחזיר', 1, '']], Y = i => 172 - i * 46;
+    const box = (i, c, b) => `<rect x="52" y="${Y(i)}" width="216" height="40" rx="9" fill="${c}" stroke="${b}" stroke-width="3"/>`;
+    return ln9('M40 60V220H280V60', '#7f93c9', 5) + `<text x="160" y="240"${rtl('המחסנית')} style="font:800 16px Rubik,system-ui,sans-serif;fill:#cfd8f0;text-anchor:middle">המחסנית</text>` +
+      F.map(([n, a, b, v, how], i) => stp9(a, b, box(i, '#26345f', '#7fd0ff') + mono9(66, Y(i) + 27, `fact(${n})`, 19) + (n ? `<text x="212" y="${Y(i) + 26}"${rtl('מחכה')} style="font:800 17px Rubik,system-ui,sans-serif;fill:#ffb14a;text-anchor:middle">מחכה</text>` : ''), 'ap') +
+        stp9(b, '', box(i, '#17452b', '#5cf06b') + mono9(66, Y(i) + 27, `fact(${n})`, 19) + `<text x="212" y="${Y(i) + 27}" style="font:900 19px Rubik,system-ui,sans-serif;fill:#fff;text-anchor:middle;direction:ltr">${how ? how + ' = ' : '= '}<tspan fill="${G5.y}">${v}</tspan></text>`)).join('') +
+      [1, 2, 3].map(i => stp9(F[i][2], F[i - 1][2], `<path d="M284 ${Y(i) + 20}q22 22 2 42" fill="none" stroke="#5cf06b" stroke-width="4.5" stroke-linecap="round"/><path d="M278 ${Y(i) + 66}l3 -15l12 8z" fill="#5cf06b"/>`)).join('');
+  }
+});
 /* ---------- demonstrations that move with the voice ----------
    The same words as above (data-say, data-go, data-off). mo9 is a movement made of steps, for what from9 cannot do (in and out
    again, a collision, a loop): go = the word it waits for ('' = from the start), v = the places it passes, t = seconds,
@@ -808,7 +863,7 @@ const SP9 = {linear: '0 0 1 1', io: '.45 0 .4 1', out: '.3 .65 .6 1', in: '.45 0
 const mo9 = (go, v, t, {a = 'translate', kt, e = 'io', loop, keep = 1, b = 0} = {}) => { if (RM.matches) return ''; const n = v.length - 1, E = Array.isArray(e) ? e : Array(n).fill(e);
   return `<${/^(translate|rotate|scale)$/.test(a) ? `animateTransform attributeName="transform" type="${a}"` : `animate attributeName="${a}"`} values="${v.join(';')}" keyTimes="${(kt || v.map((_, i) => +(i / n).toFixed(4))).join(';')}" calcMode="spline" keySplines="${E.map(x => SP9[x] || x).join(';')}" dur="${t}s" ${go ? `data-go="${go}" begin="indefinite"` : `begin="${b}s"`} ${loop ? 'repeatCount="indefinite"' : keep ? 'fill="freeze"' : ''}/>`; };
 const run9 = (path, n, t, h, x = '') => Array.from({length: n}, (_, i) => `<g>${h}<animateMotion path="${path}" dur="${t}s" begin="-${(i * t / n).toFixed(2)}s" repeatCount="indefinite" ${x}/></g>`).join(''); // n things that go round and round on a path
-const TALL9 = new Set(['blood', 'punnett', 'photo', 'circuits', 'peas', 'secant']); // drawings that need a higher panel
+const TALL9 = new Set(['blood', 'punnett', 'photo', 'circuits', 'peas', 'secant', 'codemax', 'codesum', 'codetable', 'coderec', 'callstack']); // drawings that need a higher panel
 // a pea flower, and the two letters it got from its parents
 const pea9 = (x, y, s = 1, white) => { const c = white ? '#fff' : '#a748e0', d = white ? '#d9deef' : '#7a26b8', o = 'stroke="#111a30" stroke-width="2.4" stroke-linejoin="round"'; return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 4Q2 18 -3 30" fill="none" stroke="#2f9e55" stroke-width="4.5" stroke-linecap="round"/><path d="M-1 20Q12 10 19 18Q10 27 -2 23Z" fill="#3fbf6a" ${o}/><path d="M0 7C-32 9 -31 -22 -13 -23Q-5 -23 0 -16Q5 -23 13 -23C31 -22 32 9 0 7Z" fill="${c}" ${o}/><path d="M0 8Q-17 6 -15 -6Q-5 -9 0 -2Q5 -9 15 -6Q17 6 0 8Z" fill="${d}" ${o}/><circle cy="2" r="3.4" fill="#ffd60a"/></g>`; };
 const al9 = (x, y, a, r = 13) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${a === 'A' ? '#a748e0' : '#fff'}" stroke="#111a30" stroke-width="2.5"/><text x="${x}" y="${y + r * .43}" style="font:900 ${n9(r * 1.35)}px Rubik,system-ui,sans-serif;fill:${a === 'A' ? '#fff' : '#111'};text-anchor:middle">${a}</text>`;
@@ -1499,9 +1554,9 @@ const units9 = sc => sc.t === 'board' ? sc.cue || [] : sc.t === 'list' ? sc.item
 // the parts of a drawing that wait for a word (see "drawings for one exact idea"): {t, el, k}
 const key9 = w => w.replace(/[^\u05D0-\u05EAA-Za-z0-9]/g, '');
 const at9w = (N, s) => { const [w, n = 1] = s.split('@'); let i = -1; for (let c = 0; c < n; c++) { i = N.indexOf(w, i + 1); if (i < 0) break; } return i; }; // the place of a word (word@2: the second time it is said)
-function cues9(root, ws, T) {
+function cues9(root, ws, T, only = '') {
   const N = ws.map(key9), out = [];
-  root.querySelectorAll('[data-say],[data-go],[data-off]').forEach(el => ['say', 'go', 'off'].forEach(k => {
+  root.querySelectorAll(['[data-say]', '[data-go]', '[data-off]'].map(s => only + s).join()).forEach(el => ['say', 'go', 'off'].forEach(k => {
     if (!el.dataset[k]) return;
     const i = at9w(N, el.dataset[k]); if (i < 0) return; // not in the text: there from the start
     if (k !== 'off') el.classList.add(k === 'say' ? 'w8' : 'wait9');
@@ -1697,7 +1752,7 @@ function cut9(card, glide) {
     if (pnl) { pnl.style.scale = n % 2 ? '1.05' : pnl.querySelector('[data-say]') || pnl.matches('.full9') ? '' : '.86'; if (hd) hd.style.scale = n % 2 ? '' : room9(card, hd, 1.12); } // the picture forward, then the words forward (a drawing that follows the voice stays big)
     else pv.style.scale = n % 2 ? '' : room9(card, pv, n % 4 ? 1.08 : 1.05);
     const sun = card.querySelector('.sun9'); if (sun) sun.classList.toggle('alt', n % 2 === 0);
-  } else if (pnl) pnl.style.scale = n % 2 ? '1.04' : '.88';
+  } else if (pnl) pnl.style.scale = pnl.querySelector('[data-say],[data-go]') ? (n % 2 ? '1.03' : '') : n % 2 ? '1.04' : '.88';
   // the cap card text pops again with the cut, like an edit
   if (!glide) an9(card.querySelector('.cap'), [{transform: 'scale(1.12)'}, {transform: 'none'}], 180);
 }
@@ -3060,7 +3115,7 @@ function capRun(cap, text, ms, times) {
   let n = -1, last = performance.now(), el = 0, most = Infinity;
   const eachW = !useAud && sc.ps ? estStarts9(ws, ws.map((_, i) => [i]), ms, sc) : null;
   const T9 = useAud ? times : estStarts9(ws, ws.map((_, i) => [i]), ms, sc), lip = {j: -1, v: []}; // when every word starts
-  if (!RM.matches) { plan.push(...cues9(cur.querySelector('.stage'), ws, T9.map(t => t / un))); plan.sort((a, b) => a.t - b.t); }
+  plan.push(...cues9(cur.querySelector('.stage'), ws, T9.map(t => t / un), RM.matches ? '.st9' : '')); plan.sort((a, b) => a.t - b.t);
   if (sc.t === 'play' && sc.auto) { const N = ws.map(key9), P = cur.querySelector('.stage .play'); sc.auto.forEach(([w, to, sec = 1.2]) => { const i = at9w(N, w); if (P && i >= 0) plan.push({t: Math.max(.05, T9[i] / un - .1), play: P, to, sec}); }); plan.sort((a, b) => a.t - b.t); }
   capSync = eachW ? (from, to, wait) => { el = eachW[from] || 0; most = to < ws.length ? eachW[to] - 1 : Infinity; return (to < ws.length ? eachW[to] : ms * .95) - el - wait * 1000 / rate; } : null; // gives back how long this part should take
   const show = k => {
