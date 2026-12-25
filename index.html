@@ -882,7 +882,7 @@ Object.assign(VIS, {
   // the short program of the tracing table, before anybody runs it
   codesum: () => {
     const X = i => 40 + i * 48, chip = (i, s, bad) => `<rect x="${X(i)}" y="150" width="38" height="38" rx="9" fill="${bad ? '#4a2230' : '#26345f'}" stroke="${bad ? '#ff8a8a' : '#7fd0ff'}" stroke-width="3"/><text x="${X(i) + 19}" y="177" style="font:900 22px Rubik,system-ui,sans-serif;fill:#fff;text-anchor:middle">${s}</text>${bad ? ln9(`M${X(i) + 4} 184L${X(i) + 34} 154`, '#ff5a5f', 5) : ''}`;
-    return code9(26, 30, ['s = 0', 'for i in range(1, 5):', '    s = s + i', 'print(s)'], {z: 20, h: 32, w: 272, run: [['s', 0], ['הלולאה', 1], ['בכל', 2], ['מדפיסים', 3]]}) + stp9('מאחד', '', mono9(20, 177, 'i', 21, '#7fd0ff', 'middle') + [1, 2, 3, 4].map((v, i) => chip(i, v)).join('')) + stp9('range', '', chip(4, 5, 1)) + stp9('יודפס', '', `<text x="252" y="130" style="font:900 30px Rubik,system-ui,sans-serif;fill:${G5.y};text-anchor:middle">?</text>`);
+    return code9(26, 30, ['s = 0', 'for i in range(1, 5):', '    s = s + i', 'print(s)'], {z: 20, h: 32, w: 272, run: [['s', 0], ['לולאה', 1], ['בכל', 2], ['ובסוף', 3]]}) + stp9('מאחד', '', mono9(20, 177, 'i', 21, '#7fd0ff', 'middle') + [1, 2, 3, 4].map((v, i) => chip(i, v)).join('')) + stp9('range', '', chip(4, 5, 1)) + stp9('יודפס', '', `<text x="252" y="130" style="font:900 30px Rubik,system-ui,sans-serif;fill:${G5.y};text-anchor:middle">?</text>`);
   },
   // the tracing table itself. n: 1 = the first rows, 2 = the rest of it
   codetable: ({n = 1} = {}) => {
@@ -2250,7 +2250,7 @@ const W9 = {
       `<path d="M-118 -40V-74Q-118 -92 -100 -92H60Q112 -88 122 -58V-36Z" fill="#a83038"${ol(4)}/>` + sit({w: 'man', do: 'idle', cc: '#2b6cb0'}, 14, 20) + sit({w: 'host', do: 'shock'}, -58, 31) +
       `<path d="M66 -90L46 -138" stroke="${OL}" stroke-width="8" stroke-linecap="round"/><path d="M66 -90L46 -138" stroke="#cfe6ff" stroke-width="3.6" stroke-linecap="round"/><path d="M34 -92L48 -108" stroke="${OL}" stroke-width="7" stroke-linecap="round"/>` +
       `<path d="M-126 -34V-72Q-126 -84 -112 -84H54Q110 -82 126 -54Q130 -40 124 -28H-120Q-126 -28 -126 -34Z" fill="#ff5a5f"${ol(4)}/><path d="M-30 -82V-30M44 -82V-30" stroke="#a83038" stroke-width="3"/><path d="M-20 -66H-6M54 -66H66" stroke="${OL}" stroke-width="4.5" stroke-linecap="round"/><path d="M106 -62Q122 -56 122 -46H108Z" fill="#fff3b0"${ol(2.6)}/><rect x="-128" y="-62" width="12" height="14" rx="3" fill="#ffb14a"${ol(2.6)}/>${wheel(-78)}${wheel(78)}` + puff(-108) + puff(46) +
-      say9('המשכתם', ar9(-40, -206, 34, -206, '#5cf06b', 8) + wl9(-8, -220, 'אתם', '#5cf06b', 21), '') + '</g></g>' + say9('נעצר', wl9(100, -122, 'המכונית', '#ff9d9d', 19) + wl9(102, -99, 'v = 0', '#ff9d9d', 20)) + '</g>');
+      say9('המשכתם', ar9(-40, -206, 34, -206, '#5cf06b', 8) + wl9(-8, -220, 'אתם', '#5cf06b', 21), '') + '</g></g>' + say9('נעצרה', wl9(100, -122, 'המכונית', '#ff9d9d', 19) + wl9(102, -99, 'v = 0', '#ff9d9d', 20)) + '</g>');
   },
   // one ball is dropped and one is thrown sideways: they are always at the same height
   fall: () => {
