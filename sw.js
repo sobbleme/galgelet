@@ -1,7 +1,7 @@
 /* גלגלת — service worker: keeps every clip on the phone for offline use, and installs updates when the app asks.
    build.sh writes the version and the file list. Recordings (voice/) and music (audio/) are not in the list: each one is kept
    the first time it plays, in its own cache that survives updates (a re-recorded file has a new ?v= address). */
-const V = '2026.12.26-1';
+const V = '2026.12.26-2';
 const FILES = ["app.js","data/audio.js","data/g10.js","data/g11.js","data/g12.js","data/lashon.js","data/lit.js","data/practice.js","data/selfcheck.js","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-192.png","icons/maskable-512.png","index.html","learn.js","manifest.webmanifest","native.js"];
 const CACHE = 'galgelet-' + V, FONTS = 'galgelet-fonts', AUDIO = 'galgelet-audio';
 
